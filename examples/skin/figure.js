@@ -317,9 +317,11 @@ fn mannequin(mark: vec3f, seed: u32) -> vec3f {
   let pick = figureHash(seed);
   let hair = min(mark.r, mark.g);
   let shoe = 1.0 - max(max(mark.r, mark.g), mark.b);
+  const TOPS = array<vec3f, 8>(vec3f(0.91, 0.9, 0.88), vec3f(0.24, 0.39, 1.0), vec3f(0.12, 0.78, 0.71), vec3f(1.0, 0.38, 0.1), vec3f(1.0, 0.7, 0.12), vec3f(1.0, 0.24, 0.48), vec3f(0.2, 0.2, 0.22), vec3f(0.91, 0.9, 0.88));
+  const BOTTOMS = array<vec3f, 3>(vec3f(0.22, 0.22, 0.24), vec3f(0.1, 0.14, 0.3), vec3f(0.55, 0.53, 0.5));
   let body = vec3f(0.93, 0.91, 0.88) * (0.74 + 0.05 * f32(pick % 5u));
-  let top = select(body, vec3f(1.0, 0.38, 0.1), (pick >> 4u) % 9u == 0u);
-  let bottom = vec3f(0.3, 0.3, 0.32) * (0.8 + 0.2 * f32((pick >> 8u) % 3u));
+  let top = TOPS[(pick >> 4u) % 8u];
+  let bottom = BOTTOMS[(pick >> 8u) % 3u];
   let display = body * (mark.r - hair) + top * (mark.g - hair) + bottom * mark.b + vec3f(0.12) * hair + vec3f(0.08) * shoe;
   return pow(display, vec3f(2.2));
 }

@@ -18,7 +18,7 @@
 - [Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms](https://sint3d.com/docs/addons.md)
 
 ## Examples
-- [Compute into instances](https://sint3d.com/examples/particles/): A compute kernel advances particle state and writes each mesh instance’s transform and colour. The CPU writes one time step per frame. Source: https://sint3d.com/examples/particles/main.ts
+- [Particle fluid](https://sint3d.com/examples/fluid/): PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free. Source: https://sint3d.com/examples/fluid/main.ts
 - [Crowd](https://sint3d.com/examples/crowd/): 32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away. Source: https://sint3d.com/examples/crowd/main.ts
 - [Vortex spheres](https://sint3d.com/examples/vortex/): No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Space drops everything. Source: https://sint3d.com/examples/vortex/main.ts
 - [Ragdolls](https://sint3d.com/examples/ragdolls/): Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, click to blast. Source: https://sint3d.com/examples/ragdolls/main.ts

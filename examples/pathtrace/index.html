@@ -7,7 +7,7 @@
 <meta name="description" content="One path per pixel at half resolution, accumulated and denoised, then resolved at full resolution against what each pixel sees first.">
 <link rel="canonical" href="https://sint3d.com/examples/pathtrace/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Path tracing · Sint3D"><meta property="og:description" content="One path per pixel at half resolution, accumulated and denoised, then resolved at full resolution against what each pixel sees first."><meta property="og:url" content="https://sint3d.com/examples/pathtrace/">
-<meta property="og:image" content="https://sint3d.com/share/example-pathtrace.jpg?v=585f9f339e"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Path tracing, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://sint3d.com/share/example-pathtrace.jpg?v=a391b4e4d1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Path tracing, a sint3d example"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/controls.css?v=fb8dd567"><link rel="stylesheet" href="/assets/site.css?v=fb8dd567">
@@ -44,9 +44,9 @@
 <span class="k">const</span> balls = [
   { center: [0, 1, 0], radius: 1, albedo: [0.8, 0.78, 0.75], emission: [0, 0, 0] },
   { center: [-1.7, 0.6, 0.9], radius: 0.6, albedo: [0.85, 0.105, 0.009], emission: [0, 0, 0] },
-  { center: [1.25, 0.45, 0.55], radius: 0.45, albedo: [0, 0, 0], emission: [12, 6, 2.2] },
-  { center: [1.6, 0.35, 1.9], radius: 0.35, albedo: [0.03, 0.03, 0.032], emission: [0, 0, 0] },
-  { center: [-0.5, 0.3, 2.0], radius: 0.3, albedo: [0.8, 0.78, 0.75], emission: [0, 0, 0] },
+  { center: [1.25, 0.45, 0.55], radius: 0.45, albedo: [0, 0, 0], emission: [12, 6.6, 2] },
+  { center: [1.6, 0.35, 1.9], radius: 0.35, albedo: [0.04, 0.11, 0.85], emission: [0, 0, 0] },
+  { center: [-0.5, 0.3, 2.0], radius: 0.3, albedo: [0.012, 0.5, 0.4], emission: [0, 0, 0] },
 ] as <span class="k">const</span>;
 
 <span class="k">const</span> sceneWgsl = /* wgsl */ <span class="s">`

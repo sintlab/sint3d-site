@@ -19,11 +19,11 @@ function rgb(hex) {
 }
 const INK = rgb("#0b0b0c");
 const PRESETS = [
-  { name: "ring", formation: 0, style: DUST, primary: rgb("#f2efe9"), secondary: rgb("#b9b7b2"), accent: rgb("#ff611a"), deep: rgb("#3a3a3f"), background: INK },
-  { name: "rose", formation: 1, style: DUST, primary: rgb("#ff611a"), secondary: rgb("#ff8a4a"), accent: rgb("#ffe7d6"), deep: rgb("#3a1206"), background: INK },
-  { name: "twins", formation: 2, style: GLASS, primary: rgb("#e9e6e1"), secondary: rgb("#8b8d92"), accent: rgb("#ffffff"), deep: rgb("#1f1f23"), background: INK },
-  { name: "corona", formation: 3, style: EMBER, primary: rgb("#ff611a"), secondary: rgb("#ffa057"), accent: rgb("#fff0e0"), deep: rgb("#3d1204"), background: INK },
-  { name: "square", formation: 4, style: DUST, primary: rgb("#8b8d92"), secondary: rgb("#e9e6e1"), accent: rgb("#ff611a"), deep: rgb("#1f1f23"), background: INK }
+  { name: "ring", formation: 0, style: DUST, primary: rgb("#3d63ff"), secondary: rgb("#1fc8b4"), accent: rgb("#ff611a"), deep: rgb("#0e1a4a"), background: INK },
+  { name: "rose", formation: 1, style: DUST, primary: rgb("#ff3d7a"), secondary: rgb("#3d63ff"), accent: rgb("#ffd0e0"), deep: rgb("#2a0c3a"), background: INK },
+  { name: "twins", formation: 2, style: GLASS, primary: rgb("#1fc8b4"), secondary: rgb("#3d63ff"), accent: rgb("#e6fffb"), deep: rgb("#08303a"), background: INK },
+  { name: "corona", formation: 3, style: EMBER, primary: rgb("#ff3d7a"), secondary: rgb("#3d63ff"), accent: rgb("#ffc46b"), deep: rgb("#3d63ff"), background: INK },
+  { name: "square", formation: 4, style: DUST, primary: rgb("#ffb21f"), secondary: rgb("#ff3d7a"), accent: rgb("#fff1d6"), deep: rgb("#3a1a06"), background: INK }
 ];
 const LENSES = [
   { rate: 11700, defocus: 2.5, farFrom: 0.55, farTo: 2.41, bloomRadius: 1.5, bloomAmount: 0.55, motionScale: 1.4, motionLimit: 60 },

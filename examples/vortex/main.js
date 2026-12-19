@@ -152,6 +152,13 @@ fn ringMove(@builtin(global_invocation_id) id: vec3u) {
   ringsOut[i] = vertex;
 }
 
+fn plasma(t: f32) -> vec3f {
+  const STOPS = array<vec3f, 5>(vec3f(0.24, 0.39, 1.0), vec3f(1.0, 0.24, 0.48), vec3f(1.0, 0.38, 0.1), vec3f(1.0, 0.7, 0.12), vec3f(1.0, 0.92, 0.82));
+  let x = saturate(t) * 4.0;
+  let i = min(u32(x), 3u);
+  return mix(STOPS[i], STOPS[i + 1u], x - f32(i));
+}
+
 @compute @workgroup_size(64)
 fn advect(@builtin(global_invocation_id) id: vec3u) {
   let i = id.x;
@@ -195,8 +202,7 @@ fn advect(@builtin(global_invocation_id) id: vec3u) {
   var ball: Sint3dSphere;
   ball.position = p.position;
   ball.radius = p.radius * (1.0 - smoothstep(1.0 - FADE, 1.0, fract(phase)));
-  let heat = smoothstep(20.0, 110.0, speed);
-  ball.color = mix(mix(vec3f(0.9, 0.89, 0.87), vec3f(1.0, 0.38, 0.1), heat), vec3f(1.0, 0.85, 0.74), smoothstep(230.0, 330.0, speed));
+  ball.color = plasma(smoothstep(8.0, 190.0, speed));
   balls[i] = ball;
 }
 `
