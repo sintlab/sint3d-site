@@ -9,11 +9,11 @@ const WARMUP = 48;
 const SKY = [0.62, 0.61, 0.6] as const;
 
 const balls = [
-  { center: [0, 1, 0], radius: 1, albedo: [0.8, 0.78, 0.75], emission: [0, 0, 0] },
+  { center: [0, 1, 0], radius: 1, albedo: [0.78, 0.78, 0.78], emission: [0, 0, 0] },
   { center: [-1.7, 0.6, 0.9], radius: 0.6, albedo: [0.85, 0.105, 0.009], emission: [0, 0, 0] },
   { center: [1.25, 0.45, 0.55], radius: 0.45, albedo: [0, 0, 0], emission: [12, 6.6, 2] },
-  { center: [1.6, 0.35, 1.9], radius: 0.35, albedo: [0.04, 0.11, 0.85], emission: [0, 0, 0] },
-  { center: [-0.5, 0.3, 2.0], radius: 0.3, albedo: [0.012, 0.5, 0.4], emission: [0, 0, 0] },
+  { center: [1.6, 0.35, 1.9], radius: 0.35, albedo: [0.02, 0.02, 0.022], emission: [0, 0, 0] },
+  { center: [-0.5, 0.3, 2.0], radius: 0.3, albedo: [0.2, 0.24, 0.3], emission: [0, 0, 0] },
 ] as const;
 
 const sceneWgsl = /* wgsl */ `

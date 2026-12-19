@@ -56,8 +56,8 @@ fn paint(@builtin(global_invocation_id) id: vec3u) {
   if (id.x >= ${COUNT}u) { return; }
   let p = particles[id.x];
   let speed = length(p.velocity);
-  let water = mix(vec3f(0.2, 0.33, 0.95), vec3f(0.12, 0.78, 0.71), smoothstep(3.0, 22.0, speed));
-  balls[id.x] = Sint3dSphere(p.position, ${RADIUS}, mix(water, vec3f(0.93, 0.95, 0.94), smoothstep(24.0, 40.0, speed)));
+  let water = mix(vec3f(0.3, 0.34, 0.4), vec3f(0.92, 0.92, 0.93), smoothstep(3.0, 24.0, speed));
+  balls[id.x] = Sint3dSphere(p.position, ${RADIUS}, mix(water, vec3f(1.0, 0.38, 0.1), smoothstep(34.0, 52.0, speed)));
 }
 `;
 

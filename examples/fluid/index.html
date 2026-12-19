@@ -7,7 +7,7 @@
 <meta name="description" content="PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free.">
 <link rel="canonical" href="https://sint3d.com/examples/fluid/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Particle fluid · Sint3D"><meta property="og:description" content="PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free."><meta property="og:url" content="https://sint3d.com/examples/fluid/">
-<meta property="og:image" content="https://sint3d.com/share/example-fluid.jpg?v=52371d2393"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Particle fluid, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://sint3d.com/share/example-fluid.jpg?v=5bc9ec143f"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Particle fluid, a sint3d example"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/controls.css?v=fb8dd567"><link rel="stylesheet" href="/assets/site.css?v=fb8dd567">
@@ -89,8 +89,8 @@ fn paint(@builtin(global_invocation_id) id: vec3u) {
   if (id.x &gt;= ${COUNT}u) { return; }
   let p = particles[id.x];
   let speed = length(p.velocity);
-  let water = mix(vec3f(0.2, 0.33, 0.95), vec3f(0.12, 0.78, 0.71), smoothstep(3.0, 22.0, speed));
-  balls[id.x] = Sint3dSphere(p.position, ${RADIUS}, mix(water, vec3f(0.93, 0.95, 0.94), smoothstep(24.0, 40.0, speed)));
+  let water = mix(vec3f(0.3, 0.34, 0.4), vec3f(0.92, 0.92, 0.93), smoothstep(3.0, 24.0, speed));
+  balls[id.x] = Sint3dSphere(p.position, ${RADIUS}, mix(water, vec3f(1.0, 0.38, 0.1), smoothstep(34.0, 52.0, speed)));
 }
 `</span>;
 

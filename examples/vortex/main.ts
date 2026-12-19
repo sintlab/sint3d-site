@@ -157,7 +157,7 @@ fn ringMove(@builtin(global_invocation_id) id: vec3u) {
 }
 
 fn plasma(t: f32) -> vec3f {
-  const STOPS = array<vec3f, 5>(vec3f(0.24, 0.39, 1.0), vec3f(1.0, 0.24, 0.48), vec3f(1.0, 0.38, 0.1), vec3f(1.0, 0.7, 0.12), vec3f(1.0, 0.92, 0.82));
+  const STOPS = array<vec3f, 5>(vec3f(0.37, 0.42, 0.48), vec3f(0.71, 0.71, 0.72), vec3f(1.0, 0.38, 0.1), vec3f(1.0, 0.61, 0.43), vec3f(1.0, 0.9, 0.82));
   let x = saturate(t) * 4.0;
   let i = min(u32(x), 3u);
   return mix(STOPS[i], STOPS[i + 1u], x - f32(i));

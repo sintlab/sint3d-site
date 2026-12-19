@@ -7,7 +7,7 @@
 <meta name="description" content="No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Space drops everything.">
 <link rel="canonical" href="https://sint3d.com/examples/vortex/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Vortex spheres · Sint3D"><meta property="og:description" content="No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Space drops everything."><meta property="og:url" content="https://sint3d.com/examples/vortex/">
-<meta property="og:image" content="https://sint3d.com/share/example-vortex.jpg?v=a8aa993934"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Vortex spheres, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://sint3d.com/share/example-vortex.jpg?v=d5acfe8438"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Vortex spheres, a sint3d example"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/controls.css?v=fb8dd567"><link rel="stylesheet" href="/assets/site.css?v=fb8dd567">
@@ -190,7 +190,7 @@ fn ringMove(@builtin(global_invocation_id) id: vec3u) {
 }
 
 fn plasma(t: f32) -&gt; vec3f {
-  const STOPS = array&lt;vec3f, 5&gt;(vec3f(0.24, 0.39, 1.0), vec3f(1.0, 0.24, 0.48), vec3f(1.0, 0.38, 0.1), vec3f(1.0, 0.7, 0.12), vec3f(1.0, 0.92, 0.82));
+  const STOPS = array&lt;vec3f, 5&gt;(vec3f(0.37, 0.42, 0.48), vec3f(0.71, 0.71, 0.72), vec3f(1.0, 0.38, 0.1), vec3f(1.0, 0.61, 0.43), vec3f(1.0, 0.9, 0.82));
   let x = saturate(t) * 4.0;
   let i = min(u32(x), 3u);
   return mix(STOPS[i], STOPS[i + 1u], x - f32(i));

@@ -339,9 +339,9 @@ fn mannequin(mark: vec3f, seed: u32) -> vec3f {
   let pick = figureHash(seed);
   let hair = min(mark.r, mark.g);
   let shoe = 1.0 - max(max(mark.r, mark.g), mark.b);
-  const TOPS = array<vec3f, 8>(vec3f(0.91, 0.9, 0.88), vec3f(0.24, 0.39, 1.0), vec3f(0.12, 0.78, 0.71), vec3f(1.0, 0.38, 0.1), vec3f(1.0, 0.7, 0.12), vec3f(1.0, 0.24, 0.48), vec3f(0.2, 0.2, 0.22), vec3f(0.91, 0.9, 0.88));
-  const BOTTOMS = array<vec3f, 3>(vec3f(0.22, 0.22, 0.24), vec3f(0.1, 0.14, 0.3), vec3f(0.55, 0.53, 0.5));
-  let body = vec3f(0.93, 0.91, 0.88) * (0.74 + 0.05 * f32(pick % 5u));
+  const TOPS = array<vec3f, 8>(vec3f(0.95, 0.95, 0.95), vec3f(0.66, 0.66, 0.68), vec3f(0.77, 0.26, 0.04), vec3f(0.36, 0.37, 0.39), vec3f(0.37, 0.42, 0.48), vec3f(0.17, 0.17, 0.18), vec3f(0.95, 0.95, 0.95), vec3f(0.09, 0.09, 0.1));
+  const BOTTOMS = array<vec3f, 3>(vec3f(0.2, 0.2, 0.21), vec3f(0.1, 0.1, 0.11), vec3f(0.3, 0.33, 0.38));
+  let body = vec3f(0.93, 0.93, 0.92) * (0.74 + 0.05 * f32(pick % 5u));
   let top = TOPS[(pick >> 4u) % 8u];
   let bottom = BOTTOMS[(pick >> 8u) % 3u];
   let display = body * (mark.r - hair) + top * (mark.g - hair) + bottom * mark.b + vec3f(0.12) * hair + vec3f(0.08) * shoe;
