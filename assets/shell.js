@@ -12,11 +12,21 @@ const post = (message) => { if (embed && parent !== window) parent.postMessage({
 
 const NO_WEBGPU = 'This page needs a browser with WebGPU.';
 
+// Until the first frame the cover stays under the canvas with a note, so a slow download (the
+// strawberry's splats are 20 MB) does not look like a dead window. Removed on the first frame or on failure.
+let waiting = embed || !screen.dataset.cover ? [] : (() => {
+  screen.insertAdjacentHTML('afterbegin', `<img class="wait" src="${screen.dataset.cover}" alt=""><div class="fallback wait">Loading</div>`);
+  canvas.style.opacity = '0'; // a configured canvas shows opaque black before its first frame
+  return [...screen.querySelectorAll('.wait')];
+})();
+const ready = () => { for (const el of waiting) el.remove(); waiting = []; canvas.style.opacity = ''; };
+
 function fail(text) {
   post({ kind: 'fail', text });
   // Counted on the example's own page only; in the home page's window the parent counts it.
   if (text === NO_WEBGPU && !embed) { try { window.umami?.track('no-webgpu', { page: location.pathname }); } catch {} }
   light(false);
+  ready();
   if (embed) return;
   const cover = screen.dataset.cover;
   screen.insertAdjacentHTML('beforeend', `${cover ? `<img src="${cover}" alt="">` : ''}<div class="fallback">${text}</div>`);
@@ -76,7 +86,7 @@ setFrameDriver((gpu) => {
       return;
     }
     if (frames++ === 0) post({ kind: 'ready' });
-    if (!started || !lamp?.classList.contains('lamp--busy')) { started = true; light(true); }
+    if (!started || !lamp?.classList.contains('lamp--busy')) { started = true; light(true); ready(); }
     if (ms - since > 500) {
       const counts = gpu.snapshot().lastFrame;
       show({ fps: Math.round((frames * 1000) / (ms - since)), draws: counts.draws, dispatches: counts.dispatches });
