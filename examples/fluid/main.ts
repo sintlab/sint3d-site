@@ -1,9 +1,10 @@
-// Particle fluid. PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free.
+// Particle fluid. PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free. Drag to turn the box, click to kick up a jet of water.
 // Algorithm after David Li’s Fluid Particles (MIT, github.com/dli/fluid); the WGSL and TypeScript are rewritten.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/fluid/
 import * as sint3d from 'sint3d';
 import { flip, flipParticleWgsl } from 'sint3d/addons/flip';
 import { spheres, sphereWgsl } from 'sint3d/addons/spheres';
+import { hitPlane, orbit } from '../shared/orbit.ts';
 
 const query = new URLSearchParams(location.search);
 const RES = Number(query.get('res') ?? 32);
@@ -31,6 +32,8 @@ struct Block { low: vec3f, first: u32, high: vec3f, count: u32 }
 @group(0) @binding(0) var<storage, read> blocks: array<Block>;
 @group(0) @binding(1) var<storage, read_write> particles: array<Sint3dFluidParticle>;
 @group(0) @binding(2) var<storage, read_write> balls: array<Sint3dSphere>;
+struct Kick { point: vec2f, radius: f32, strength: f32 }
+@group(0) @binding(3) var<uniform> kick: Kick;
 
 fn pcg(v: u32) -> u32 {
   let s = v * 747796405u + 2891336453u;
@@ -52,11 +55,22 @@ fn fill(@builtin(global_invocation_id) id: vec3u) {
 }
 
 @compute @workgroup_size(64)
+fn push(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= ${COUNT}u) { return; }
+  let p = particles[id.x];
+  let away = p.position.xz - kick.point;
+  let near = 1.0 - length(away) / kick.radius;
+  if (near <= 0.0) { return; }
+  let out = select(vec2f(0.0), normalize(away), length(away) > 1e-4);
+  particles[id.x].velocity += vec3f(out.x * 0.35, 1.0, out.y * 0.35) * kick.strength * near * near;
+}
+
+@compute @workgroup_size(64)
 fn paint(@builtin(global_invocation_id) id: vec3u) {
   if (id.x >= ${COUNT}u) { return; }
   let p = particles[id.x];
   let speed = length(p.velocity);
-  let water = mix(vec3f(0.3, 0.34, 0.4), vec3f(0.92, 0.92, 0.93), smoothstep(3.0, 24.0, speed));
+  let water = mix(vec3f(0.46, 0.5, 0.56), vec3f(0.92, 0.92, 0.93), smoothstep(3.0, 24.0, speed));
   balls[id.x] = Sint3dSphere(p.position, ${RADIUS}, mix(water, vec3f(1.0, 0.38, 0.1), smoothstep(34.0, 52.0, speed)));
 }
 `;
@@ -96,7 +110,7 @@ const balls = await spheres(gpu, {
   compact: query.get('compact') === '1',
   shadeWgsl: /* wgsl */ `
 fn sint3dShade(color: vec3f, occlusion: f32, direct: f32, position: vec3f, normal: vec3f) -> vec3f {
-  return color * (1.0 - occlusion * 0.7) * (1.0 - (1.0 - direct) * 0.8);
+  return color * (1.0 - occlusion * 0.55) * (0.42 + 0.58 * direct);
 }
 fn sint3dBackground(ray: vec3f, uv: vec2f) -> vec3f {
   return vec3f(0.075, 0.075, 0.085) - length(uv * 2.0 - 1.0) * 0.02;
@@ -113,13 +127,33 @@ blocks.forEach(([low, high], i) => {
 });
 const fill = await gpu.computeKernel({ label: 'fill', code: wgsl, entry: 'fill', bindings: { blocks: blockBuffer, particles: fluid.particles } });
 const paint = await gpu.computeKernel({ label: 'paint', code: wgsl, entry: 'paint', bindings: { particles: fluid.particles, balls: balls.rows } });
+const kick = gpu.buffer({ label: 'kick', wgsl, struct: 'Kick', usage: 'uniform' });
+const push = await gpu.computeKernel({ label: 'push', code: wgsl, entry: 'push', bindings: { particles: fluid.particles, kick } });
 const wire = await gpu.drawKernel({ label: 'wireframe', code: wireWgsl, bindings: { view: camera, depthMap: balls.gbuffer.depth }, topology: 'line-list' });
 
 const groups = Math.ceil(COUNT / 64);
 gpu.submit((frame) => frame.compute(fill, groups));
 for (let i = 0; i < WARMUP; i++) gpu.submit((frame) => fluid.step(frame, 1 / 60));
 
+let kicked = false;
+const view = orbit(document.querySelector('canvas')!, {
+  eye: [20, 18.6, 57],
+  target: [20, 6.4, 10],
+  fovY: Math.PI / 3,
+  pitch: [0.0, 1.45],
+  onClick: (ray) => {
+    const p = hitPlane(ray, 0) ?? hitPlane(ray, SIZE[1]);
+    if (!p) return;
+    const point: [number, number] = [Math.min(SIZE[0] - 2, Math.max(2, p[0])), Math.min(SIZE[2] - 2, Math.max(2, p[2]))];
+    kick.write(0, { point, radius: 5, strength: 55 });
+    kicked = true;
+  },
+});
+
 gpu.frame((frame) => {
+  camera.set(0, { eye: view.update(frame.dt), target: view.target });
+  if (kicked) frame.compute(push, groups);
+  kicked = false;
   fluid.step(frame, frame.dt);
   frame.compute(paint, groups);
   balls.draw(frame);

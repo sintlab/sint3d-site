@@ -1,9 +1,10 @@
-// Ragdolls. Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, click to blast.
+// Ragdolls. Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, drag to turn the view, click to blast.
 // Solver approach after Luis Bizarro’s SF (webgpu.toys/sf); the WGSL and TypeScript are written from scratch.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/ragdolls/
 import * as sint3d from 'sint3d';
 import { swarm, swarmWgsl } from 'sint3d/addons/swarm';
 import { BONES, figureMesh, mannequinWgsl } from '../skin/figure.ts';
+import { hitPlane, orbit, type Ray } from '../shared/orbit.ts';
 
 const query = new URLSearchParams(location.search);
 const COUNT = Math.min(Math.max(Number(query.get('count') ?? 300), 1), 4096);
@@ -450,22 +451,25 @@ const pole = await sint3d.mesh(gpu, {
 const still = query.get('still') === '1';
 let pointer: [number, number] | undefined;
 let clicked = false;
-const forward = [view.target[0] - view.eye[0], view.target[1] - view.eye[1], view.target[2] - view.eye[2]];
-window.addEventListener('pointermove', (event) => {
-  const box = (gpu.canvas as HTMLCanvasElement).getBoundingClientRect();
-  const half = Math.tan(FOV / 2);
-  const [nx, ny] = [((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2];
-  const length = Math.hypot(forward[0]!, forward[1]!, forward[2]!);
-  const fw = forward.map((value) => value / length);
-  const right = [-fw[2]!, 0, fw[0]!].map((value) => value / Math.hypot(fw[0]!, fw[2]!));
-  const up = [right[1]! * fw[2]! - right[2]! * fw[1]!, right[2]! * fw[0]! - right[0]! * fw[2]!, right[0]! * fw[1]! - right[1]! * fw[0]!];
-  const ray = fw.map((value, axis) => value + right[axis]! * nx * half * (box.width / box.height) + up[axis]! * ny * half);
-  if (ray[1]! < -1e-3) {
-    const far = -view.eye[1] / ray[1]!;
-    pointer = [view.eye[0] + ray[0]! * far, view.eye[2] + ray[2]! * far];
-  }
+const canvas = document.querySelector('canvas')!;
+const onGround = (ray: Ray): [number, number] | undefined => {
+  const p = hitPlane(ray, 0);
+  return p && Math.hypot(p[0], p[2]) < WALL * 3 ? [p[0], p[2]] : undefined;
+};
+const orbiting = orbit(canvas, {
+  eye: [...view.eye],
+  target: [...view.target],
+  fovY: FOV,
+  pitch: [0.12, 1.5],
+  onClick: (ray) => {
+    pointer = onGround(ray) ?? pointer;
+    clicked = true;
+  },
 });
-window.addEventListener('pointerdown', () => (clicked = true));
+canvas.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'mouse' && !orbiting.dragging) pointer = onGround(orbiting.ray(event.clientX, event.clientY)) ?? pointer;
+});
+canvas.addEventListener('pointerleave', () => (pointer = undefined));
 const routeAt = (time: number): [number, number] => [Math.cos(time * 0.45) * WALL * 0.5, Math.sin(time * 0.7) * WALL * 0.5];
 
 let last: [number, number] = routeAt(0);
@@ -493,6 +497,7 @@ const step = (frame: sint3d.Frame, time: number, dt: number, moving: boolean): v
 for (let k = 0; k < WARM; k++) gpu.submit((frame) => step(frame, 0, 1 / 60, false));
 
 gpu.frame((frame) => {
+  camera.set(0, { eye: orbiting.update(frame.dt), target: orbiting.target });
   step(frame, frame.time, Math.min(frame.dt, 1 / 30), !still);
   people.update(frame);
   const pass = frame.pass({ label: 'main', clear: [0.055, 0.055, 0.063, 1], depth: 'clear' });

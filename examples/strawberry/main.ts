@@ -1,7 +1,8 @@
-// Strawberry. A real capture: about 1.5 million gaussians from a macro scan, loaded from SOG (a few WebP images and a meta.json, 20 MB), sorted on the GPU and drawn in one pass. Drag to turn it, scroll to zoom.
+// Strawberry. A real capture: about 1.5 million gaussians from a macro scan, loaded from SOG (a few WebP images and a meta.json, 20 MB), sorted on the GPU and drawn in one pass. Drag to turn it, scroll to zoom, click to shrink every gaussian and see what the berry is made of.
 // Strawberry by danylyon on SuperSplat (superspl.at/scene/84df8849), CC BY 4.0. Only the base colour is used, without the higher-order spherical harmonics.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/strawberry/
 import * as sint3d from 'sint3d';
+import { orbit } from '../shared/orbit.ts';
 
 const query = new URLSearchParams(location.search);
 const gpu = await sint3d.init(document.querySelector('canvas')!, { dev: true });
@@ -26,47 +27,38 @@ const UP: [number, number, number] = [0, -1, 0];
 const fovY = Math.PI / 5;
 const camera = sint3d.camera(gpu, { label: 'camera', fovY, near: radius * 0.02, far: radius * 20, up: UP, eye: [center[0], center[1], center[2] + radius * 3], target: center });
 const strawberry = await sint3d.splats(gpu, { label: 'strawberry', data, view: camera });
-if (query.get('tier') === 'reference') strawberry.params.write(0, sint3d.splatQuality.reference);
 
-let yaw = Number(query.get('angle') ?? 4.3);
-let pitch = Number(query.get('pitch') ?? 0.35);
-let zoom = 1;
-const still = query.has('angle');
-let dragging: { x: number; y: number } | undefined;
-let idle = 0;
-const canvas = document.querySelector('canvas')!;
-canvas.style.touchAction = 'pan-y';
-canvas.addEventListener('pointerdown', (event) => {
-  dragging = { x: event.clientX, y: event.clientY };
-  canvas.setPointerCapture(event.pointerId);
+const yaw = Number(query.get('angle') ?? 4.3);
+const pitch = Number(query.get('pitch') ?? 0.35);
+const distance = (radius / Math.sin(fovY / 2)) * 1.18;
+let reveal = 0;
+let revealGoal = query.get('reveal') === '1' ? 1 : 0;
+const view = orbit(document.querySelector('canvas')!, {
+  eye: [center[0] + distance * Math.cos(pitch) * Math.sin(yaw), center[1] - distance * Math.sin(pitch), center[2] + distance * Math.cos(pitch) * Math.cos(yaw)],
+  target: center,
+  fovY,
+  up: -1,
+  pitch: [-0.3, 1.25],
+  zoom: [0.4, 1.4],
+  spin: query.has('angle') ? 0 : 0.25,
+  onClick: () => (revealGoal = 1 - revealGoal),
 });
-canvas.addEventListener('pointermove', (event) => {
-  if (!dragging) return;
-  yaw -= (event.clientX - dragging.x) * 0.008;
-  pitch = Math.min(1.25, Math.max(-0.3, pitch + (event.clientY - dragging.y) * 0.006));
-  dragging = { x: event.clientX, y: event.clientY };
-  idle = 0;
-});
-canvas.addEventListener('pointerup', () => (dragging = undefined));
-canvas.addEventListener('pointercancel', () => (dragging = undefined));
-canvas.addEventListener('wheel', (event) => {
-  event.preventDefault();
-  zoom = Math.min(1.6, Math.max(0.45, zoom * Math.exp(event.deltaY * 0.001)));
-}, { passive: false });
 
 const INK: [number, number, number, number] = [0.055, 0.055, 0.063, 1];
+const base = query.get('tier') === 'reference' ? sint3d.splatQuality.reference : sint3d.splatQuality.realtime;
 let lastEye: number[] = [];
+let lastReveal = -1;
 gpu.frame((frame) => {
-  idle += frame.dt;
-  if (!still && !dragging && idle > 1.5) yaw += frame.dt * 0.25;
-  const distance = (radius / Math.sin(fovY / 2)) * 1.18 * zoom;
-  const eye: [number, number, number] = [
-    center[0] + distance * Math.cos(pitch) * Math.sin(yaw),
-    center[1] - distance * Math.sin(pitch),
-    center[2] + distance * Math.cos(pitch) * Math.cos(yaw),
-  ];
+  const eye = view.update(frame.dt);
   if (eye.some((x, k) => x !== lastEye[k])) camera.set(0, { eye, target: center, up: UP });
   lastEye = eye;
+  reveal += (revealGoal - reveal) * Math.min(1, frame.dt * 4);
+  if (Math.abs(reveal - revealGoal) < 0.002) reveal = revealGoal;
+  if (reveal !== lastReveal) {
+    const t = reveal * reveal * (3 - 2 * reveal);
+    strawberry.params.write(0, { ...base, maxStdDev: base.maxStdDev + (0.25 - base.maxStdDev) * t });
+    lastReveal = reveal;
+  }
   strawberry.sort(frame);
   const pass = frame.pass({ label: 'main', clear: INK, depth: 'clear' });
   strawberry.draw(pass);

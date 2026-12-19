@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Strawberry · Sint3D</title>
-<meta name="description" content="A real capture: about 1.5 million gaussians from a macro scan, loaded from SOG (a few WebP images and a meta.json, 20 MB), sorted on the GPU and drawn in one pass. Drag to turn it, scroll to zoom.">
+<meta name="description" content="A real capture: about 1.5 million gaussians from a macro scan, loaded from SOG (a few WebP images and a meta.json, 20 MB), sorted on the GPU and drawn in one pass. Drag to turn it, scroll to zoom, click to shrink every gaussian and see what the berry is made of.">
 <link rel="canonical" href="https://sint3d.com/examples/strawberry/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Strawberry · Sint3D"><meta property="og:description" content="A real capture: about 1.5 million gaussians from a macro scan, loaded from SOG (a few WebP images and a meta.json, 20 MB), sorted on the GPU and drawn in one pass. Drag to turn it, scroll to zoom."><meta property="og:url" content="https://sint3d.com/examples/strawberry/">
-<meta property="og:image" content="https://sint3d.com/share/example-strawberry.jpg?v=d6a74bdc2e"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Strawberry, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Strawberry · Sint3D"><meta property="og:description" content="A real capture: about 1.5 million gaussians from a macro scan, loaded from SOG (a few WebP images and a meta.json, 20 MB), sorted on the GPU and drawn in one pass. Drag to turn it, scroll to zoom, click to shrink every gaussian and see what the berry is made of."><meta property="og:url" content="https://sint3d.com/examples/strawberry/">
+<meta property="og:image" content="https://sint3d.com/share/example-strawberry.jpg?v=42b5d4fa40"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Strawberry, a sint3d example"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/controls.css?v=b7647847"><link rel="stylesheet" href="/assets/site.css?v=b7647847">
+<link rel="stylesheet" href="/assets/controls.css?v=ac025c58"><link rel="stylesheet" href="/assets/site.css?v=ac025c58">
 
 <script>(()=>{const c=localStorage.getItem('theme'),d=document.documentElement;d.classList.add('js');d.dataset.theme=c==='light'||c==='dark'?c:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
 </head>
@@ -30,11 +30,12 @@
 <div>
 <span class="label">Splats · 07</span>
 <h1>Strawberry</h1>
-<p class="ex__text">A real capture: about 1.5 million gaussians from a macro scan, loaded from SOG (a few WebP images and a meta.json, 20 MB), sorted on the GPU and drawn in one pass. Drag to turn it, scroll to zoom.</p>
-<div class="screen"><div class="screen__bar"><span class="label">examples/strawberry/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Strawberry. A real capture: about 1.5 million gaussians from a macro scan, loaded from SOG (a few WebP images and a meta.json, 20 MB), sorted on the GPU and drawn in one pass. Drag to turn it, scroll to zoom.</span>
+<p class="ex__text">A real capture: about 1.5 million gaussians from a macro scan, loaded from SOG (a few WebP images and a meta.json, 20 MB), sorted on the GPU and drawn in one pass. Drag to turn it, scroll to zoom, click to shrink every gaussian and see what the berry is made of.</p>
+<div class="screen"><div class="screen__bar"><span class="label">examples/strawberry/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Strawberry. A real capture: about 1.5 million gaussians from a macro scan, loaded from SOG (a few WebP images and a meta.json, 20 MB), sorted on the GPU and drawn in one pass. Drag to turn it, scroll to zoom, click to shrink every gaussian and see what the berry is made of.</span>
 <span class="c">// Strawberry by danylyon on SuperSplat (superspl.at/scene/84df8849), CC BY 4.0. Only the base colour is used, without the higher-order spherical harmonics.</span>
 <span class="c">// Example code for sint3d, MIT licence. https://sint3d.com/examples/strawberry/</span>
 <span class="k">import</span> * as sint3d <span class="k">from</span> <span class="s">'sint3d'</span>;
+<span class="k">import</span> { orbit } <span class="k">from</span> <span class="s">'../shared/orbit.ts'</span>;
 
 <span class="k">const</span> query = <span class="k">new</span> URLSearchParams(location.search);
 <span class="k">const</span> gpu = <span class="k">await</span> sint3d.init(document.querySelector(<span class="s">'canvas'</span>)!, { dev: <span class="k">true</span> });
@@ -59,47 +60,38 @@ console.log(<span class="s">`strawberry: ${count} splats, center [${center.map((
 <span class="k">const</span> fovY = Math.PI / 5;
 <span class="k">const</span> camera = sint3d.camera(gpu, { label: <span class="s">'camera'</span>, fovY, near: radius * 0.02, far: radius * 20, up: UP, eye: [center[0], center[1], center[2] + radius * 3], target: center });
 <span class="k">const</span> strawberry = <span class="k">await</span> sint3d.splats(gpu, { label: <span class="s">'strawberry'</span>, data, view: camera });
-<span class="k">if</span> (query.get(<span class="s">'tier'</span>) === <span class="s">'reference'</span>) strawberry.params.write(0, sint3d.splatQuality.reference);
 
-<span class="k">let</span> yaw = Number(query.get(<span class="s">'angle'</span>) ?? 4.3);
-<span class="k">let</span> pitch = Number(query.get(<span class="s">'pitch'</span>) ?? 0.35);
-<span class="k">let</span> zoom = 1;
-<span class="k">const</span> still = query.has(<span class="s">'angle'</span>);
-<span class="k">let</span> dragging: { x: number; y: number } | undefined;
-<span class="k">let</span> idle = 0;
-<span class="k">const</span> canvas = document.querySelector(<span class="s">'canvas'</span>)!;
-canvas.style.touchAction = <span class="s">'pan-y'</span>;
-canvas.addEventListener(<span class="s">'pointerdown'</span>, (event) =&gt; {
-  dragging = { x: event.clientX, y: event.clientY };
-  canvas.setPointerCapture(event.pointerId);
+<span class="k">const</span> yaw = Number(query.get(<span class="s">'angle'</span>) ?? 4.3);
+<span class="k">const</span> pitch = Number(query.get(<span class="s">'pitch'</span>) ?? 0.35);
+<span class="k">const</span> distance = (radius / Math.sin(fovY / 2)) * 1.18;
+<span class="k">let</span> reveal = 0;
+<span class="k">let</span> revealGoal = query.get(<span class="s">'reveal'</span>) === <span class="s">'1'</span> ? 1 : 0;
+<span class="k">const</span> view = orbit(document.querySelector(<span class="s">'canvas'</span>)!, {
+  eye: [center[0] + distance * Math.cos(pitch) * Math.sin(yaw), center[1] - distance * Math.sin(pitch), center[2] + distance * Math.cos(pitch) * Math.cos(yaw)],
+  target: center,
+  fovY,
+  up: -1,
+  pitch: [-0.3, 1.25],
+  zoom: [0.4, 1.4],
+  spin: query.has(<span class="s">'angle'</span>) ? 0 : 0.25,
+  onClick: () =&gt; (revealGoal = 1 - revealGoal),
 });
-canvas.addEventListener(<span class="s">'pointermove'</span>, (event) =&gt; {
-  <span class="k">if</span> (!dragging) <span class="k">return</span>;
-  yaw -= (event.clientX - dragging.x) * 0.008;
-  pitch = Math.min(1.25, Math.max(-0.3, pitch + (event.clientY - dragging.y) * 0.006));
-  dragging = { x: event.clientX, y: event.clientY };
-  idle = 0;
-});
-canvas.addEventListener(<span class="s">'pointerup'</span>, () =&gt; (dragging = undefined));
-canvas.addEventListener(<span class="s">'pointercancel'</span>, () =&gt; (dragging = undefined));
-canvas.addEventListener(<span class="s">'wheel'</span>, (event) =&gt; {
-  event.preventDefault();
-  zoom = Math.min(1.6, Math.max(0.45, zoom * Math.exp(event.deltaY * 0.001)));
-}, { passive: <span class="k">false</span> });
 
 <span class="k">const</span> INK: [number, number, number, number] = [0.055, 0.055, 0.063, 1];
+<span class="k">const</span> base = query.get(<span class="s">'tier'</span>) === <span class="s">'reference'</span> ? sint3d.splatQuality.reference : sint3d.splatQuality.realtime;
 <span class="k">let</span> lastEye: number[] = [];
+<span class="k">let</span> lastReveal = -1;
 gpu.frame((frame) =&gt; {
-  idle += frame.dt;
-  <span class="k">if</span> (!still &amp;&amp; !dragging &amp;&amp; idle &gt; 1.5) yaw += frame.dt * 0.25;
-  <span class="k">const</span> distance = (radius / Math.sin(fovY / 2)) * 1.18 * zoom;
-  <span class="k">const</span> eye: [number, number, number] = [
-    center[0] + distance * Math.cos(pitch) * Math.sin(yaw),
-    center[1] - distance * Math.sin(pitch),
-    center[2] + distance * Math.cos(pitch) * Math.cos(yaw),
-  ];
+  <span class="k">const</span> eye = view.update(frame.dt);
   <span class="k">if</span> (eye.some((x, k) =&gt; x !== lastEye[k])) camera.set(0, { eye, target: center, up: UP });
   lastEye = eye;
+  reveal += (revealGoal - reveal) * Math.min(1, frame.dt * 4);
+  <span class="k">if</span> (Math.abs(reveal - revealGoal) &lt; 0.002) reveal = revealGoal;
+  <span class="k">if</span> (reveal !== lastReveal) {
+    <span class="k">const</span> t = reveal * reveal * (3 - 2 * reveal);
+    strawberry.params.write(0, { ...base, maxStdDev: base.maxStdDev + (0.25 - base.maxStdDev) * t });
+    lastReveal = reveal;
+  }
   strawberry.sort(frame);
   <span class="k">const</span> pass = frame.pass({ label: <span class="s">'main'</span>, clear: INK, depth: <span class="s">'clear'</span> });
   strawberry.draw(pass);
@@ -112,12 +104,12 @@ gpu.frame((frame) =&gt; {
 </div>
 </div></div>
 <script type="importmap">{"imports":{"sint3d":"/lib/sint3d.js","sint3d/addons/cloth":"/lib/addons/cloth.js","sint3d/addons/denoise":"/lib/addons/denoise.js","sint3d/addons/flip":"/lib/addons/flip.js","sint3d/addons/screen":"/lib/addons/screen.js","sint3d/addons/spheres":"/lib/addons/spheres.js","sint3d/addons/swarm":"/lib/addons/swarm.js"}}</script>
-<script type="module" src="/assets/shell.js?v=b7647847"></script>
+<script type="module" src="/assets/shell.js?v=ac025c58"></script>
 </main>
 <footer class="foot"><div class="wrap" style="display:block"><div class="ticks"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
-<span class="label">SintLab · © 2026</span>
+<span class="label"><a href="https://sintbot.com/">SintBot</a> · © 2026</span>
 <div class="seg seg--glyph" role="group" aria-label="Appearance"><button type="button" data-theme-set="system" aria-label="Follow the system"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></button><button type="button" data-theme-set="light" aria-label="Light"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button></div>
 </div></div></footer>
-<script type="module" src="/assets/site.js?v=b7647847"></script>
+<script type="module" src="/assets/site.js?v=ac025c58"></script>
 </body>
 </html>

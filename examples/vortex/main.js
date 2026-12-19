@@ -1,5 +1,6 @@
 import * as sint3d from "sint3d";
 import { gbufferWgsl, sphereGbufferFormats, spheres, sphereWgsl } from "sint3d/addons/spheres";
+import { orbit } from "../shared/orbit.js";
 const query = new URLSearchParams(location.search);
 const COUNT = Number(query.get("count") ?? 65536);
 const VERTS = Number(query.get("verts") ?? 16);
@@ -330,7 +331,15 @@ for (let i = 0; i < WARMUP; i++) gpu.submit((frame) => advance(frame, 1));
 addEventListener("keydown", (event) => {
   if (event.code === "Space") drop = true;
 });
+const view = orbit(document.querySelector("canvas"), {
+  eye: [0.62, 0.72, 1.48],
+  target: [0, 0.56, 0],
+  fovY: 0.9,
+  pitch: [-0.05, 1.3],
+  onClick: () => drop = true
+});
 gpu.frame((frame) => {
+  camera.set(0, { eye: view.update(frame.dt), target: view.target });
   if (shown++ === DROP_AT) drop = true;
   advance(frame, Math.min(frame.dt * 60, 2));
   balls.draw(frame, TUBES ? (pass) => pass.draw(tubes[current], RINGS * VERTS * SUB * SIDES * 6) : void 0);

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Particle fluid · Sint3D</title>
-<meta name="description" content="PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free.">
+<meta name="description" content="PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free. Drag to turn the box, click to kick up a jet of water.">
 <link rel="canonical" href="https://sint3d.com/examples/fluid/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Particle fluid · Sint3D"><meta property="og:description" content="PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free."><meta property="og:url" content="https://sint3d.com/examples/fluid/">
-<meta property="og:image" content="https://sint3d.com/share/example-fluid.jpg?v=5bc9ec143f"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Particle fluid, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Particle fluid · Sint3D"><meta property="og:description" content="PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free. Drag to turn the box, click to kick up a jet of water."><meta property="og:url" content="https://sint3d.com/examples/fluid/">
+<meta property="og:image" content="https://sint3d.com/share/example-fluid.jpg?v=2773fe8fc3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Particle fluid, a sint3d example"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/controls.css?v=b7647847"><link rel="stylesheet" href="/assets/site.css?v=b7647847">
+<link rel="stylesheet" href="/assets/controls.css?v=ac025c58"><link rel="stylesheet" href="/assets/site.css?v=ac025c58">
 
 <script>(()=>{const c=localStorage.getItem('theme'),d=document.documentElement;d.classList.add('js');d.dataset.theme=c==='light'||c==='dark'?c:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
 </head>
@@ -30,13 +30,14 @@
 <div>
 <span class="label">Simulation · 01</span>
 <h1>Particle fluid</h1>
-<p class="ex__text">PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free.</p>
-<div class="screen"><div class="screen__bar"><span class="label">examples/fluid/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Particle fluid. PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free.</span>
+<p class="ex__text">PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free. Drag to turn the box, click to kick up a jet of water.</p>
+<div class="screen"><div class="screen__bar"><span class="label">examples/fluid/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Particle fluid. PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free. Drag to turn the box, click to kick up a jet of water.</span>
 <span class="c">// Algorithm after David Li’s Fluid Particles (MIT, github.com/dli/fluid); the WGSL and TypeScript are rewritten.</span>
 <span class="c">// Example code for sint3d, MIT licence. https://sint3d.com/examples/fluid/</span>
 <span class="k">import</span> * as sint3d <span class="k">from</span> <span class="s">'sint3d'</span>;
 <span class="k">import</span> { flip, flipParticleWgsl } <span class="k">from</span> <span class="s">'sint3d/addons/flip'</span>;
 <span class="k">import</span> { spheres, sphereWgsl } <span class="k">from</span> <span class="s">'sint3d/addons/spheres'</span>;
+<span class="k">import</span> { hitPlane, orbit } <span class="k">from</span> <span class="s">'../shared/orbit.ts'</span>;
 
 <span class="k">const</span> query = <span class="k">new</span> URLSearchParams(location.search);
 <span class="k">const</span> RES = Number(query.get(<span class="s">'res'</span>) ?? 32);
@@ -64,6 +65,8 @@ struct Block { low: vec3f, first: u32, high: vec3f, count: u32 }
 @group(0) @binding(0) var&lt;storage, read&gt; blocks: array&lt;Block&gt;;
 @group(0) @binding(1) var&lt;storage, read_write&gt; particles: array&lt;Sint3dFluidParticle&gt;;
 @group(0) @binding(2) var&lt;storage, read_write&gt; balls: array&lt;Sint3dSphere&gt;;
+struct Kick { point: vec2f, radius: f32, strength: f32 }
+@group(0) @binding(3) var&lt;uniform&gt; kick: Kick;
 
 fn pcg(v: u32) -&gt; u32 {
   let s = v * 747796405u + 2891336453u;
@@ -85,11 +88,22 @@ fn fill(@builtin(global_invocation_id) id: vec3u) {
 }
 
 @compute @workgroup_size(64)
+fn push(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x &gt;= ${COUNT}u) { return; }
+  let p = particles[id.x];
+  let away = p.position.xz - kick.point;
+  let near = 1.0 - length(away) / kick.radius;
+  if (near &lt;= 0.0) { return; }
+  let out = select(vec2f(0.0), normalize(away), length(away) &gt; 1e-4);
+  particles[id.x].velocity += vec3f(out.x * 0.35, 1.0, out.y * 0.35) * kick.strength * near * near;
+}
+
+@compute @workgroup_size(64)
 fn paint(@builtin(global_invocation_id) id: vec3u) {
   if (id.x &gt;= ${COUNT}u) { return; }
   let p = particles[id.x];
   let speed = length(p.velocity);
-  let water = mix(vec3f(0.3, 0.34, 0.4), vec3f(0.92, 0.92, 0.93), smoothstep(3.0, 24.0, speed));
+  let water = mix(vec3f(0.46, 0.5, 0.56), vec3f(0.92, 0.92, 0.93), smoothstep(3.0, 24.0, speed));
   balls[id.x] = Sint3dSphere(p.position, ${RADIUS}, mix(water, vec3f(1.0, 0.38, 0.1), smoothstep(34.0, 52.0, speed)));
 }
 `</span>;
@@ -129,7 +143,7 @@ fn fragment(@builtin(position) at: vec4f) -&gt; @location(0) vec4f {
   compact: query.get(<span class="s">'compact'</span>) === <span class="s">'1'</span>,
   shadeWgsl: /* wgsl */ <span class="s">`
 fn sint3dShade(color: vec3f, occlusion: f32, direct: f32, position: vec3f, normal: vec3f) -&gt; vec3f {
-  return color * (1.0 - occlusion * 0.7) * (1.0 - (1.0 - direct) * 0.8);
+  return color * (1.0 - occlusion * 0.55) * (0.42 + 0.58 * direct);
 }
 fn sint3dBackground(ray: vec3f, uv: vec2f) -&gt; vec3f {
   return vec3f(0.075, 0.075, 0.085) - length(uv * 2.0 - 1.0) * 0.02;
@@ -146,13 +160,33 @@ blocks.forEach(([low, high], i) =&gt; {
 });
 <span class="k">const</span> fill = <span class="k">await</span> gpu.computeKernel({ label: <span class="s">'fill'</span>, code: wgsl, entry: <span class="s">'fill'</span>, bindings: { blocks: blockBuffer, particles: fluid.particles } });
 <span class="k">const</span> paint = <span class="k">await</span> gpu.computeKernel({ label: <span class="s">'paint'</span>, code: wgsl, entry: <span class="s">'paint'</span>, bindings: { particles: fluid.particles, balls: balls.rows } });
+<span class="k">const</span> kick = gpu.buffer({ label: <span class="s">'kick'</span>, wgsl, <span class="k">struct</span>: <span class="s">'Kick'</span>, usage: <span class="s">'uniform'</span> });
+<span class="k">const</span> push = <span class="k">await</span> gpu.computeKernel({ label: <span class="s">'push'</span>, code: wgsl, entry: <span class="s">'push'</span>, bindings: { particles: fluid.particles, kick } });
 <span class="k">const</span> wire = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'wireframe'</span>, code: wireWgsl, bindings: { view: camera, depthMap: balls.gbuffer.depth }, topology: <span class="s">'line-list'</span> });
 
 <span class="k">const</span> groups = Math.ceil(COUNT / 64);
 gpu.submit((frame) =&gt; frame.compute(fill, groups));
 <span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; WARMUP; i++) gpu.submit((frame) =&gt; fluid.step(frame, 1 / 60));
 
+<span class="k">let</span> kicked = <span class="k">false</span>;
+<span class="k">const</span> view = orbit(document.querySelector(<span class="s">'canvas'</span>)!, {
+  eye: [20, 18.6, 57],
+  target: [20, 6.4, 10],
+  fovY: Math.PI / 3,
+  pitch: [0.0, 1.45],
+  onClick: (ray) =&gt; {
+    <span class="k">const</span> p = hitPlane(ray, 0) ?? hitPlane(ray, SIZE[1]);
+    <span class="k">if</span> (!p) <span class="k">return</span>;
+    <span class="k">const</span> point: [number, number] = [Math.min(SIZE[0] - 2, Math.max(2, p[0])), Math.min(SIZE[2] - 2, Math.max(2, p[2]))];
+    kick.write(0, { point, radius: 5, strength: 55 });
+    kicked = <span class="k">true</span>;
+  },
+});
+
 gpu.frame((frame) =&gt; {
+  camera.set(0, { eye: view.update(frame.dt), target: view.target });
+  <span class="k">if</span> (kicked) frame.compute(push, groups);
+  kicked = <span class="k">false</span>;
   fluid.step(frame, frame.dt);
   frame.compute(paint, groups);
   balls.draw(frame);
@@ -167,12 +201,12 @@ gpu.frame((frame) =&gt; {
 </div>
 </div></div>
 <script type="importmap">{"imports":{"sint3d":"/lib/sint3d.js","sint3d/addons/cloth":"/lib/addons/cloth.js","sint3d/addons/denoise":"/lib/addons/denoise.js","sint3d/addons/flip":"/lib/addons/flip.js","sint3d/addons/screen":"/lib/addons/screen.js","sint3d/addons/spheres":"/lib/addons/spheres.js","sint3d/addons/swarm":"/lib/addons/swarm.js"}}</script>
-<script type="module" src="/assets/shell.js?v=b7647847"></script>
+<script type="module" src="/assets/shell.js?v=ac025c58"></script>
 </main>
 <footer class="foot"><div class="wrap" style="display:block"><div class="ticks"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
-<span class="label">SintLab · © 2026</span>
+<span class="label"><a href="https://sintbot.com/">SintBot</a> · © 2026</span>
 <div class="seg seg--glyph" role="group" aria-label="Appearance"><button type="button" data-theme-set="system" aria-label="Follow the system"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></button><button type="button" data-theme-set="light" aria-label="Light"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button></div>
 </div></div></footer>
-<script type="module" src="/assets/site.js?v=b7647847"></script>
+<script type="module" src="/assets/site.js?v=ac025c58"></script>
 </body>
 </html>

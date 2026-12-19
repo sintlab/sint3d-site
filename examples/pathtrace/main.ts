@@ -1,7 +1,8 @@
-// Path tracing. One path per pixel at half resolution, accumulated and denoised, then resolved at full resolution against what each pixel sees first.
+// Path tracing. One path per pixel at half resolution, accumulated and denoised, then resolved at full resolution against what each pixel sees first. Drag to turn the view, click the floor to roll the glowing ball there.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/pathtrace/
 import * as sint3d from 'sint3d';
 import { denoise, denoiseWgsl } from 'sint3d/addons/denoise';
+import { hitPlane, orbit } from '../shared/orbit.ts';
 
 const gpu = await sint3d.init(document.querySelector('canvas')!, { dev: true });
 const SHOW = Number(new URLSearchParams(location.search).get('show') ?? 0);
@@ -262,9 +263,40 @@ else {
   if (!(noisiest.noise > 0.5 && calmed < noisiest.noise * 0.2)) throw new Error(`noisiest floor patch: noise ${noisiest.noise} traced, ${calmed} denoised, expected less than a fifth after denoising`);
 }
 
+const GLOW = 2;
+const glow = [...balls[GLOW]!.center] as [number, number, number];
+const goal = [...glow] as [number, number, number];
+const view = orbit(document.querySelector('canvas')!, {
+  eye: [...lens.eye],
+  target: [...lens.target],
+  fovY: lens.fovY,
+  pitch: [0.12, 1.2],
+  spin: 0.3,
+  onClick: (ray) => {
+    const p = hitPlane(ray, 0);
+    if (!p) return;
+    const r = balls[GLOW]!.radius;
+    let [x, z] = [p[0], p[2]];
+    const far = Math.hypot(x, z);
+    if (far > 2.6) [x, z] = [(x * 2.6) / far, (z * 2.6) / far];
+    for (const [i, b] of balls.entries()) {
+      if (i === GLOW) continue;
+      const dx = x - b.center[0], dz = z - b.center[2];
+      const d = Math.hypot(dx, dz), min = Math.sqrt((b.radius + r) ** 2 - (b.center[1] - r) ** 2) || 0;
+      if (d < min) [x, z] = d > 1e-4 ? [b.center[0] + (dx / d) * min, b.center[2] + (dz / d) * min] : [b.center[0] + min, b.center[2]];
+    }
+    goal[0] = x;
+    goal[2] = z;
+  },
+});
+
 gpu.frame((frame) => {
-  const angle = 0.3 * frame.time;
-  const [x, y, z] = lens.eye;
-  camera.set(0, { eye: [x * Math.cos(angle) + z * Math.sin(angle), y, z * Math.cos(angle) - x * Math.sin(angle)] });
+  camera.set(0, { eye: view.update(frame.dt), target: view.target });
+  const k = Math.min(1, frame.dt * 3);
+  if (Math.hypot(goal[0] - glow[0], goal[2] - glow[2]) > 1e-4) {
+    glow[0] += (goal[0] - glow[0]) * k;
+    glow[2] += (goal[2] - glow[2]) * k;
+    ballBuffer.write(GLOW, { center: glow });
+  }
   render(frame);
 });

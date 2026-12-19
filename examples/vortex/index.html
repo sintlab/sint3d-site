@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vortex spheres · Sint3D</title>
-<meta name="description" content="No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Space drops everything.">
+<meta name="description" content="No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Drag to turn the view; click or press Space to drop everything.">
 <link rel="canonical" href="https://sint3d.com/examples/vortex/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Vortex spheres · Sint3D"><meta property="og:description" content="No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Space drops everything."><meta property="og:url" content="https://sint3d.com/examples/vortex/">
-<meta property="og:image" content="https://sint3d.com/share/example-vortex.jpg?v=d5acfe8438"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Vortex spheres, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Vortex spheres · Sint3D"><meta property="og:description" content="No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Drag to turn the view; click or press Space to drop everything."><meta property="og:url" content="https://sint3d.com/examples/vortex/">
+<meta property="og:image" content="https://sint3d.com/share/example-vortex.jpg?v=bc5ccb46ce"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Vortex spheres, a sint3d example"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/controls.css?v=b7647847"><link rel="stylesheet" href="/assets/site.css?v=b7647847">
+<link rel="stylesheet" href="/assets/controls.css?v=ac025c58"><link rel="stylesheet" href="/assets/site.css?v=ac025c58">
 
 <script>(()=>{const c=localStorage.getItem('theme'),d=document.documentElement;d.classList.add('js');d.dataset.theme=c==='light'||c==='dark'?c:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
 </head>
@@ -30,12 +30,13 @@
 <div>
 <span class="label">Simulation · 03</span>
 <h1>Vortex spheres</h1>
-<p class="ex__text">No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Space drops everything.</p>
-<div class="screen"><div class="screen__bar"><span class="label">examples/vortex/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Vortex spheres. No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Space drops everything.</span>
+<p class="ex__text">No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Drag to turn the view; click or press Space to drop everything.</p>
+<div class="screen"><div class="screen__bar"><span class="label">examples/vortex/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Vortex spheres. No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Drag to turn the view; click or press Space to drop everything.</span>
 <span class="c">// Algorithm after David Li’s Vortex Spheres (MIT, github.com/dli/vortexspheres); the WGSL and TypeScript are rewritten.</span>
 <span class="c">// Example code for sint3d, MIT licence. https://sint3d.com/examples/vortex/</span>
 <span class="k">import</span> * as sint3d <span class="k">from</span> <span class="s">'sint3d'</span>;
 <span class="k">import</span> { gbufferWgsl, sphereGbufferFormats, spheres, sphereWgsl } <span class="k">from</span> <span class="s">'sint3d/addons/spheres'</span>;
+<span class="k">import</span> { orbit } <span class="k">from</span> <span class="s">'../shared/orbit.ts'</span>;
 
 <span class="k">const</span> query = <span class="k">new</span> URLSearchParams(location.search);
 <span class="k">const</span> COUNT = Number(query.get(<span class="s">'count'</span>) ?? 65536);
@@ -369,7 +370,16 @@ addEventListener(<span class="s">'keydown'</span>, (event) =&gt; {
   <span class="k">if</span> (event.code === <span class="s">'Space'</span>) drop = <span class="k">true</span>;
 });
 
+<span class="k">const</span> view = orbit(document.querySelector(<span class="s">'canvas'</span>)!, {
+  eye: [0.62, 0.72, 1.48],
+  target: [0, 0.56, 0],
+  fovY: 0.9,
+  pitch: [-0.05, 1.3],
+  onClick: () =&gt; (drop = <span class="k">true</span>),
+});
+
 gpu.frame((frame) =&gt; {
+  camera.set(0, { eye: view.update(frame.dt), target: view.target });
   <span class="k">if</span> (shown++ === DROP_AT) drop = <span class="k">true</span>;
   advance(frame, Math.min(frame.dt * 60, 2));
   balls.draw(frame, TUBES ? (pass) =&gt; pass.draw(tubes[current]!, RINGS * VERTS * SUB * SIDES * 6) : undefined);
@@ -381,12 +391,12 @@ gpu.frame((frame) =&gt; {
 </div>
 </div></div>
 <script type="importmap">{"imports":{"sint3d":"/lib/sint3d.js","sint3d/addons/cloth":"/lib/addons/cloth.js","sint3d/addons/denoise":"/lib/addons/denoise.js","sint3d/addons/flip":"/lib/addons/flip.js","sint3d/addons/screen":"/lib/addons/screen.js","sint3d/addons/spheres":"/lib/addons/spheres.js","sint3d/addons/swarm":"/lib/addons/swarm.js"}}</script>
-<script type="module" src="/assets/shell.js?v=b7647847"></script>
+<script type="module" src="/assets/shell.js?v=ac025c58"></script>
 </main>
 <footer class="foot"><div class="wrap" style="display:block"><div class="ticks"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
-<span class="label">SintLab · © 2026</span>
+<span class="label"><a href="https://sintbot.com/">SintBot</a> · © 2026</span>
 <div class="seg seg--glyph" role="group" aria-label="Appearance"><button type="button" data-theme-set="system" aria-label="Follow the system"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></button><button type="button" data-theme-set="light" aria-label="Light"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button></div>
 </div></div></footer>
-<script type="module" src="/assets/site.js?v=b7647847"></script>
+<script type="module" src="/assets/site.js?v=ac025c58"></script>
 </body>
 </html>

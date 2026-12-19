@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crowd · Sint3D</title>
-<meta name="description" content="32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away.">
+<meta name="description" content="32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away. Drag to turn the view, click the ground to plant the pole there.">
 <link rel="canonical" href="https://sint3d.com/examples/crowd/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Crowd · Sint3D"><meta property="og:description" content="32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away."><meta property="og:url" content="https://sint3d.com/examples/crowd/">
-<meta property="og:image" content="https://sint3d.com/share/example-crowd.jpg?v=a6c04c86af"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Crowd, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Crowd · Sint3D"><meta property="og:description" content="32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away. Drag to turn the view, click the ground to plant the pole there."><meta property="og:url" content="https://sint3d.com/examples/crowd/">
+<meta property="og:image" content="https://sint3d.com/share/example-crowd.jpg?v=ab76b9defb"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Crowd, a sint3d example"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/controls.css?v=b7647847"><link rel="stylesheet" href="/assets/site.css?v=b7647847">
+<link rel="stylesheet" href="/assets/controls.css?v=ac025c58"><link rel="stylesheet" href="/assets/site.css?v=ac025c58">
 
 <script>(()=>{const c=localStorage.getItem('theme'),d=document.documentElement;d.classList.add('js');d.dataset.theme=c==='light'||c==='dark'?c:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
 </head>
@@ -30,13 +30,14 @@
 <div>
 <span class="label">Meshes · 02</span>
 <h1>Crowd</h1>
-<p class="ex__text">32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away.</p>
-<div class="screen"><div class="screen__bar"><span class="label">examples/crowd/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Crowd. 32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away.</span>
+<p class="ex__text">32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away. Drag to turn the view, click the ground to plant the pole there.</p>
+<div class="screen"><div class="screen__bar"><span class="label">examples/crowd/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Crowd. 32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away. Drag to turn the view, click the ground to plant the pole there.</span>
 <span class="c">// Models from the Khronos glTF Sample Assets; per-model licenses (CC0 1.0 or CC-BY 4.0) are listed in the assets folder.</span>
 <span class="c">// Example code for sint3d, MIT licence. https://sint3d.com/examples/crowd/</span>
 <span class="k">import</span> * as sint3d <span class="k">from</span> <span class="s">'sint3d'</span>;
 <span class="k">import</span> { swarm, swarmWgsl } <span class="k">from</span> <span class="s">'sint3d/addons/swarm'</span>;
 <span class="k">import</span> { figureMesh, figureSkeleton, mannequinWgsl } <span class="k">from</span> <span class="s">'../skin/figure.ts'</span>;
+<span class="k">import</span> { hitPlane, orbit } <span class="k">from</span> <span class="s">'../shared/orbit.ts'</span>;
 
 <span class="k">const</span> query = <span class="k">new</span> URLSearchParams(location.search);
 <span class="k">const</span> COUNT = Number(query.get(<span class="s">'count'</span>) ?? 32768);
@@ -49,7 +50,8 @@
   top: { eye: [0, 150, 1], target: [0, 0, 0] },
   near: { eye: [1.5, 1.9, 7.5], target: [0, 1, 0] },
 };
-<span class="k">const</span> camera = sint3d.camera(gpu, { label: <span class="s">'camera'</span>, fovY: 0.75, near: 0.3, far: 600, ...views[query.get(<span class="s">'view'</span>) ?? <span class="s">'wide'</span>]! });
+<span class="k">const</span> start = views[query.get(<span class="s">'view'</span>) ?? <span class="s">'wide'</span>]!;
+<span class="k">const</span> camera = sint3d.camera(gpu, { label: <span class="s">'camera'</span>, fovY: 0.75, near: 0.3, far: 600, ...start });
 
 <span class="k">const</span> sceneWgsl = /* wgsl */ <span class="s">`
 const INK = vec3f(0.055, 0.055, 0.063);
@@ -263,8 +265,8 @@ struct Corner { @builtin(position) position: vec4f, @location(0) world: vec3f }
 <span class="k">const</span> pole = <span class="k">await</span> sint3d.mesh(gpu, { label: <span class="s">'pole'</span>, geometry: sint3d.box(gpu, { label: <span class="s">'pole box'</span>, size: [0.5, 9, 0.5] }), view: camera });
 
 <span class="k">const</span> beaconAt = (time: number): [number, number] =&gt; [Math.sin(time * 0.21) * 8, Math.cos(time * 0.16) * 9 - 4];
-<span class="k">const</span> step = (time: number, dt: number): void =&gt; {
-  world.write(0, { beacon: beaconAt(time), time, dt, count: COUNT, field: FIELD, still: query.get(<span class="s">'still'</span>) === <span class="s">'1'</span> ? 1 : 0, unit });
+<span class="k">const</span> step = (time: number, dt: number, beacon = beaconAt(time)): void =&gt; {
+  world.write(0, { beacon, time, dt, count: COUNT, field: FIELD, still: query.get(<span class="s">'still'</span>) === <span class="s">'1'</span> ? 1 : 0, unit });
 };
 <span class="k">for</span> (<span class="k">let</span> k = 0; k &lt; WARM; k++) {
   step(k / 60, 1 / 60);
@@ -272,11 +274,43 @@ struct Corner { @builtin(position) position: vec4f, @location(0) world: vec3f }
 }
 
 <span class="k">const</span> skip = <span class="k">new</span> Set((query.get(<span class="s">'skip'</span>) ?? <span class="s">''</span>).split(<span class="s">','</span>));
+<span class="k">let</span> held: { at: [number, number]; until: number } | undefined;
+<span class="k">let</span> clock = WARM / 60;
+<span class="k">const</span> beacon = beaconAt(clock);
+<span class="k">const</span> offset: [number, number] = [0, 0];
+<span class="k">const</span> view = orbit(document.querySelector(<span class="s">'canvas'</span>)!, {
+  eye: [...start.eye],
+  target: [...start.target],
+  fovY: 0.75,
+  pitch: [0.06, 1.5],
+  onClick: (ray) =&gt; {
+    <span class="k">const</span> p = hitPlane(ray, 0);
+    <span class="k">if</span> (!p) <span class="k">return</span>;
+    <span class="k">const</span> far = Math.hypot(p[0], p[2]), limit = FIELD * 0.9;
+    held = { at: far &gt; limit ? [(p[0] * limit) / far, (p[2] * limit) / far] : [p[0], p[2]], until: clock + 8 };
+  },
+});
+
 <span class="k">let</span> frames = 0;
 gpu.frame((frame) =&gt; {
   <span class="k">const</span> time = WARM / 60 + frame.time;
-  step(time, Math.min(frame.dt, 1 / 30));
-  <span class="k">const</span> [x, z] = beaconAt(time);
+  clock = time;
+  <span class="k">if</span> (held &amp;&amp; time &gt; held.until) held = undefined;
+  <span class="k">const</span> route = beaconAt(time);
+  <span class="k">if</span> (held) {
+    <span class="k">const</span> k = Math.min(1, frame.dt * 2.5);
+    offset[0] += (held.at[0] - route[0] - offset[0]) * k;
+    offset[1] += (held.at[1] - route[1] - offset[1]) * k;
+  } <span class="k">else</span> {
+    <span class="k">const</span> k = Math.exp(-frame.dt * 1.2);
+    offset[0] *= k;
+    offset[1] *= k;
+  }
+  beacon[0] = route[0] + offset[0];
+  beacon[1] = route[1] + offset[1];
+  step(time, Math.min(frame.dt, 1 / 30), beacon);
+  camera.set(0, { eye: view.update(frame.dt), target: view.target });
+  <span class="k">const</span> [x, z] = beacon;
   pole.instances.write(0, { model: sint3d.mat4.translation([x, 4.5, z]), color: [1, 0.38, 0.1, 1] });
   <span class="k">if</span> (!skip.has(<span class="s">'think'</span>)) frame.compute(think, Math.ceil(COUNT / 256));
   <span class="k">if</span> (!skip.has(<span class="s">'cull'</span>) || frames &lt; 2) people.update(frame);
@@ -301,12 +335,12 @@ gpu.frame((frame) =&gt; {
 </div>
 </div></div>
 <script type="importmap">{"imports":{"sint3d":"/lib/sint3d.js","sint3d/addons/cloth":"/lib/addons/cloth.js","sint3d/addons/denoise":"/lib/addons/denoise.js","sint3d/addons/flip":"/lib/addons/flip.js","sint3d/addons/screen":"/lib/addons/screen.js","sint3d/addons/spheres":"/lib/addons/spheres.js","sint3d/addons/swarm":"/lib/addons/swarm.js"}}</script>
-<script type="module" src="/assets/shell.js?v=b7647847"></script>
+<script type="module" src="/assets/shell.js?v=ac025c58"></script>
 </main>
 <footer class="foot"><div class="wrap" style="display:block"><div class="ticks"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
-<span class="label">SintLab · © 2026</span>
+<span class="label"><a href="https://sintbot.com/">SintBot</a> · © 2026</span>
 <div class="seg seg--glyph" role="group" aria-label="Appearance"><button type="button" data-theme-set="system" aria-label="Follow the system"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></button><button type="button" data-theme-set="light" aria-label="Light"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button></div>
 </div></div></footer>
-<script type="module" src="/assets/site.js?v=b7647847"></script>
+<script type="module" src="/assets/site.js?v=ac025c58"></script>
 </body>
 </html>

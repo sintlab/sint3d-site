@@ -950,16 +950,44 @@ const palette = { primary: [...first.primary], secondary: [...first.secondary], 
 const lens = { ...LENSES[first.style] };
 const pointer = { on: 0, down: 0, press: 0, target: [0, 0], ndc: [0, 0], velocity: [0, 0, 0] };
 if (!scripted) {
-  window.addEventListener("pointermove", (event) => {
-    pointer.target = [event.clientX / window.innerWidth * 2 - 1, 1 - event.clientY / window.innerHeight * 2];
+  const canvas2 = document.querySelector("canvas");
+  canvas2.style.touchAction = "pan-y";
+  let start;
+  const at = (event) => {
+    const box = canvas2.getBoundingClientRect();
+    return [(event.clientX - box.left) / box.width * 2 - 1, 1 - (event.clientY - box.top) / box.height * 2];
+  };
+  canvas2.addEventListener("pointermove", (event) => {
+    pointer.target = at(event);
     if (!pointer.on) pointer.ndc = [...pointer.target];
     pointer.on = 1;
+    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 6) start.moved = true;
   });
-  window.addEventListener("pointerdown", () => pointer.down = 1);
-  window.addEventListener("pointerup", () => pointer.down = 0);
-  document.documentElement.addEventListener("pointerleave", () => {
+  canvas2.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    pointer.target = at(event);
+    if (!pointer.on) pointer.ndc = [...pointer.target];
+    pointer.on = 1;
+    pointer.down = 1;
+    start = { x: event.clientX, y: event.clientY, moved: false };
+    try {
+      canvas2.setPointerCapture(event.pointerId);
+    } catch {
+    }
+  });
+  canvas2.addEventListener("pointerup", () => {
+    if (start && !start.moved) current = (current + 1) % PRESETS.length;
+    start = void 0;
+    pointer.down = 0;
+  });
+  const leave = () => {
+    start = void 0;
     pointer.on = 0;
     pointer.down = 0;
+  };
+  canvas2.addEventListener("pointercancel", leave);
+  canvas2.addEventListener("pointerleave", (event) => {
+    if (!canvas2.hasPointerCapture(event.pointerId)) leave();
   });
 }
 window.addEventListener("keydown", (event) => {

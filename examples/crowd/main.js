@@ -1,6 +1,7 @@
 import * as sint3d from "sint3d";
 import { swarm, swarmWgsl } from "sint3d/addons/swarm";
 import { figureMesh, figureSkeleton, mannequinWgsl } from "../skin/figure.js";
+import { hitPlane, orbit } from "../shared/orbit.js";
 const query = new URLSearchParams(location.search);
 const COUNT = Number(query.get("count") ?? 32768);
 const FIELD = Math.sqrt(COUNT / 32768) * 105;
@@ -11,7 +12,8 @@ const views = {
   top: { eye: [0, 150, 1], target: [0, 0, 0] },
   near: { eye: [1.5, 1.9, 7.5], target: [0, 1, 0] }
 };
-const camera = sint3d.camera(gpu, { label: "camera", fovY: 0.75, near: 0.3, far: 600, ...views[query.get("view") ?? "wide"] });
+const start = views[query.get("view") ?? "wide"];
+const camera = sint3d.camera(gpu, { label: "camera", fovY: 0.75, near: 0.3, far: 600, ...start });
 const sceneWgsl = (
   /* wgsl */
   `
@@ -237,19 +239,50 @@ const disc = {
 const blobs = await swarm(gpu, { label: "blobs", view: camera, count: COUNT, levels: [disc], instances: people.instances, blend: "premultiplied", hide: 14, radius: 0.45 / unit, center: [0, 0, 0] });
 const pole = await sint3d.mesh(gpu, { label: "pole", geometry: sint3d.box(gpu, { label: "pole box", size: [0.5, 9, 0.5] }), view: camera });
 const beaconAt = (time) => [Math.sin(time * 0.21) * 8, Math.cos(time * 0.16) * 9 - 4];
-const step = (time, dt) => {
-  world.write(0, { beacon: beaconAt(time), time, dt, count: COUNT, field: FIELD, still: query.get("still") === "1" ? 1 : 0, unit });
+const step = (time, dt, beacon2 = beaconAt(time)) => {
+  world.write(0, { beacon: beacon2, time, dt, count: COUNT, field: FIELD, still: query.get("still") === "1" ? 1 : 0, unit });
 };
 for (let k = 0; k < WARM; k++) {
   step(k / 60, 1 / 60);
   gpu.submit((frame) => frame.compute(think, Math.ceil(COUNT / 256)));
 }
 const skip = new Set((query.get("skip") ?? "").split(","));
+let held;
+let clock = WARM / 60;
+const beacon = beaconAt(clock);
+const offset = [0, 0];
+const view = orbit(document.querySelector("canvas"), {
+  eye: [...start.eye],
+  target: [...start.target],
+  fovY: 0.75,
+  pitch: [0.06, 1.5],
+  onClick: (ray) => {
+    const p = hitPlane(ray, 0);
+    if (!p) return;
+    const far = Math.hypot(p[0], p[2]), limit = FIELD * 0.9;
+    held = { at: far > limit ? [p[0] * limit / far, p[2] * limit / far] : [p[0], p[2]], until: clock + 8 };
+  }
+});
 let frames = 0;
 gpu.frame((frame) => {
   const time = WARM / 60 + frame.time;
-  step(time, Math.min(frame.dt, 1 / 30));
-  const [x, z] = beaconAt(time);
+  clock = time;
+  if (held && time > held.until) held = void 0;
+  const route = beaconAt(time);
+  if (held) {
+    const k = Math.min(1, frame.dt * 2.5);
+    offset[0] += (held.at[0] - route[0] - offset[0]) * k;
+    offset[1] += (held.at[1] - route[1] - offset[1]) * k;
+  } else {
+    const k = Math.exp(-frame.dt * 1.2);
+    offset[0] *= k;
+    offset[1] *= k;
+  }
+  beacon[0] = route[0] + offset[0];
+  beacon[1] = route[1] + offset[1];
+  step(time, Math.min(frame.dt, 1 / 30), beacon);
+  camera.set(0, { eye: view.update(frame.dt), target: view.target });
+  const [x, z] = beacon;
   pole.instances.write(0, { model: sint3d.mat4.translation([x, 4.5, z]), color: [1, 0.38, 0.1, 1] });
   if (!skip.has("think")) frame.compute(think, Math.ceil(COUNT / 256));
   if (!skip.has("cull") || frames < 2) people.update(frame);

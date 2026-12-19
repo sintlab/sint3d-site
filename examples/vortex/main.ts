@@ -1,8 +1,9 @@
-// Vortex spheres. No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Space drops everything.
+// Vortex spheres. No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Drag to turn the view; click or press Space to drop everything.
 // Algorithm after David Li’s Vortex Spheres (MIT, github.com/dli/vortexspheres); the WGSL and TypeScript are rewritten.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/vortex/
 import * as sint3d from 'sint3d';
 import { gbufferWgsl, sphereGbufferFormats, spheres, sphereWgsl } from 'sint3d/addons/spheres';
+import { orbit } from '../shared/orbit.ts';
 
 const query = new URLSearchParams(location.search);
 const COUNT = Number(query.get('count') ?? 65536);
@@ -336,7 +337,16 @@ addEventListener('keydown', (event) => {
   if (event.code === 'Space') drop = true;
 });
 
+const view = orbit(document.querySelector('canvas')!, {
+  eye: [0.62, 0.72, 1.48],
+  target: [0, 0.56, 0],
+  fovY: 0.9,
+  pitch: [-0.05, 1.3],
+  onClick: () => (drop = true),
+});
+
 gpu.frame((frame) => {
+  camera.set(0, { eye: view.update(frame.dt), target: view.target });
   if (shown++ === DROP_AT) drop = true;
   advance(frame, Math.min(frame.dt * 60, 2));
   balls.draw(frame, TUBES ? (pass) => pass.draw(tubes[current]!, RINGS * VERTS * SUB * SIDES * 6) : undefined);

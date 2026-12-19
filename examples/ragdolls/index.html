@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ragdolls · Sint3D</title>
-<meta name="description" content="Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, click to blast.">
+<meta name="description" content="Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, drag to turn the view, click to blast.">
 <link rel="canonical" href="https://sint3d.com/examples/ragdolls/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Ragdolls · Sint3D"><meta property="og:description" content="Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, click to blast."><meta property="og:url" content="https://sint3d.com/examples/ragdolls/">
-<meta property="og:image" content="https://sint3d.com/share/example-ragdolls.jpg?v=c2ecc617b5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ragdolls, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Ragdolls · Sint3D"><meta property="og:description" content="Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, drag to turn the view, click to blast."><meta property="og:url" content="https://sint3d.com/examples/ragdolls/">
+<meta property="og:image" content="https://sint3d.com/share/example-ragdolls.jpg?v=efab3a1d30"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ragdolls, a sint3d example"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/controls.css?v=b7647847"><link rel="stylesheet" href="/assets/site.css?v=b7647847">
+<link rel="stylesheet" href="/assets/controls.css?v=ac025c58"><link rel="stylesheet" href="/assets/site.css?v=ac025c58">
 
 <script>(()=>{const c=localStorage.getItem('theme'),d=document.documentElement;d.classList.add('js');d.dataset.theme=c==='light'||c==='dark'?c:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
 </head>
@@ -30,13 +30,14 @@
 <div>
 <span class="label">Simulation · 04</span>
 <h1>Ragdolls</h1>
-<p class="ex__text">Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, click to blast.</p>
-<div class="screen"><div class="screen__bar"><span class="label">examples/ragdolls/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Ragdolls. Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, click to blast.</span>
+<p class="ex__text">Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, drag to turn the view, click to blast.</p>
+<div class="screen"><div class="screen__bar"><span class="label">examples/ragdolls/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Ragdolls. Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, drag to turn the view, click to blast.</span>
 <span class="c">// Solver approach after Luis Bizarro’s SF (webgpu.toys/sf); the WGSL and TypeScript are written from scratch.</span>
 <span class="c">// Example code for sint3d, MIT licence. https://sint3d.com/examples/ragdolls/</span>
 <span class="k">import</span> * as sint3d <span class="k">from</span> <span class="s">'sint3d'</span>;
 <span class="k">import</span> { swarm, swarmWgsl } <span class="k">from</span> <span class="s">'sint3d/addons/swarm'</span>;
 <span class="k">import</span> { BONES, figureMesh, mannequinWgsl } <span class="k">from</span> <span class="s">'../skin/figure.ts'</span>;
+<span class="k">import</span> { hitPlane, orbit, type Ray } <span class="k">from</span> <span class="s">'../shared/orbit.ts'</span>;
 
 <span class="k">const</span> query = <span class="k">new</span> URLSearchParams(location.search);
 <span class="k">const</span> COUNT = Math.min(Math.max(Number(query.get(<span class="s">'count'</span>) ?? 300), 1), 4096);
@@ -483,22 +484,25 @@ struct Corner { @builtin(position) position: vec4f, @location(0) at: vec2f, @loc
 <span class="k">const</span> still = query.get(<span class="s">'still'</span>) === <span class="s">'1'</span>;
 <span class="k">let</span> pointer: [number, number] | undefined;
 <span class="k">let</span> clicked = <span class="k">false</span>;
-<span class="k">const</span> forward = [view.target[0] - view.eye[0], view.target[1] - view.eye[1], view.target[2] - view.eye[2]];
-window.addEventListener(<span class="s">'pointermove'</span>, (event) =&gt; {
-  <span class="k">const</span> box = (gpu.canvas as HTMLCanvasElement).getBoundingClientRect();
-  <span class="k">const</span> half = Math.tan(FOV / 2);
-  <span class="k">const</span> [nx, ny] = [((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2];
-  <span class="k">const</span> length = Math.hypot(forward[0]!, forward[1]!, forward[2]!);
-  <span class="k">const</span> fw = forward.map((value) =&gt; value / length);
-  <span class="k">const</span> right = [-fw[2]!, 0, fw[0]!].map((value) =&gt; value / Math.hypot(fw[0]!, fw[2]!));
-  <span class="k">const</span> up = [right[1]! * fw[2]! - right[2]! * fw[1]!, right[2]! * fw[0]! - right[0]! * fw[2]!, right[0]! * fw[1]! - right[1]! * fw[0]!];
-  <span class="k">const</span> ray = fw.map((value, axis) =&gt; value + right[axis]! * nx * half * (box.width / box.height) + up[axis]! * ny * half);
-  <span class="k">if</span> (ray[1]! &lt; -1e-3) {
-    <span class="k">const</span> far = -view.eye[1] / ray[1]!;
-    pointer = [view.eye[0] + ray[0]! * far, view.eye[2] + ray[2]! * far];
-  }
+<span class="k">const</span> canvas = document.querySelector(<span class="s">'canvas'</span>)!;
+<span class="k">const</span> onGround = (ray: Ray): [number, number] | undefined =&gt; {
+  <span class="k">const</span> p = hitPlane(ray, 0);
+  <span class="k">return</span> p &amp;&amp; Math.hypot(p[0], p[2]) &lt; WALL * 3 ? [p[0], p[2]] : undefined;
+};
+<span class="k">const</span> orbiting = orbit(canvas, {
+  eye: [...view.eye],
+  target: [...view.target],
+  fovY: FOV,
+  pitch: [0.12, 1.5],
+  onClick: (ray) =&gt; {
+    pointer = onGround(ray) ?? pointer;
+    clicked = <span class="k">true</span>;
+  },
 });
-window.addEventListener(<span class="s">'pointerdown'</span>, () =&gt; (clicked = <span class="k">true</span>));
+canvas.addEventListener(<span class="s">'pointermove'</span>, (event) =&gt; {
+  <span class="k">if</span> (event.pointerType === <span class="s">'mouse'</span> &amp;&amp; !orbiting.dragging) pointer = onGround(orbiting.ray(event.clientX, event.clientY)) ?? pointer;
+});
+canvas.addEventListener(<span class="s">'pointerleave'</span>, () =&gt; (pointer = undefined));
 <span class="k">const</span> routeAt = (time: number): [number, number] =&gt; [Math.cos(time * 0.45) * WALL * 0.5, Math.sin(time * 0.7) * WALL * 0.5];
 
 <span class="k">let</span> last: [number, number] = routeAt(0);
@@ -526,6 +530,7 @@ window.addEventListener(<span class="s">'pointerdown'</span>, () =&gt; (clicked 
 <span class="k">for</span> (<span class="k">let</span> k = 0; k &lt; WARM; k++) gpu.submit((frame) =&gt; step(frame, 0, 1 / 60, <span class="k">false</span>));
 
 gpu.frame((frame) =&gt; {
+  camera.set(0, { eye: orbiting.update(frame.dt), target: orbiting.target });
   step(frame, frame.time, Math.min(frame.dt, 1 / 30), !still);
   people.update(frame);
   <span class="k">const</span> pass = frame.pass({ label: <span class="s">'main'</span>, clear: [0.055, 0.055, 0.063, 1], depth: <span class="s">'clear'</span> });
@@ -542,12 +547,12 @@ gpu.frame((frame) =&gt; {
 </div>
 </div></div>
 <script type="importmap">{"imports":{"sint3d":"/lib/sint3d.js","sint3d/addons/cloth":"/lib/addons/cloth.js","sint3d/addons/denoise":"/lib/addons/denoise.js","sint3d/addons/flip":"/lib/addons/flip.js","sint3d/addons/screen":"/lib/addons/screen.js","sint3d/addons/spheres":"/lib/addons/spheres.js","sint3d/addons/swarm":"/lib/addons/swarm.js"}}</script>
-<script type="module" src="/assets/shell.js?v=b7647847"></script>
+<script type="module" src="/assets/shell.js?v=ac025c58"></script>
 </main>
 <footer class="foot"><div class="wrap" style="display:block"><div class="ticks"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
-<span class="label">SintLab · © 2026</span>
+<span class="label"><a href="https://sintbot.com/">SintBot</a> · © 2026</span>
 <div class="seg seg--glyph" role="group" aria-label="Appearance"><button type="button" data-theme-set="system" aria-label="Follow the system"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></button><button type="button" data-theme-set="light" aria-label="Light"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button></div>
 </div></div></footer>
-<script type="module" src="/assets/site.js?v=b7647847"></script>
+<script type="module" src="/assets/site.js?v=ac025c58"></script>
 </body>
 </html>

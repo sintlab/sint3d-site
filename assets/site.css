@@ -162,6 +162,7 @@ body.embed canvas{position:fixed;inset:0;width:100vw;height:100vh}
 /* Footer */
 .foot{padding:24px 0 40px}
 .foot .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.foot .label a{text-decoration:underline;text-decoration-color:var(--sb-fg3);text-underline-offset:3px;transition:color .2s}.foot .label a:hover{color:var(--sb-fg)}
 .foot .ticks{height:6px;margin-bottom:20px;background:repeating-linear-gradient(90deg,var(--sb-fg3) 0 1px,transparent 1px 8px);opacity:.5}
 
 /* Motion: rules draw in, tiles fade in; everything stops for reduced motion */

@@ -1,4 +1,4 @@
-// Embers. 65,536 particles stream from a ring of emitters through curl noise, with trails, links to their nearest neighbours and tumbling wireframe shapes; depth of field, scattered-line motion blur and bloom finish it. Keys 1 to 5 change the scene, the pointer stirs.
+// Embers. 65,536 particles stream from a ring of emitters through curl noise, with trails, links to their nearest neighbours and tumbling wireframe shapes; depth of field, scattered-line motion blur and bloom finish it. Click for the next scene (or keys 1 to 5); the pointer stirs, and dragging pulls the particles into a whirl.
 // After Luis Bizarro’s Shards (webgpu.toys/shards); the WGSL and TypeScript are written from scratch and the colours are ours.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/shards/
 import * as sint3d from 'sint3d';
@@ -981,16 +981,41 @@ const lens: Lens = { ...LENSES[first.style]! };
 
 const pointer = { on: 0, down: 0, press: 0, target: [0, 0], ndc: [0, 0], velocity: [0, 0, 0] };
 if (!scripted) {
-  window.addEventListener('pointermove', (event) => {
-    pointer.target = [(event.clientX / window.innerWidth) * 2 - 1, 1 - (event.clientY / window.innerHeight) * 2];
+  const canvas = document.querySelector('canvas')!;
+  canvas.style.touchAction = 'pan-y';
+  let start: { x: number; y: number; moved: boolean } | undefined;
+  const at = (event: PointerEvent): [number, number] => {
+    const box = canvas.getBoundingClientRect();
+    return [((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2];
+  };
+  canvas.addEventListener('pointermove', (event) => {
+    pointer.target = at(event);
     if (!pointer.on) pointer.ndc = [...pointer.target];
     pointer.on = 1;
+    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 6) start.moved = true;
   });
-  window.addEventListener('pointerdown', () => (pointer.down = 1));
-  window.addEventListener('pointerup', () => (pointer.down = 0));
-  document.documentElement.addEventListener('pointerleave', () => {
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    pointer.target = at(event);
+    if (!pointer.on) pointer.ndc = [...pointer.target];
+    pointer.on = 1;
+    pointer.down = 1;
+    start = { x: event.clientX, y: event.clientY, moved: false };
+    try { canvas.setPointerCapture(event.pointerId); } catch {}
+  });
+  canvas.addEventListener('pointerup', () => {
+    if (start && !start.moved) current = (current + 1) % PRESETS.length;
+    start = undefined;
+    pointer.down = 0;
+  });
+  const leave = (): void => {
+    start = undefined;
     pointer.on = 0;
     pointer.down = 0;
+  };
+  canvas.addEventListener('pointercancel', leave);
+  canvas.addEventListener('pointerleave', (event) => {
+    if (!canvas.hasPointerCapture(event.pointerId)) leave();
   });
 }
 window.addEventListener('keydown', (event) => {
