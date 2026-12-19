@@ -25,7 +25,8 @@ function fail(text) {
 
 function size() {
   const box = canvas.getBoundingClientRect();
-  const ratio = Math.min(devicePixelRatio || 1, embed ? 1.5 : 2);
+  // data-ratio caps the pixel ratio for heavy examples (strawberry: 1.5 million splats, all on screen).
+  const ratio = Math.min(devicePixelRatio || 1, embed ? 1.5 : 2, Number(canvas.dataset.ratio) || 2);
   // Even sizes: several examples build targets at half the canvas size (711 would give 355.5).
   canvas.width = Math.max(2, 2 * Math.round((box.width * ratio) / 2));
   canvas.height = Math.max(2, 2 * Math.round((box.height * ratio) / 2));
