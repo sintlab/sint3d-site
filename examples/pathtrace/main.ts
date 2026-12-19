@@ -6,14 +6,14 @@ import { denoise, denoiseWgsl } from 'sint3d/addons/denoise';
 const gpu = await sint3d.init(document.querySelector('canvas')!, { dev: true });
 const SHOW = Number(new URLSearchParams(location.search).get('show') ?? 0);
 const WARMUP = 48;
-const SKY = [0.5, 0.63, 0.86] as const;
+const SKY = [0.62, 0.61, 0.6] as const;
 
 const balls = [
-  { center: [0, 1, 0], radius: 1, albedo: [0.8, 0.8, 0.8], emission: [0, 0, 0] },
-  { center: [-1.7, 0.6, 0.9], radius: 0.6, albedo: [0.8, 0.12, 0.08], emission: [0, 0, 0] },
-  { center: [1.25, 0.45, 0.55], radius: 0.45, albedo: [0, 0, 0], emission: [12, 6.5, 2.5] },
-  { center: [1.6, 0.35, 1.9], radius: 0.35, albedo: [0.1, 0.3, 0.8], emission: [0, 0, 0] },
-  { center: [-0.5, 0.3, 2.0], radius: 0.3, albedo: [0.15, 0.7, 0.2], emission: [0, 0, 0] },
+  { center: [0, 1, 0], radius: 1, albedo: [0.8, 0.78, 0.75], emission: [0, 0, 0] },
+  { center: [-1.7, 0.6, 0.9], radius: 0.6, albedo: [0.85, 0.105, 0.009], emission: [0, 0, 0] },
+  { center: [1.25, 0.45, 0.55], radius: 0.45, albedo: [0, 0, 0], emission: [12, 6, 2.2] },
+  { center: [1.6, 0.35, 1.9], radius: 0.35, albedo: [0.03, 0.03, 0.032], emission: [0, 0, 0] },
+  { center: [-0.5, 0.3, 2.0], radius: 0.3, albedo: [0.8, 0.78, 0.75], emission: [0, 0, 0] },
 ] as const;
 
 const sceneWgsl = /* wgsl */ `
@@ -45,7 +45,7 @@ fn intersect(origin: vec3f, dir: vec3f) -> Hit {
     nearest = -origin.y / dir.y;
     let p = origin + dir * nearest;
     let dark = f32((i32(floor(p.x)) + i32(floor(p.z))) & 1);
-    hit = Hit(nearest, 0u, vec3f(0.0, 1.0, 0.0), mix(vec3f(0.78), vec3f(0.5), dark), vec3f(0.0));
+    hit = Hit(nearest, 0u, vec3f(0.0, 1.0, 0.0), mix(vec3f(0.11), vec3f(0.06), dark), vec3f(0.0));
   }
   for (var i = 0u; i < arrayLength(&balls); i++) {
     let ball = balls[i];
@@ -147,8 +147,9 @@ fn fragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
   let ray = cameraRay(uv);
   let dir = normalize(ray);
   let hit = intersect(view.eye, dir);
+  let INK = vec3f(0.055, 0.055, 0.063);
   if (hit.t < 0.0) {
-    return vec4f(sint3dToDisplay(sint3dTonemapNeutral(mix(vec3f(0.75, 0.8, 0.88), SKY, saturate(dir.y * 2.5)))), 1.0);
+    return vec4f(INK, 1.0);
   }
   let P = view.eye + dir * hit.t;
   let depth = hit.t / length(ray);
@@ -178,7 +179,8 @@ fn fragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
     }
   }
   let light = select(closest, sum / max(weight, 1e-6), weight > 0.02);
-  return vec4f(sint3dToDisplay(sint3dTonemapNeutral((hit.emission + hit.albedo * light) * 0.9)), 1.0);
+  let shaded = sint3dToDisplay(sint3dTonemapNeutral((hit.emission + hit.albedo * light) * 0.9));
+  return vec4f(mix(shaded, INK, smoothstep(6.0, 22.0, hit.t)), 1.0);
 }
 `;
 

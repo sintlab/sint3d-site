@@ -18,5 +18,9 @@
 - [Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms](https://sint3d.com/docs/addons.md)
 
 ## Examples
-- [Crowd](https://sint3d.com/examples/crowd/): 32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. A red pole scares them away. Source: https://sint3d.com/examples/crowd/main.ts
+- [Compute into instances](https://sint3d.com/examples/particles/): A compute kernel advances particle state and writes each mesh instance’s transform and colour. The CPU writes one time step per frame. Source: https://sint3d.com/examples/particles/main.ts
+- [Crowd](https://sint3d.com/examples/crowd/): 32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away. Source: https://sint3d.com/examples/crowd/main.ts
+- [Vortex spheres](https://sint3d.com/examples/vortex/): No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Space drops everything. Source: https://sint3d.com/examples/vortex/main.ts
+- [Ragdolls](https://sint3d.com/examples/ragdolls/): Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, click to blast. Source: https://sint3d.com/examples/ragdolls/main.ts
 - [Path tracing](https://sint3d.com/examples/pathtrace/): One path per pixel at half resolution, accumulated and denoised, then resolved at full resolution against what each pixel sees first. Source: https://sint3d.com/examples/pathtrace/main.ts
+- [Embers](https://sint3d.com/examples/shards/): 65,536 particles stream from a ring of emitters through curl noise, with trails, links to their nearest neighbours and tumbling wireframe shapes; depth of field, scattered-line motion blur and bloom finish it. Keys 1 to 5 change the scene, the pointer stirs. Source: https://sint3d.com/examples/shards/main.ts

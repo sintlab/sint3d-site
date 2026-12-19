@@ -1,9 +1,9 @@
-// Crowd. 32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. A red pole scares them away.
+// Crowd. 32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away.
 // Models from the Khronos glTF Sample Assets; per-model licenses (CC0 1.0 or CC-BY 4.0) are listed in the assets folder.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/crowd/
 import * as sint3d from 'sint3d';
 import { swarm, swarmWgsl } from 'sint3d/addons/swarm';
-import { figureColorWgsl, figureMesh, figureSkeleton } from '../skin/figure.ts';
+import { figureMesh, figureSkeleton, mannequinWgsl } from '../skin/figure.ts';
 
 const query = new URLSearchParams(location.search);
 const COUNT = Number(query.get('count') ?? 32768);
@@ -19,13 +19,13 @@ const views: Record<string, { eye: [number, number, number]; target: [number, nu
 const camera = sint3d.camera(gpu, { label: 'camera', fovY: 0.75, near: 0.3, far: 600, ...views[query.get('view') ?? 'wide']! });
 
 const sceneWgsl = /* wgsl */ `
-const SKY = vec3f(0.62, 0.7, 0.8);
+const INK = vec3f(0.055, 0.055, 0.063);
 const SUN = vec3f(0.42, 0.78, 0.46);
 fn lit(color: vec3f, normal: vec3f, position: vec3f) -> vec3f {
   let sun = max(dot(normal, SUN), 0.0);
-  let sky = mix(vec3f(0.2, 0.19, 0.18), vec3f(0.36, 0.42, 0.52), normal.y * 0.5 + 0.5);
-  let fog = 1.0 - exp(-distance(position, view.eye) * 0.0075);
-  return sint3dToDisplay(sint3dTonemapNeutral(mix(color * (sky + vec3f(1.5, 1.42, 1.25) * sun), SKY, fog)));
+  let sky = mix(vec3f(0.14, 0.14, 0.15), vec3f(0.4, 0.4, 0.42), normal.y * 0.5 + 0.5);
+  let fog = 1.0 - exp(-distance(position, view.eye) * 0.018);
+  return mix(sint3dToDisplay(sint3dTonemapNeutral(color * (sky + vec3f(1.42, 1.38, 1.3) * sun))), INK, fog);
 }
 `;
 
@@ -70,11 +70,11 @@ fn sint3dSwarmShade(surface: Sint3dSurface, instance: u32, seed: u32) -> vec3f {
     levels,
     poses: table,
     pixels: [140, 36, 14].slice(0, LEVELS - 1),
-    shade: /* wgsl */ `${sceneWgsl}${figureColorWgsl}
+    shade: /* wgsl */ `${sceneWgsl}${mannequinWgsl}
 fn sint3dSwarmShade(surface: Sint3dSurface, instance: u32, seed: u32) -> vec3f {
   let face = normalize(cross(dpdx(surface.position), dpdy(surface.position)));
   let normal = select(-face, face, dot(face, view.eye - surface.position) > 0.0);
-  return lit(figureColor(surface.color, seed), normal, surface.position);
+  return lit(mannequin(surface.color, seed), normal, surface.position);
 }
 `,
   });
@@ -211,7 +211,7 @@ struct Corner { @builtin(position) position: vec4f, @location(0) world: vec3f }
   let cell = corner.world.xz / 5.0;
   let line = abs(fract(cell - 0.5) - 0.5) / fwidth(cell);
   let grid = 1.0 - clamp(min(line.x, line.y), 0.0, 1.0);
-  let color = mix(vec3f(0.36, 0.37, 0.35), vec3f(0.25, 0.26, 0.25), grid * exp(-distance(corner.world, view.eye) * 0.02));
+  let color = mix(vec3f(0.03), vec3f(0.065), grid * exp(-distance(corner.world, view.eye) * 0.02));
   return vec4f(lit(color, vec3f(0.0, 1.0, 0.0), corner.world), 1.0);
 }
 `,
@@ -244,11 +244,11 @@ gpu.frame((frame) => {
   const time = WARM / 60 + frame.time;
   step(time, Math.min(frame.dt, 1 / 30));
   const [x, z] = beaconAt(time);
-  pole.instances.write(0, { model: sint3d.mat4.translation([x, 4.5, z]), color: [0.9, 0.12, 0.1, 1] });
+  pole.instances.write(0, { model: sint3d.mat4.translation([x, 4.5, z]), color: [1, 0.38, 0.1, 1] });
   if (!skip.has('think')) frame.compute(think, Math.ceil(COUNT / 256));
   if (!skip.has('cull') || frames < 2) people.update(frame);
   if (!skip.has('blobs')) blobs.update(frame);
-  const pass = frame.pass({ label: 'main', clear: [0.62, 0.7, 0.8, 1], depth: 'clear' });
+  const pass = frame.pass({ label: 'main', clear: [0.055, 0.055, 0.063, 1], depth: 'clear' });
   pass.draw(ground, 4);
   if (!skip.has('blobs')) blobs.draw(pass);
   if (!skip.has('people')) people.draw(pass);

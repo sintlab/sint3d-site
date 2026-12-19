@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ragdolls · Sint3D</title>
+<meta name="description" content="Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, click to blast.">
+<link rel="canonical" href="https://sint3d.com/examples/ragdolls/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Ragdolls · Sint3D"><meta property="og:description" content="Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, click to blast."><meta property="og:url" content="https://sint3d.com/examples/ragdolls/">
+<meta property="og:image" content="https://sint3d.com/share/example-ragdolls.jpg?v=a5a5646e62"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ragdolls, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/controls.css?v=fb8dd567"><link rel="stylesheet" href="/assets/site.css?v=fb8dd567">
+
+<script>(()=>{const c=localStorage.getItem('theme'),d=document.documentElement;d.classList.add('js');d.dataset.theme=c==='light'||c==='dark'?c:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/" aria-label="Sint3D home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 404.41 115.2" role="img" aria-label="Sint3D"><circle cx="57.6" cy="57.6" r="57.02" fill="currentColor"/><g transform="scale(1.15)"><g fill="var(--mark-glyph, #fff)"><path d="M24.48 35.24Q24.48 33.24 26.27 32.35L33.35 28.8Q35.14 27.91 35.14 29.91L35.14 36.16Q35.14 38.16 36.93 39.05L65.33 53.26Q67.12 54.15 67.12 56.15L67.12 68.96Q67.12 70.96 65.33 71.85L58.25 75.4Q56.46 76.29 54.46 76.29L37.14 76.29Q35.14 76.29 33.35 75.4L26.27 71.85Q24.48 70.96 24.48 68.96L24.48 64.35Q24.48 62.35 26.27 61.46L33.35 57.91Q35.14 57.02 35.14 59.02L35.14 61.58Q35.14 63.58 36.93 64.47L39.09 65.56Q40.88 66.45 42.88 66.45L48.72 66.45Q50.72 66.45 52.51 65.56L54.77 64.42Q56.46 63.58 56.46 61.69L56.46 61.69Q56.46 59.81 54.77 58.96L26.27 44.71Q24.48 43.82 24.48 41.82Z"/><path d="M32.88 29.04L43.54 23.71L35.14 27.91L24.48 33.24Z"/><path d="M43.54 23.71L43.54 33.96L35.14 38.16L35.14 27.91Z"/><path d="M43.54 33.96L75.52 49.95L67.12 54.15L35.14 38.16Z"/><path d="M75.52 49.95L75.52 66.76L67.12 70.96L67.12 54.15Z"/><path d="M75.52 66.76L64.86 72.09L56.46 76.29L67.12 70.96Z"/><path d="M64.86 72.09L43.54 72.09L35.14 76.29L56.46 76.29Z"/><path d="M43.54 72.09L32.88 66.76L24.48 70.96L35.14 76.29Z"/><path d="M32.88 66.76L32.88 58.15L24.48 62.35L24.48 70.96Z"/><path d="M32.88 58.15L43.54 52.82L35.14 57.02L24.48 62.35Z"/><path d="M43.54 52.82L43.54 59.38L35.14 63.58L35.14 57.02Z"/><path d="M43.54 59.38L49.28 62.25L40.88 66.45L35.14 63.58Z"/><path d="M49.28 62.25L59.12 62.25L50.72 66.45L40.88 66.45Z"/><path d="M59.12 62.25L64.86 59.38L56.46 63.58L50.72 66.45Z"/><path d="M64.86 59.38L64.86 55.61L56.46 59.81L56.46 63.58Z"/><path d="M64.86 55.61L32.88 39.62L24.48 43.82L56.46 59.81Z"/><path d="M32.88 39.62L32.88 29.04L24.48 33.24L24.48 43.82Z"/></g><path fill="var(--mark-glyph, #fff)" stroke="currentColor" stroke-width="4.8" stroke-linejoin="round" paint-order="stroke" d="M32.88 31.04Q32.88 29.04 34.67 28.15L41.75 24.6Q43.54 23.71 43.54 25.71L43.54 31.96Q43.54 33.96 45.33 34.85L73.73 49.06Q75.52 49.95 75.52 51.95L75.52 64.76Q75.52 66.76 73.73 67.65L66.65 71.2Q64.86 72.09 62.86 72.09L45.54 72.09Q43.54 72.09 41.75 71.2L34.67 67.65Q32.88 66.76 32.88 64.76L32.88 60.15Q32.88 58.15 34.67 57.26L41.75 53.71Q43.54 52.82 43.54 54.82L43.54 57.38Q43.54 59.38 45.33 60.27L47.49 61.36Q49.28 62.25 51.28 62.25L57.12 62.25Q59.12 62.25 60.91 61.36L63.17 60.22Q64.86 59.38 64.86 57.49L64.86 57.49Q64.86 55.61 63.17 54.76L34.67 40.51Q32.88 39.62 32.88 37.62Z"/></g><path fill="currentColor" transform="translate(144 25.6)" d="M0 9.36Q0 7.05 2.07 6.02L12.04 1.03Q14.1 0 14.1 2.31L14.1 11.25Q14.1 13.56 16.17 14.59L54.34 33.68Q56.41 34.71 56.41 37.02L56.41 54.64Q56.41 56.95 54.34 57.98L44.37 62.97Q42.31 64 40 64L16.41 64Q14.1 64 12.04 62.97L2.07 57.98Q0 56.95 0 54.64L0 47.87Q0 45.56 2.07 44.53L12.04 39.54Q14.1 38.51 14.1 40.82L14.1 44.88Q14.1 47.19 16.17 48.21L19.63 49.96Q21.69 50.98 24 50.98L32.4 50.98Q34.71 50.98 36.78 49.96L40.24 48.21Q42.31 47.19 42.31 44.88L42.31 44.51Q42.31 42.2 40.24 41.16L2.07 22.08Q0 21.05 0 18.74ZM62.91 21.85Q62.91 20 64.76 20L73.06 20Q74.91 20 74.91 21.85L74.91 62.15Q74.91 64 73.06 64L64.76 64Q62.91 64 62.91 62.15ZM62.91 2.85Q62.91 1 64.76 1L73.06 1Q74.91 1 74.91 2.85L74.91 11.15Q74.91 13 73.06 13L64.76 13Q62.91 13 62.91 11.15ZM82.41 21.85Q82.41 20 84.26 20L110.56 20Q112.41 20 114.06 20.83L122.76 25.17Q124.41 26 124.41 27.85L124.41 62.15Q124.41 64 122.56 64L114.26 64Q112.41 64 112.41 62.15L112.41 36.15Q112.41 34.31 110.76 33.48L107.6 31.9Q105.95 31.08 104.1 31.08L102.72 31.08Q100.87 31.08 99.22 31.9L96.06 33.48Q94.41 34.31 94.41 36.15L94.41 62.15Q94.41 64 92.56 64L84.26 64Q82.41 64 82.41 62.15ZM133.91 6.85Q133.91 5 135.76 5L144.06 5Q145.91 5 145.91 6.85L145.91 18.15Q145.91 20 147.76 20L153.06 20Q154.91 20 154.91 21.85L154.91 29.23Q154.91 31.08 153.06 31.08L147.76 31.08Q145.91 31.08 145.91 32.92L145.91 47.85Q145.91 49.69 147.56 50.52L150.72 52.1Q152.37 52.92 154.22 52.92L154.56 52.92Q156.41 52.92 156.41 54.77L156.41 62.15Q156.41 64 154.56 64L147.76 64Q145.91 64 144.26 63.17L135.56 58.83Q133.91 58 133.91 56.15L133.91 32.92Q133.91 31.08 132.06 31.08L131.26 31.08Q129.41 31.08 129.41 29.23L129.41 21.85Q129.41 20 131.26 20L132.06 20Q133.91 20 133.91 18.15ZM164.41 1.85Q164.41 0 166.26 0L189.56 0Q191.41 0 193.06 0.83L201.76 5.17Q203.41 6 203.41 7.85L203.41 27.12Q203.41 28.96 205.06 29.79L205.76 30.14Q207.41 30.96 207.41 32.81L207.41 56.15Q207.41 58 205.76 58.83L197.06 63.17Q195.41 64 193.56 64L166.26 64Q164.41 64 164.41 62.15L164.41 54.77Q164.41 52.92 166.26 52.92L187.1 52.92Q188.95 52.92 190.6 52.1L193.76 50.52Q195.41 49.69 195.41 47.85L195.41 41.12Q195.41 39.27 193.76 38.44L190.6 36.86Q188.95 36.04 187.1 36.04L175.26 36.04Q173.41 36.04 173.41 34.19L173.41 26.81Q173.41 24.96 175.26 24.96L183.1 24.96Q184.95 24.96 186.6 24.14L189.76 22.56Q191.41 21.73 191.41 19.88L191.41 16.15Q191.41 14.31 189.76 13.48L186.6 11.9Q184.95 11.08 183.1 11.08L166.26 11.08Q164.41 11.08 164.41 9.23ZM215.41 1.85Q215.41 0 217.26 0L246.56 0Q248.41 0 250.06 0.83L258.76 5.17Q260.41 6 260.41 7.85L260.41 56.15Q260.41 58 258.76 58.83L250.06 63.17Q248.41 64 246.56 64L217.26 64Q215.41 64 215.41 62.15ZM227.41 51.08Q227.41 52.92 229.26 52.92L240.1 52.92Q241.95 52.92 243.6 52.1L246.76 50.52Q248.41 49.69 248.41 47.85L248.41 16.15Q248.41 14.31 246.76 13.48L243.6 11.9Q241.95 11.08 240.1 11.08L229.26 11.08Q227.41 11.08 227.41 12.92Z"/></svg></a>
+<nav class="site-nav" aria-label="Site"><a href="/examples/" aria-current="page">Examples</a><a href="/docs/">Docs</a></nav>
+<a class="key key--sm" href="https://github.com/sintlab/sint3d-site"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg>GitHub</a>
+</div></header>
+<main id="main">
+<div class="wrap"><div class="ex">
+<div class="ex__view">
+<div class="demo" style="margin:0"><div class="demo__bar"><span class="lamp"></span><span class="label">Live · <b>Ragdolls</b></span><span class="readout label"><span>FPS <b data-read="fps">—</b></span><span>Draws <b data-read="draws">—</b></span><span>Dispatches <b data-read="dispatches">—</b></span></span><button class="key key--sm key--round" type="button" data-fullscreen aria-label="Full screen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2 -2v-2"/></svg></button></div>
+<div class="demo__screen" data-cover="/examples/ragdolls/cover.jpg"><canvas data-main="/examples/ragdolls/main.js" aria-label="Ragdolls, running live"></canvas></div></div>
+</div>
+<div>
+<span class="label">Simulation · 04</span>
+<h1>Ragdolls</h1>
+<p class="ex__text">Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, click to blast.</p>
+<div class="screen"><div class="screen__bar"><span class="label">examples/ragdolls/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Ragdolls. Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, click to blast.</span>
+<span class="c">// Solver approach after Luis Bizarro’s SF (webgpu.toys/sf); the WGSL and TypeScript are written from scratch.</span>
+<span class="c">// Example code for sint3d, MIT licence. https://sint3d.com/examples/ragdolls/</span>
+<span class="k">import</span> * as sint3d <span class="k">from</span> <span class="s">'sint3d'</span>;
+<span class="k">import</span> { swarm, swarmWgsl } <span class="k">from</span> <span class="s">'sint3d/addons/swarm'</span>;
+<span class="k">import</span> { BONES, figureMesh, mannequinWgsl } <span class="k">from</span> <span class="s">'../skin/figure.ts'</span>;
+
+<span class="k">const</span> query = <span class="k">new</span> URLSearchParams(location.search);
+<span class="k">const</span> COUNT = Math.min(Math.max(Number(query.get(<span class="s">'count'</span>) ?? 300), 1), 4096);
+<span class="k">const</span> POINTS = 16;
+<span class="k">const</span> WALL = 3.4 * Math.sqrt(COUNT / 300);
+<span class="k">const</span> SUBSTEPS = 2;
+<span class="k">const</span> ITERATIONS = 8;
+<span class="k">const</span> CELL = 0.3;
+<span class="k">const</span> WARM = 420;
+<span class="k">const</span> gpu = <span class="k">await</span> sint3d.init(document.querySelector(<span class="s">'canvas'</span>)!, { dev: <span class="k">true</span> });
+
+<span class="k">const</span> REST: [number, number, number][] = [
+  [0, 1.68, 0], [0, 1.49, 0], [0, 1.3, 0], [0, 0.95, 0],
+  [0.225, 1.43, 0], [0.245, 1.16, 0], [0.255, 0.88, 0],
+  [-0.225, 1.43, 0], [-0.245, 1.16, 0], [-0.255, 0.88, 0],
+  [0.09, 0.92, 0], [0.09, 0.5, 0], [0.09, 0.07, 0],
+  [-0.09, 0.92, 0], [-0.09, 0.5, 0], [-0.09, 0.07, 0],
+];
+<span class="k">const</span> RADIUS = [0.115, 0.07, 0.14, 0.13, 0.075, 0.055, 0.05, 0.075, 0.055, 0.05, 0.095, 0.07, 0.06, 0.095, 0.07, 0.06];
+<span class="k">const</span> LINKS: [number, number, number][] = [
+  [0, 1, 0.9], [1, 2, 0.9], [2, 3, 0.9], [2, 4, 0.9], [4, 5, 0.9], [5, 6, 0.9], [2, 7, 0.9], [7, 8, 0.9], [8, 9, 0.9],
+  [3, 10, 0.9], [10, 11, 0.9], [11, 12, 0.9], [3, 13, 0.9], [13, 14, 0.9], [14, 15, 0.9],
+  [4, 7, 0.5], [10, 13, 0.5], [4, 10, 0.5], [7, 13, 0.5], [4, 13, 0.5], [7, 10, 0.5], [1, 4, 0.5], [1, 7, 0.5], [2, 10, 0.5], [2, 13, 0.5], [1, 3, 0.5],
+  [0, 2, 0.08], [0, 4, 0.06], [0, 7, 0.06], [4, 6, 0.05], [7, 9, 0.05], [10, 12, 0.05], [13, 15, 0.05], [5, 3, 0.04], [8, 3, 0.04], [11, 2, 0.04], [14, 2, 0.04],
+];
+<span class="k">const</span> span = (a: number, b: number): number =&gt; Math.hypot(REST[a]![0] - REST[b]![0], REST[a]![1] - REST[b]![1], REST[a]![2] - REST[b]![2]);
+<span class="k">const</span> f = (value: number): string =&gt; value.toFixed(5);
+
+<span class="k">const</span> shared = /* wgsl */ <span class="s">`
+struct Point {
+  position: vec3f,
+  radius: f32,
+}
+struct World {
+  pusher: vec3f,
+  pusherRadius: f32,
+  pusherVelocity: vec3f,
+  dt: f32,
+  blast: vec3f,
+  blastPower: f32,
+  count: u32,
+  wall: f32,
+}
+const POINTS = ${POINTS}u;
+const REST = array&lt;vec3f, ${POINTS}&gt;(${REST.map((p) =&gt; `</span>vec3f(${p.map(f).join(<span class="s">', '</span>)})<span class="s">`).join(', ')});
+const RADIUS = array&lt;f32, ${POINTS}&gt;(${RADIUS.map(f).join(', ')});
+const CELL = ${f(CELL)};
+fn cellKey(cell: vec3i) -&gt; u32 {
+  return (bitcast&lt;u32&gt;(cell.x * 73856093) ^ bitcast&lt;u32&gt;(cell.y * 19349663) ^ bitcast&lt;u32&gt;(cell.z * 83492791)) &amp; 0xffffu;
+}
+`</span>;
+
+<span class="k">const</span> simWgsl = /* wgsl */ <span class="s">`
+${shared}
+${sint3d.sortWgsl}
+${sint3d.sortCountWgsl}
+@group(0) @binding(0) var&lt;uniform&gt; world: World;
+@group(0) @binding(1) var&lt;storage, read&gt; current: array&lt;Point&gt;;
+@group(0) @binding(2) var&lt;storage, read_write&gt; next: array&lt;Point&gt;;
+@group(0) @binding(3) var&lt;storage, read_write&gt; previous: array&lt;Point&gt;;
+@group(0) @binding(4) var&lt;storage, read_write&gt; keys: array&lt;Sint3dSortKey&gt;;
+@group(0) @binding(5) var&lt;storage, read_write&gt; counts: array&lt;Sint3dSortCount&gt;;
+@group(0) @binding(6) var&lt;storage, read&gt; sorted: array&lt;Sint3dSortKey&gt;;
+@group(0) @binding(7) var&lt;storage, read&gt; order: array&lt;Sint3dSortIndex&gt;;
+
+const LINKS = ${LINKS.length}u;
+const PAIRS = array&lt;vec2u, ${LINKS.length}&gt;(${LINKS.map(([a, b]) =&gt; `</span>vec2u(${a}u, ${b}u)<span class="s">`).join(', ')});
+const SPANS = array&lt;f32, ${LINKS.length}&gt;(${LINKS.map(([a, b]) =&gt; f(span(a, b))).join(', ')});
+const STIFF = array&lt;f32, ${LINKS.length}&gt;(${LINKS.map(([, , stiff]) =&gt; f(stiff)).join(', ')});
+const ITERATIONS = ${ITERATIONS}u;
+const GRAVITY = 9.8;
+const DRAG = 0.6;
+const LIMIT = 9.0;
+const GRIP = 0.5;
+
+@compute @workgroup_size(256)
+fn key(@builtin(global_invocation_id) id: vec3u) {
+  var k = 4294967295u;
+  if (id.x &lt; arrayLength(&amp;keys)) {
+    if (id.x &lt; world.count * POINTS) { k = cellKey(vec3i(floor(current[id.x].position / CELL))); }
+    keys[id.x].key = k;
+  }
+  sint3dSortCount(k);
+  workgroupBarrier();
+  sint3dSortCounted(id.x);
+}
+
+fn firstAt(wanted: u32) -&gt; u32 {
+  var low = 0u;
+  var high = world.count * POINTS;
+  while (low &lt; high) {
+    let mid = (low + high) / 2u;
+    if (sorted[order[mid].index].key &lt; wanted) { low = mid + 1u; } else { high = mid; }
+  }
+  return low;
+}
+
+var&lt;workgroup&gt; pose: array&lt;vec3f, 64&gt;;
+
+fn hinge(base: u32, a: u32, m: u32, b: u32, side: vec3f) {
+  let off = dot(pose[base + m] - (pose[base + a] + pose[base + b]) * 0.5, side);
+  if (off &lt; 0.0) {
+    pose[base + m] -= side * off * 0.7;
+    pose[base + a] += side * off * 0.15;
+    pose[base + b] += side * off * 0.15;
+  }
+}
+
+@compute @workgroup_size(64)
+fn solve(@builtin(global_invocation_id) id: vec3u, @builtin(local_invocation_index) lane: u32) {
+  let total = world.count * POINTS;
+  let live = id.x &lt; total;
+  let index = min(id.x, total - 1u);
+  let body = index / POINTS;
+  let joint = index % POINTS;
+  let base = (lane / POINTS) * POINTS;
+  let radius = RADIUS[joint];
+  let dt = world.dt;
+  let now = current[index].position;
+
+  var velocity = (now - previous[index].position) * exp(-DRAG * dt);
+  if (world.blastPower &gt; 0.0) {
+    let off = current[body * POINTS + 3u].position - world.blast;
+    velocity += normalize(off + vec3f(0.0, 1.6, 0.0)) * world.blastPower * exp(-dot(off, off) / 5.0) * dt;
+  }
+  let speed = length(velocity);
+  if (speed &gt; LIMIT * dt) { velocity *= LIMIT * dt / speed; }
+  var moved = now + velocity + vec3f(0.0, -GRAVITY, 0.0) * dt * dt;
+
+  let cell = vec3i(floor(moved / CELL));
+  var push = vec3f(0.0);
+  for (var z = -1; z &lt;= 1; z++) {
+    for (var y = -1; y &lt;= 1; y++) {
+      for (var x = -1; x &lt;= 1; x++) {
+        let wanted = cellKey(cell + vec3i(x, y, z));
+        for (var at = firstAt(wanted); at &lt; total; at++) {
+          let other = order[at].index;
+          if (sorted[other].key != wanted) { break; }
+          if (other / POINTS == body) { continue; }
+          let them = current[other];
+          let off = moved - them.position;
+          let reach = radius + them.radius;
+          let gap = dot(off, off);
+          if (gap &lt; reach * reach &amp;&amp; gap &gt; 1e-10) {
+            let far = sqrt(gap);
+            push += off / far * (reach - far) * 0.5;
+          }
+        }
+      }
+    }
+  }
+  let amount = length(push);
+  if (amount &gt; radius) { push *= radius / amount; }
+  pose[lane] = moved + push;
+  workgroupBarrier();
+
+  if (live &amp;&amp; joint == 0u) {
+    for (var round = 0u; round &lt; ITERATIONS; round++) {
+      for (var k = 0u; k &lt; LINKS; k++) {
+        let a = base + PAIRS[k].x;
+        let b = base + PAIRS[k].y;
+        let off = pose[b] - pose[a];
+        let far = max(length(off), 1e-6);
+        let fix = off * ((far - SPANS[k]) / far * 0.5 * STIFF[k]);
+        pose[a] += fix;
+        pose[b] -= fix;
+      }
+      let across = pose[base + 10u] - pose[base + 13u] + pose[base + 4u] - pose[base + 7u];
+      let front = normalize(cross(across, pose[base + 1u] - pose[base + 3u]) + vec3f(0.0, 0.0, 1e-6));
+      hinge(base, 10u, 11u, 12u, front);
+      hinge(base, 13u, 14u, 15u, front);
+      hinge(base, 4u, 5u, 6u, -front);
+      hinge(base, 7u, 8u, 9u, -front);
+      let spine = normalize(pose[base + 1u] - pose[base + 2u] + vec3f(0.0, 1e-6, 0.0));
+      let neck = pose[base] - pose[base + 1u];
+      let lean = dot(normalize(neck + vec3f(0.0, 1e-6, 0.0)), spine);
+      if (lean &lt; 0.3) { pose[base] = pose[base + 1u] + normalize(normalize(neck + vec3f(0.0, 1e-6, 0.0)) + spine * (0.3 - lean) * 1.5) * length(neck); }
+    }
+  }
+  workgroupBarrier();
+
+  var p = pose[lane];
+  let aside = p.xz - world.pusher.xz;
+  let near = length(aside);
+  let reach = world.pusherRadius + radius;
+  if (near &lt; reach &amp;&amp; p.y &lt; 2.6) {
+    let away = select(vec2f(1.0, 0.0), aside / near, near &gt; 1e-5);
+    p = vec3f(p.x + away.x * (reach - near), p.y, p.z + away.y * (reach - near));
+    p += world.pusherVelocity * dt * 0.6 * (1.0 - near / reach);
+  }
+  let centre = length(p.xz);
+  if (centre &gt; world.wall - radius) {
+    let inward = (world.wall - radius) / centre;
+    p = vec3f(p.x * inward, p.y, p.z * inward);
+  }
+  var travel = p - now;
+  if (p.y &lt; radius) {
+    p.y = radius;
+    travel = p - now;
+    travel = vec3f(travel.x * (1.0 - GRIP), max(travel.y, 0.0), travel.z * (1.0 - GRIP));
+  }
+  if (live) {
+    next[index] = Point(p, radius);
+    previous[index] = Point(p - travel, 0.0);
+  }
+}
+`</span>;
+
+<span class="k">const</span> BONE_AT = BONES.map((bone) =&gt; <span class="s">`vec3f(${bone.at.map(f).join(', ')})`</span>);
+<span class="k">const</span> poseWgsl = /* wgsl */ <span class="s">`
+${shared}
+${sint3d.skinWgsl}
+${swarmWgsl}
+@group(0) @binding(0) var&lt;uniform&gt; world: World;
+@group(0) @binding(1) var&lt;storage, read&gt; current: array&lt;Point&gt;;
+@group(0) @binding(2) var&lt;storage, read_write&gt; joints: array&lt;Sint3dJoint&gt;;
+@group(0) @binding(3) var&lt;storage, read_write&gt; instances: array&lt;Sint3dSwarmInstance&gt;;
+
+const BONE_COUNT = ${BONES.length}u;
+const BONE_AT = array&lt;vec3f, ${BONES.length}&gt;(${BONE_AT.join(', ')});
+
+fn facing(side: vec3f, up: vec3f) -&gt; mat3x3f {
+  let x = normalize(side + vec3f(1e-6, 0.0, 0.0));
+  let z = normalize(cross(x, up) + vec3f(0.0, 0.0, 1e-6));
+  return mat3x3f(x, cross(z, x), z);
+}
+fn between(a: vec3f, b: vec3f) -&gt; mat3x3f {
+  let axis = cross(a, b);
+  let c = dot(a, b);
+  if (c &lt; -0.9999) {
+    var side = cross(a, vec3f(1.0, 0.0, 0.0));
+    if (dot(side, side) &lt; 1e-4) { side = cross(a, vec3f(0.0, 1.0, 0.0)); }
+    side = normalize(side);
+    return mat3x3f(side * side.x * 2.0, side * side.y * 2.0, side * side.z * 2.0) - mat3x3f(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0);
+  }
+  let skew = mat3x3f(0.0, axis.z, -axis.y, -axis.z, 0.0, axis.x, axis.y, -axis.x, 0.0);
+  return mat3x3f(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0) + skew + skew * skew * (1.0 / (1.0 + c));
+}
+
+var&lt;private&gt; live: array&lt;vec3f, ${POINTS}&gt;;
+var&lt;private&gt; origin: vec3f;
+var&lt;private&gt; first: u32;
+
+fn put(bone: u32, r: mat3x3f, restAt: vec3f, at: vec3f) {
+  let t = at - origin - r * restAt;
+  joints[first + bone].rows = mat3x4f(vec4f(r[0].x, r[1].x, r[2].x, t.x), vec4f(r[0].y, r[1].y, r[2].y, t.y), vec4f(r[0].z, r[1].z, r[2].z, t.z));
+}
+fn limb(bone: u32, parent: mat3x3f, a: u32, b: u32) -&gt; mat3x3f {
+  let rest = normalize(REST[b] - REST[a]);
+  let now = normalize(live[b] - live[a] + rest * 1e-6);
+  let r = between(normalize(parent * rest), now) * parent;
+  put(bone, r, REST[a], live[a]);
+  return r;
+}
+
+@compute @workgroup_size(64)
+fn bones(@builtin(global_invocation_id) id: vec3u) {
+  let body = id.x;
+  if (body &gt;= world.count) { return; }
+  for (var k = 0u; k &lt; POINTS; k++) { live[k] = current[body * POINTS + k].position; }
+  origin = live[3];
+  first = body * BONE_COUNT;
+
+  let hips = facing(live[10] - live[13], live[2] - live[3]);
+  let chest = facing(live[4] - live[7], live[1] - live[2]);
+  let waist = facing(live[10] - live[13] + live[4] - live[7], live[1] - live[3]);
+  put(0u, hips, REST[3], live[3]);
+  put(1u, waist, (REST[3] + REST[2]) * 0.5, (live[3] + live[2]) * 0.5);
+  put(2u, chest, REST[2], live[2]);
+  let neck = limb(3u, chest, 1u, 0u);
+  put(4u, neck, REST[0], live[0]);
+  for (var side = 0u; side &lt; 2u; side++) {
+    let arm = limb(5u + side * 3u, chest, 4u + side * 3u, 5u + side * 3u);
+    let fore = limb(6u + side * 3u, arm, 5u + side * 3u, 6u + side * 3u);
+    put(7u + side * 3u, fore, REST[6u + side * 3u], live[6u + side * 3u]);
+    let thigh = limb(11u + side * 3u, hips, 10u + side * 3u, 11u + side * 3u);
+    let shin = limb(12u + side * 3u, thigh, 11u + side * 3u, 12u + side * 3u);
+    put(13u + side * 3u, shin, REST[12u + side * 3u], live[12u + side * 3u]);
+  }
+
+  var row: Sint3dSwarmInstance;
+  row.position = origin;
+  row.scale = 1.0;
+  row.rotation = vec4f(0.0, 0.0, 0.0, 1.0);
+  row.pose = body;
+  row.next = body;
+  row.blend = 0.0;
+  row.seed = body * 2654435761u + 977u;
+  instances[body] = row;
+}
+`</span>;
+
+<span class="k">const</span> total = COUNT * POINTS;
+<span class="k">const</span> points = [0, 1].map((k) =&gt; gpu.buffer({ label: <span class="s">`points ${k}`</span>, wgsl: shared, <span class="k">struct</span>: <span class="s">'Point'</span>, usage: <span class="s">'storage'</span>, count: total }));
+<span class="k">const</span> previous = gpu.buffer({ label: <span class="s">'previous'</span>, wgsl: shared, <span class="k">struct</span>: <span class="s">'Point'</span>, usage: <span class="s">'storage'</span>, count: total });
+{
+  <span class="k">let</span> state = 0x1234abcd;
+  <span class="k">const</span> random = (): number =&gt; {
+    state = (state + 0x6d2b79f5) | 0;
+    <span class="k">let</span> t = Math.imul(state ^ (state &gt;&gt;&gt; 15), 1 | state);
+    t = (t + Math.imul(t ^ (t &gt;&gt;&gt; 7), 61 | t)) ^ t;
+    <span class="k">return</span> ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;
+  };
+  <span class="k">const</span> perLayer = Math.max(1, Math.floor((Math.PI * (WALL - 0.9) ** 2) / 1.5));
+  <span class="k">const</span> packed = <span class="k">new</span> Float32Array(total * 4);
+  <span class="k">for</span> (<span class="k">let</span> body = 0; body &lt; COUNT; body++) {
+    <span class="k">const</span> layer = Math.floor(body / perLayer);
+    <span class="k">const</span> [angle, far] = [random() * Math.PI * 2, Math.sqrt(random()) * (WALL - 0.9)];
+    <span class="k">const</span> centre = [Math.cos(angle) * far, 2.2 + layer * 1.6 + random() * 0.6, Math.sin(angle) * far];
+    <span class="k">const</span> [tilt, turn] = [random() * Math.PI * 2, random() * Math.PI * 2];
+    <span class="k">const</span> [ct, st, cy, sy] = [Math.cos(tilt), Math.sin(tilt), Math.cos(turn), Math.sin(turn)];
+    REST.forEach((rest, k) =&gt; {
+      <span class="k">const</span> [x, y, z] = [rest[0], rest[1] - 0.95, rest[2]];
+      <span class="k">const</span> [y1, z1] = [y * ct - z * st, y * st + z * ct];
+      packed.set([centre[0]! + x * cy + z1 * sy, centre[1]! + y1, centre[2]! - x * sy + z1 * cy, RADIUS[k]!], (body * POINTS + k) * 4);
+    });
+  }
+  <span class="k">for</span> (<span class="k">const</span> buffer <span class="k">of</span> [...points, previous]) buffer.upload(packed);
+}
+
+<span class="k">const</span> world = gpu.buffer({ label: <span class="s">'world'</span>, wgsl: shared, <span class="k">struct</span>: <span class="s">'World'</span>, usage: <span class="s">'uniform'</span> });
+<span class="k">const</span> sorter = <span class="k">await</span> sint3d.sort(gpu, { label: <span class="s">'grid'</span>, count: total, bits: 16 });
+<span class="k">const</span> key = <span class="k">await</span> gpu.computeKernel({ label: <span class="s">'key'</span>, code: simWgsl, entry: <span class="s">'key'</span>, bindings: { world, current: points[0]!, keys: sorter.keys, counts: sorter.counts } });
+<span class="k">const</span> solvers = <span class="k">await</span> Promise.all(
+  [0, 1].map((k) =&gt;
+    gpu.computeKernel({ label: <span class="s">`solve ${k}`</span>, code: simWgsl, entry: <span class="s">'solve'</span>, bindings: { world, current: points[k]!, next: points[1 - k]!, previous, sorted: sorter.keys, order: sorter.order } }),
+  ),
+);
+
+<span class="k">const</span> views: Record&lt;string, { eye: [number, number, number]; target: [number, number, number] }&gt; = {
+  wide: { eye: [0, 4.6 * Math.sqrt(COUNT / 300), 9.5 * Math.sqrt(COUNT / 300)], target: [0, 0.7, 0] },
+  top: { eye: [0, 13 * Math.sqrt(COUNT / 300), 0.5], target: [0, 0, 0] },
+  near: { eye: [1.2, 1.6, 4.4], target: [0, 0.7, 0] },
+};
+<span class="k">const</span> view = views[query.get(<span class="s">'view'</span>) ?? <span class="s">'wide'</span>]!;
+<span class="k">const</span> FOV = 0.7;
+<span class="k">const</span> camera = sint3d.camera(gpu, { label: <span class="s">'camera'</span>, fovY: FOV, near: 0.2, far: 300, ...view });
+
+<span class="k">const</span> sceneWgsl = /* wgsl */ <span class="s">`
+const SUN = vec3f(0.42, 0.78, 0.46);
+fn lit(color: vec3f, normal: vec3f, position: vec3f) -&gt; vec3f {
+  let sun = max(dot(normal, SUN), 0.0);
+  let sky = mix(vec3f(0.14, 0.14, 0.15), vec3f(0.4, 0.4, 0.42), normal.y * 0.5 + 0.5);
+  let buried = mix(0.5, 1.0, smoothstep(0.0, 0.9, position.y));
+  return sint3dToDisplay(sint3dTonemapNeutral(color * (sky + vec3f(1.42, 1.38, 1.3) * sun) * buried));
+}
+`</span>;
+
+<span class="k">const</span> poses = gpu.buffer({ label: <span class="s">'poses'</span>, wgsl: sint3d.skinWgsl, <span class="k">struct</span>: <span class="s">'Sint3dJoint'</span>, usage: <span class="s">'storage'</span>, count: COUNT * BONES.length });
+<span class="k">const</span> people = <span class="k">await</span> swarm(gpu, {
+  label: <span class="s">'people'</span>,
+  view: camera,
+  count: COUNT,
+  levels: [figureMesh(0), figureMesh(1), figureMesh(2)],
+  poses,
+  joints: BONES.length,
+  pixels: [150, 50],
+  center: [0, 0, 0],
+  radius: 1.25,
+  shade: /* wgsl */ <span class="s">`${sceneWgsl}${mannequinWgsl}
+fn sint3dSwarmShade(surface: Sint3dSurface, instance: u32, seed: u32) -&gt; vec3f {
+  let face = normalize(cross(dpdx(surface.position), dpdy(surface.position)));
+  let normal = select(-face, face, dot(face, view.eye - surface.position) &gt; 0.0);
+  return lit(mannequin(surface.color, seed), normal, surface.position);
+}
+`</span>,
+});
+<span class="k">const</span> bones = <span class="k">await</span> gpu.computeKernel({ label: <span class="s">'bones'</span>, code: poseWgsl, bindings: { world, current: points[0]!, joints: poses, instances: people.instances } });
+
+<span class="k">const</span> ground = <span class="k">await</span> gpu.drawKernel({
+  label: <span class="s">'ground'</span>,
+  code: /* wgsl */ <span class="s">`
+${sint3d.viewWgsl}
+${sint3d.colorWgsl}
+${shared}
+@group(0) @binding(0) var&lt;uniform&gt; view: Sint3dView;
+@group(0) @binding(1) var&lt;uniform&gt; world: World;
+${sceneWgsl}
+struct Corner { @builtin(position) position: vec4f, @location(0) at: vec3f }
+@vertex fn vertex(@builtin(vertex_index) index: u32) -&gt; Corner {
+  let corner = vec2f(f32(index &amp; 1u), f32(index &gt;&gt; 1u)) * 2.0 - 1.0;
+  let at = vec3f(corner.x, 0.0, corner.y) * 200.0;
+  return Corner(view.viewProj * vec4f(at, 1.0), at);
+}
+@fragment fn fragment(corner: Corner) -&gt; @location(0) vec4f {
+  let cell = corner.at.xz;
+  let line = abs(fract(cell - 0.5) - 0.5) / fwidth(cell);
+  let grid = 1.0 - clamp(min(line.x, line.y), 0.0, 1.0);
+  let ring = 1.0 - clamp(abs(length(corner.at.xz) - world.wall) / fwidth(length(corner.at.xz)) - 1.0, 0.0, 1.0);
+  let far = distance(corner.at, view.eye);
+  var color = mix(vec3f(0.016), vec3f(0.04), grid * exp(-far * 0.03));
+  color = mix(color, vec3f(0.75, 0.1, 0.012), ring);
+  let display = sint3dToDisplay(sint3dTonemapNeutral(color * (vec3f(0.4) + vec3f(1.36) * SUN.y)));
+  return vec4f(mix(display, vec3f(0.055, 0.055, 0.063), smoothstep(10.0, 40.0, far)), 1.0);
+}
+`</span>,
+  bindings: { view: camera, world },
+  topology: <span class="s">'triangle-strip'</span>,
+  depth: <span class="s">'test-write'</span>,
+});
+<span class="k">const</span> blobs = <span class="k">await</span> gpu.drawKernel({
+  label: <span class="s">'blobs'</span>,
+  code: /* wgsl */ <span class="s">`
+${sint3d.viewWgsl}
+${shared}
+@group(0) @binding(0) var&lt;uniform&gt; view: Sint3dView;
+@group(0) @binding(1) var&lt;storage, read&gt; current: array&lt;Point&gt;;
+struct Corner { @builtin(position) position: vec4f, @location(0) at: vec2f, @location(1) strength: f32 }
+@vertex fn vertex(@builtin(vertex_index) index: u32, @builtin(instance_index) instance: u32) -&gt; Corner {
+  let corner = vec2f(f32(index &amp; 1u), f32(index &gt;&gt; 1u)) * 2.0 - 1.0;
+  let point = current[instance];
+  let lift = max(point.position.y - point.radius, 0.0);
+  let size = point.radius * (1.6 + lift * 1.2);
+  let at = vec3f(point.position.x + corner.x * size - lift * 0.3, 0.01, point.position.z + corner.y * size - lift * 0.33);
+  return Corner(view.viewProj * vec4f(at, 1.0), corner, 0.42 * (1.0 - smoothstep(0.0, 1.4, lift)));
+}
+@fragment fn fragment(corner: Corner) -&gt; @location(0) vec4f {
+  return vec4f(0.0, 0.0, 0.0, corner.strength * smoothstep(1.0, 0.2, length(corner.at)));
+}
+`</span>,
+  bindings: { view: camera, current: points[0]! },
+  topology: <span class="s">'triangle-strip'</span>,
+  depth: <span class="s">'test'</span>,
+  blend: <span class="s">'premultiplied'</span>,
+});
+
+<span class="k">const</span> PUSHER = 0.42;
+<span class="k">const</span> SIDES = 24;
+<span class="k">const</span> ring = Array.<span class="k">from</span>({ length: SIDES }, (_unused, k) =&gt; [Math.cos((k / SIDES) * Math.PI * 2), Math.sin((k / SIDES) * Math.PI * 2)] as <span class="k">const</span>);
+<span class="k">const</span> pole = <span class="k">await</span> sint3d.mesh(gpu, {
+  label: <span class="s">'pole'</span>,
+  view: camera,
+  geometry: sint3d.geometry(gpu, {
+    label: <span class="s">'pole shape'</span>,
+    positions: [...ring.flatMap(([x, z]) =&gt; [x * PUSHER * 0.92, 0, z * PUSHER * 0.92]), ...ring.flatMap(([x, z]) =&gt; [x * PUSHER * 0.92, 2.6, z * PUSHER * 0.92]), 0, 2.6, 0],
+    normals: [...ring.flatMap(([x, z]) =&gt; [x, 0, z]), ...ring.flatMap(([x, z]) =&gt; [x, 0, z]), 0, 1, 0],
+    indices: ring.flatMap((_unused, k) =&gt; {
+      <span class="k">const</span> n = (k + 1) % SIDES;
+      <span class="k">return</span> [k, SIDES + k, n, n, SIDES + k, SIDES + n, SIDES * 2, SIDES + n, SIDES + k];
+    }),
+  }),
+});
+
+<span class="k">const</span> still = query.get(<span class="s">'still'</span>) === <span class="s">'1'</span>;
+<span class="k">let</span> pointer: [number, number] | undefined;
+<span class="k">let</span> clicked = <span class="k">false</span>;
+<span class="k">const</span> forward = [view.target[0] - view.eye[0], view.target[1] - view.eye[1], view.target[2] - view.eye[2]];
+window.addEventListener(<span class="s">'pointermove'</span>, (event) =&gt; {
+  <span class="k">const</span> box = (gpu.canvas as HTMLCanvasElement).getBoundingClientRect();
+  <span class="k">const</span> half = Math.tan(FOV / 2);
+  <span class="k">const</span> [nx, ny] = [((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2];
+  <span class="k">const</span> length = Math.hypot(forward[0]!, forward[1]!, forward[2]!);
+  <span class="k">const</span> fw = forward.map((value) =&gt; value / length);
+  <span class="k">const</span> right = [-fw[2]!, 0, fw[0]!].map((value) =&gt; value / Math.hypot(fw[0]!, fw[2]!));
+  <span class="k">const</span> up = [right[1]! * fw[2]! - right[2]! * fw[1]!, right[2]! * fw[0]! - right[0]! * fw[2]!, right[0]! * fw[1]! - right[1]! * fw[0]!];
+  <span class="k">const</span> ray = fw.map((value, axis) =&gt; value + right[axis]! * nx * half * (box.width / box.height) + up[axis]! * ny * half);
+  <span class="k">if</span> (ray[1]! &lt; -1e-3) {
+    <span class="k">const</span> far = -view.eye[1] / ray[1]!;
+    pointer = [view.eye[0] + ray[0]! * far, view.eye[2] + ray[2]! * far];
+  }
+});
+window.addEventListener(<span class="s">'pointerdown'</span>, () =&gt; (clicked = <span class="k">true</span>));
+<span class="k">const</span> routeAt = (time: number): [number, number] =&gt; [Math.cos(time * 0.45) * WALL * 0.5, Math.sin(time * 0.7) * WALL * 0.5];
+
+<span class="k">let</span> last: [number, number] = routeAt(0);
+<span class="k">const</span> step = (frame: sint3d.Frame, time: number, dt: number, moving: boolean): void =&gt; {
+  <span class="k">const</span> at = !moving ? ([WALL * 3, 0] as [number, number]) : (pointer ?? routeAt(time));
+  <span class="k">const</span> boom = moving &amp;&amp; (clicked || (pointer === undefined &amp;&amp; Math.floor((time + 2) / 6) !== Math.floor((time + 2 - dt) / 6)));
+  clicked = <span class="k">false</span>;
+  world.write(0, {
+    pusher: [at[0], 0, at[1]],
+    pusherRadius: PUSHER,
+    pusherVelocity: dt &gt; 0 &amp;&amp; moving ? [(at[0] - last[0]) / dt, 0, (at[1] - last[1]) / dt] : [0, 0, 0],
+    dt: dt / SUBSTEPS,
+    blast: [at[0], 0.2, at[1]],
+    blastPower: boom ? 6 : 0,
+    count: COUNT,
+    wall: WALL,
+  });
+  last = at;
+  pole.instances.write(0, { model: sint3d.mat4.translation([at[0], 0, at[1]]), color: [1, 0.38, 0.1, 1] });
+  frame.compute(key, sorter.blocks);
+  sorter.run(frame, <span class="k">true</span>);
+  <span class="k">for</span> (<span class="k">let</span> k = 0; k &lt; SUBSTEPS; k++) frame.compute(solvers[k % 2]!, Math.ceil(total / 64));
+  frame.compute(bones, Math.ceil(COUNT / 64));
+};
+<span class="k">for</span> (<span class="k">let</span> k = 0; k &lt; WARM; k++) gpu.submit((frame) =&gt; step(frame, 0, 1 / 60, <span class="k">false</span>));
+
+gpu.frame((frame) =&gt; {
+  step(frame, frame.time, Math.min(frame.dt, 1 / 30), !still);
+  people.update(frame);
+  <span class="k">const</span> pass = frame.pass({ label: <span class="s">'main'</span>, clear: [0.055, 0.055, 0.063, 1], depth: <span class="s">'clear'</span> });
+  pass.draw(ground, 4);
+  pass.draw(blobs, 4, total);
+  people.draw(pass);
+  pole.draw(pass);
+  pass.end();
+});
+</code></pre></div>
+<p class="ex__credit">Solver approach after Luis Bizarro’s SF (webgpu.toys/sf); the WGSL and TypeScript are written from scratch.</p>
+<p class="ex__credit">Example code under the MIT licence · <a href="https://github.com/sintlab/sint3d-site/tree/main/examples/ragdolls">Source on GitHub</a></p>
+<div class="ex__nav"><a class="key key--sm" href="/examples/vortex/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>Vortex spheres</a><a class="key key--sm" href="/examples/pathtrace/">Path tracing<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div>
+</div>
+</div></div>
+<script type="importmap">{"imports":{"sint3d":"/lib/sint3d.js","sint3d/addons/cloth":"/lib/addons/cloth.js","sint3d/addons/denoise":"/lib/addons/denoise.js","sint3d/addons/flip":"/lib/addons/flip.js","sint3d/addons/screen":"/lib/addons/screen.js","sint3d/addons/spheres":"/lib/addons/spheres.js","sint3d/addons/swarm":"/lib/addons/swarm.js"}}</script>
+<script type="module" src="/assets/shell.js?v=fb8dd567"></script>
+</main>
+<footer class="foot"><div class="wrap" style="display:block"><div class="ticks"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+<span class="label">SintLab · © 2026</span>
+<div class="seg seg--glyph" role="group" aria-label="Appearance"><button type="button" data-theme-set="system" aria-label="Follow the system"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></button><button type="button" data-theme-set="light" aria-label="Light"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button></div>
+</div></div></footer>
+<script type="module" src="/assets/site.js?v=fb8dd567"></script>
+</body>
+</html>

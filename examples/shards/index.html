@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embers · Sint3D</title>
+<meta name="description" content="65,536 particles stream from a ring of emitters through curl noise, with trails, links to their nearest neighbours and tumbling wireframe shapes; depth of field, scattered-line motion blur and bloom finish it. Keys 1 to 5 change the scene, the pointer stirs.">
+<link rel="canonical" href="https://sint3d.com/examples/shards/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Embers · Sint3D"><meta property="og:description" content="65,536 particles stream from a ring of emitters through curl noise, with trails, links to their nearest neighbours and tumbling wireframe shapes; depth of field, scattered-line motion blur and bloom finish it. Keys 1 to 5 change the scene, the pointer stirs."><meta property="og:url" content="https://sint3d.com/examples/shards/">
+<meta property="og:image" content="https://sint3d.com/share/example-shards.jpg?v=2785609d98"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Embers, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/controls.css?v=fb8dd567"><link rel="stylesheet" href="/assets/site.css?v=fb8dd567">
+
+<script>(()=>{const c=localStorage.getItem('theme'),d=document.documentElement;d.classList.add('js');d.dataset.theme=c==='light'||c==='dark'?c:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/" aria-label="Sint3D home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 404.41 115.2" role="img" aria-label="Sint3D"><circle cx="57.6" cy="57.6" r="57.02" fill="currentColor"/><g transform="scale(1.15)"><g fill="var(--mark-glyph, #fff)"><path d="M24.48 35.24Q24.48 33.24 26.27 32.35L33.35 28.8Q35.14 27.91 35.14 29.91L35.14 36.16Q35.14 38.16 36.93 39.05L65.33 53.26Q67.12 54.15 67.12 56.15L67.12 68.96Q67.12 70.96 65.33 71.85L58.25 75.4Q56.46 76.29 54.46 76.29L37.14 76.29Q35.14 76.29 33.35 75.4L26.27 71.85Q24.48 70.96 24.48 68.96L24.48 64.35Q24.48 62.35 26.27 61.46L33.35 57.91Q35.14 57.02 35.14 59.02L35.14 61.58Q35.14 63.58 36.93 64.47L39.09 65.56Q40.88 66.45 42.88 66.45L48.72 66.45Q50.72 66.45 52.51 65.56L54.77 64.42Q56.46 63.58 56.46 61.69L56.46 61.69Q56.46 59.81 54.77 58.96L26.27 44.71Q24.48 43.82 24.48 41.82Z"/><path d="M32.88 29.04L43.54 23.71L35.14 27.91L24.48 33.24Z"/><path d="M43.54 23.71L43.54 33.96L35.14 38.16L35.14 27.91Z"/><path d="M43.54 33.96L75.52 49.95L67.12 54.15L35.14 38.16Z"/><path d="M75.52 49.95L75.52 66.76L67.12 70.96L67.12 54.15Z"/><path d="M75.52 66.76L64.86 72.09L56.46 76.29L67.12 70.96Z"/><path d="M64.86 72.09L43.54 72.09L35.14 76.29L56.46 76.29Z"/><path d="M43.54 72.09L32.88 66.76L24.48 70.96L35.14 76.29Z"/><path d="M32.88 66.76L32.88 58.15L24.48 62.35L24.48 70.96Z"/><path d="M32.88 58.15L43.54 52.82L35.14 57.02L24.48 62.35Z"/><path d="M43.54 52.82L43.54 59.38L35.14 63.58L35.14 57.02Z"/><path d="M43.54 59.38L49.28 62.25L40.88 66.45L35.14 63.58Z"/><path d="M49.28 62.25L59.12 62.25L50.72 66.45L40.88 66.45Z"/><path d="M59.12 62.25L64.86 59.38L56.46 63.58L50.72 66.45Z"/><path d="M64.86 59.38L64.86 55.61L56.46 59.81L56.46 63.58Z"/><path d="M64.86 55.61L32.88 39.62L24.48 43.82L56.46 59.81Z"/><path d="M32.88 39.62L32.88 29.04L24.48 33.24L24.48 43.82Z"/></g><path fill="var(--mark-glyph, #fff)" stroke="currentColor" stroke-width="4.8" stroke-linejoin="round" paint-order="stroke" d="M32.88 31.04Q32.88 29.04 34.67 28.15L41.75 24.6Q43.54 23.71 43.54 25.71L43.54 31.96Q43.54 33.96 45.33 34.85L73.73 49.06Q75.52 49.95 75.52 51.95L75.52 64.76Q75.52 66.76 73.73 67.65L66.65 71.2Q64.86 72.09 62.86 72.09L45.54 72.09Q43.54 72.09 41.75 71.2L34.67 67.65Q32.88 66.76 32.88 64.76L32.88 60.15Q32.88 58.15 34.67 57.26L41.75 53.71Q43.54 52.82 43.54 54.82L43.54 57.38Q43.54 59.38 45.33 60.27L47.49 61.36Q49.28 62.25 51.28 62.25L57.12 62.25Q59.12 62.25 60.91 61.36L63.17 60.22Q64.86 59.38 64.86 57.49L64.86 57.49Q64.86 55.61 63.17 54.76L34.67 40.51Q32.88 39.62 32.88 37.62Z"/></g><path fill="currentColor" transform="translate(144 25.6)" d="M0 9.36Q0 7.05 2.07 6.02L12.04 1.03Q14.1 0 14.1 2.31L14.1 11.25Q14.1 13.56 16.17 14.59L54.34 33.68Q56.41 34.71 56.41 37.02L56.41 54.64Q56.41 56.95 54.34 57.98L44.37 62.97Q42.31 64 40 64L16.41 64Q14.1 64 12.04 62.97L2.07 57.98Q0 56.95 0 54.64L0 47.87Q0 45.56 2.07 44.53L12.04 39.54Q14.1 38.51 14.1 40.82L14.1 44.88Q14.1 47.19 16.17 48.21L19.63 49.96Q21.69 50.98 24 50.98L32.4 50.98Q34.71 50.98 36.78 49.96L40.24 48.21Q42.31 47.19 42.31 44.88L42.31 44.51Q42.31 42.2 40.24 41.16L2.07 22.08Q0 21.05 0 18.74ZM62.91 21.85Q62.91 20 64.76 20L73.06 20Q74.91 20 74.91 21.85L74.91 62.15Q74.91 64 73.06 64L64.76 64Q62.91 64 62.91 62.15ZM62.91 2.85Q62.91 1 64.76 1L73.06 1Q74.91 1 74.91 2.85L74.91 11.15Q74.91 13 73.06 13L64.76 13Q62.91 13 62.91 11.15ZM82.41 21.85Q82.41 20 84.26 20L110.56 20Q112.41 20 114.06 20.83L122.76 25.17Q124.41 26 124.41 27.85L124.41 62.15Q124.41 64 122.56 64L114.26 64Q112.41 64 112.41 62.15L112.41 36.15Q112.41 34.31 110.76 33.48L107.6 31.9Q105.95 31.08 104.1 31.08L102.72 31.08Q100.87 31.08 99.22 31.9L96.06 33.48Q94.41 34.31 94.41 36.15L94.41 62.15Q94.41 64 92.56 64L84.26 64Q82.41 64 82.41 62.15ZM133.91 6.85Q133.91 5 135.76 5L144.06 5Q145.91 5 145.91 6.85L145.91 18.15Q145.91 20 147.76 20L153.06 20Q154.91 20 154.91 21.85L154.91 29.23Q154.91 31.08 153.06 31.08L147.76 31.08Q145.91 31.08 145.91 32.92L145.91 47.85Q145.91 49.69 147.56 50.52L150.72 52.1Q152.37 52.92 154.22 52.92L154.56 52.92Q156.41 52.92 156.41 54.77L156.41 62.15Q156.41 64 154.56 64L147.76 64Q145.91 64 144.26 63.17L135.56 58.83Q133.91 58 133.91 56.15L133.91 32.92Q133.91 31.08 132.06 31.08L131.26 31.08Q129.41 31.08 129.41 29.23L129.41 21.85Q129.41 20 131.26 20L132.06 20Q133.91 20 133.91 18.15ZM164.41 1.85Q164.41 0 166.26 0L189.56 0Q191.41 0 193.06 0.83L201.76 5.17Q203.41 6 203.41 7.85L203.41 27.12Q203.41 28.96 205.06 29.79L205.76 30.14Q207.41 30.96 207.41 32.81L207.41 56.15Q207.41 58 205.76 58.83L197.06 63.17Q195.41 64 193.56 64L166.26 64Q164.41 64 164.41 62.15L164.41 54.77Q164.41 52.92 166.26 52.92L187.1 52.92Q188.95 52.92 190.6 52.1L193.76 50.52Q195.41 49.69 195.41 47.85L195.41 41.12Q195.41 39.27 193.76 38.44L190.6 36.86Q188.95 36.04 187.1 36.04L175.26 36.04Q173.41 36.04 173.41 34.19L173.41 26.81Q173.41 24.96 175.26 24.96L183.1 24.96Q184.95 24.96 186.6 24.14L189.76 22.56Q191.41 21.73 191.41 19.88L191.41 16.15Q191.41 14.31 189.76 13.48L186.6 11.9Q184.95 11.08 183.1 11.08L166.26 11.08Q164.41 11.08 164.41 9.23ZM215.41 1.85Q215.41 0 217.26 0L246.56 0Q248.41 0 250.06 0.83L258.76 5.17Q260.41 6 260.41 7.85L260.41 56.15Q260.41 58 258.76 58.83L250.06 63.17Q248.41 64 246.56 64L217.26 64Q215.41 64 215.41 62.15ZM227.41 51.08Q227.41 52.92 229.26 52.92L240.1 52.92Q241.95 52.92 243.6 52.1L246.76 50.52Q248.41 49.69 248.41 47.85L248.41 16.15Q248.41 14.31 246.76 13.48L243.6 11.9Q241.95 11.08 240.1 11.08L229.26 11.08Q227.41 11.08 227.41 12.92Z"/></svg></a>
+<nav class="site-nav" aria-label="Site"><a href="/examples/" aria-current="page">Examples</a><a href="/docs/">Docs</a></nav>
+<a class="key key--sm" href="https://github.com/sintlab/sint3d-site"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg>GitHub</a>
+</div></header>
+<main id="main">
+<div class="wrap"><div class="ex">
+<div class="ex__view">
+<div class="demo" style="margin:0"><div class="demo__bar"><span class="lamp"></span><span class="label">Live · <b>Embers</b></span><span class="readout label"><span>FPS <b data-read="fps">—</b></span><span>Draws <b data-read="draws">—</b></span><span>Dispatches <b data-read="dispatches">—</b></span></span><button class="key key--sm key--round" type="button" data-fullscreen aria-label="Full screen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2 -2v-2"/></svg></button></div>
+<div class="demo__screen" data-cover="/examples/shards/cover.jpg"><canvas data-main="/examples/shards/main.js" aria-label="Embers, running live"></canvas></div></div>
+</div>
+<div>
+<span class="label">Rendering · 06</span>
+<h1>Embers</h1>
+<p class="ex__text">65,536 particles stream from a ring of emitters through curl noise, with trails, links to their nearest neighbours and tumbling wireframe shapes; depth of field, scattered-line motion blur and bloom finish it. Keys 1 to 5 change the scene, the pointer stirs.</p>
+<div class="screen"><div class="screen__bar"><span class="label">examples/shards/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Embers. 65,536 particles stream from a ring of emitters through curl noise, with trails, links to their nearest neighbours and tumbling wireframe shapes; depth of field, scattered-line motion blur and bloom finish it. Keys 1 to 5 change the scene, the pointer stirs.</span>
+<span class="c">// After Luis Bizarro’s Shards (webgpu.toys/shards); the WGSL and TypeScript are written from scratch and the colours are ours.</span>
+<span class="c">// Example code for sint3d, MIT licence. https://sint3d.com/examples/shards/</span>
+<span class="k">import</span> * as sint3d <span class="k">from</span> <span class="s">'sint3d'</span>;
+
+<span class="k">const</span> PARTICLES = 1 &lt;&lt; 16;
+<span class="k">const</span> GRAINS = 1 &lt;&lt; 16;
+<span class="k">const</span> EMITTERS = 48;
+<span class="k">const</span> CELL_BITS = 16;
+<span class="k">const</span> GLYPH_STRIDE = 8;
+<span class="k">const</span> GLYPH_VERTICES = 48;
+<span class="k">const</span> GROUP = 256;
+
+<span class="k">const</span> DISTANCE = 3.45;
+<span class="k">const</span> FOV_Y = (42 * Math.PI) / 180;
+<span class="k">const</span> PREWARM_SECONDS = 2.5;
+<span class="k">const</span> STEP_LIMIT = 1 / 30;
+
+<span class="k">const</span> DUST = 0;
+<span class="k">const</span> EMBER = 1;
+<span class="k">const</span> GLASS = 2;
+
+type Rgb = [number, number, number];
+<span class="k">function</span> rgb(hex: string): Rgb {
+  <span class="k">const</span> n = Number.parseInt(hex.slice(1), 16);
+  <span class="k">return</span> [((n &gt;&gt; 16) &amp; 255) / 255, ((n &gt;&gt; 8) &amp; 255) / 255, (n &amp; 255) / 255];
+}
+
+interface Preset {
+  name: string;
+  formation: number;
+  style: number;
+  primary: Rgb;
+  secondary: Rgb;
+  accent: Rgb;
+  deep: Rgb;
+  background: Rgb;
+}
+<span class="k">const</span> INK = rgb(<span class="s">'#0b0b0c'</span>);
+<span class="k">const</span> PRESETS: readonly Preset[] = [
+  { name: <span class="s">'ring'</span>, formation: 0, style: DUST, primary: rgb(<span class="s">'#f2efe9'</span>), secondary: rgb(<span class="s">'#b9b7b2'</span>), accent: rgb(<span class="s">'#ff611a'</span>), deep: rgb(<span class="s">'#3a3a3f'</span>), background: INK },
+  { name: <span class="s">'rose'</span>, formation: 1, style: DUST, primary: rgb(<span class="s">'#ff611a'</span>), secondary: rgb(<span class="s">'#ff8a4a'</span>), accent: rgb(<span class="s">'#ffe7d6'</span>), deep: rgb(<span class="s">'#3a1206'</span>), background: INK },
+  { name: <span class="s">'twins'</span>, formation: 2, style: GLASS, primary: rgb(<span class="s">'#e9e6e1'</span>), secondary: rgb(<span class="s">'#8b8d92'</span>), accent: rgb(<span class="s">'#ffffff'</span>), deep: rgb(<span class="s">'#1f1f23'</span>), background: INK },
+  { name: <span class="s">'corona'</span>, formation: 3, style: EMBER, primary: rgb(<span class="s">'#ff611a'</span>), secondary: rgb(<span class="s">'#ffa057'</span>), accent: rgb(<span class="s">'#fff0e0'</span>), deep: rgb(<span class="s">'#3d1204'</span>), background: INK },
+  { name: <span class="s">'square'</span>, formation: 4, style: DUST, primary: rgb(<span class="s">'#8b8d92'</span>), secondary: rgb(<span class="s">'#e9e6e1'</span>), accent: rgb(<span class="s">'#ff611a'</span>), deep: rgb(<span class="s">'#1f1f23'</span>), background: INK },
+];
+
+interface Lens {
+  rate: number;
+  defocus: number;
+  farFrom: number;
+  farTo: number;
+  bloomRadius: number;
+  bloomAmount: number;
+  motionScale: number;
+  motionLimit: number;
+}
+<span class="k">const</span> LENSES: readonly Lens[] = [
+  { rate: 11700, defocus: 2.5, farFrom: 0.55, farTo: 2.41, bloomRadius: 1.5, bloomAmount: 0.55, motionScale: 1.4, motionLimit: 60 },
+  { rate: 9100, defocus: 3.0, farFrom: 0.41, farTo: 2.07, bloomRadius: 3.0, bloomAmount: 0.75, motionScale: 2.2, motionLimit: 120 },
+  { rate: 11700, defocus: 3.5, farFrom: 0.48, farTo: 2.24, bloomRadius: 2.0, bloomAmount: 0.6, motionScale: 1.2, motionLimit: 80 },
+];
+<span class="k">const</span> FOCUS_NEAR_FULL = DISTANCE - 0.95;
+<span class="k">const</span> FOCUS_NEAR_SHARP = DISTANCE - 0.54;
+
+
+<span class="k">const</span> shared = /* wgsl */ <span class="s">`
+${sint3d.viewWgsl}
+${sint3d.sortWgsl}
+const TAU = 6.28318531;
+const PARTICLES = ${PARTICLES}u;
+const GRAINS = ${GRAINS}u;
+const EMITTERS = ${EMITTERS}u;
+const GLYPH_STRIDE = ${GLYPH_STRIDE}u;
+const NONE = 0xffffffffu;
+
+const STYLE_DUST = ${DUST}u;
+const STYLE_EMBER = ${EMBER}u;
+const STYLE_GLASS = ${GLASS}u;
+const FLAG_GLYPH = 1u;
+const FLAG_EMITTED = 2u;
+
+const LINK_RADIUS = 0.103;
+const LINK_SHARE = 0.35;
+const NEAR_LIMIT = 0.05;
+
+struct Particle { position: vec3f, life: f32, velocity: vec3f, seed: f32, previous: vec3f, flags: u32 }
+struct Grain { position: vec3f, stamp: f32, velocity: vec3f, previous: vec3f }
+struct Link { first: u32, second: u32 }
+
+struct Scene {
+  primary: vec3f, time: f32,
+  secondary: vec3f, dt: f32,
+  accent: vec3f, pixel: f32,
+  deep: vec3f, style: u32,
+  pointerVelocity: vec3f, formation: u32,
+  pointer: vec2f, pointerOn: f32, press: f32,
+  emitStart: u32, emitCount: u32, tick: u32,
+}
+
+fn pcg(x: u32) -&gt; u32 {
+  let state = x * 747796405u + 2891336453u;
+  let word = ((state &gt;&gt; ((state &gt;&gt; 28u) + 4u)) ^ state) * 277803737u;
+  return (word &gt;&gt; 22u) ^ word;
+}
+fn rand(i: u32, salt: u32) -&gt; f32 { return f32(pcg(i ^ pcg(salt)) &gt;&gt; 8u) / 16777216.0; }
+
+fn grainCycle(i: u32, t: f32) -&gt; vec2f {
+  let turns = t / mix(3.0, 8.0, rand(i, 11u)) + rand(i, 12u);
+  return vec2f(floor(turns), fract(turns));
+}
+fn grainLooseness(i: u32) -&gt; f32 {
+  return select(0.15 * rand(i, 14u), 0.55 + 0.45 * rand(i, 14u), rand(i, 13u) &lt; 0.12);
+}
+fn grainHome(i: u32, cycle: f32) -&gt; vec3f {
+  let salt = u32(i32(cycle)) * 7919u;
+  let radius = pow(mix(1.31 * 1.31 * 1.31, 2.83 * 2.83 * 2.83, rand(i, salt + 15u)), 1.0 / 3.0);
+  let height = rand(i, salt + 16u) * 2.0 - 1.0;
+  let around = rand(i, salt + 17u) * TAU;
+  let flat = sqrt(1.0 - height * height);
+  return vec3f(flat * cos(around) * 1.5, height, flat * sin(around)) * radius;
+}
+
+fn linkable(p: Particle) -&gt; bool {
+  if (p.life &lt;= 0.05 || (p.flags &amp; FLAG_GLYPH) != 0u) { return false; }
+  let emitted = (p.flags &amp; FLAG_EMITTED) != 0u;
+  if (scene.style == STYLE_GLASS) { return !emitted || p.seed &lt; LINK_SHARE * 0.72; }
+  if (scene.style == STYLE_DUST) { return p.seed &lt; LINK_SHARE * select(1.0, 0.42, emitted); }
+  return false;
+}
+`</span>;
+
+
+<span class="k">const</span> simWgsl = /* wgsl */ <span class="s">`
+${shared}
+@group(0) @binding(0) var&lt;uniform&gt; scene: Scene;
+@group(0) @binding(1) var&lt;uniform&gt; view: Sint3dView;
+@group(0) @binding(2) var&lt;storage, read_write&gt; particles: array&lt;Particle&gt;;
+@group(0) @binding(3) var&lt;storage, read_write&gt; grains: array&lt;Grain&gt;;
+@group(0) @binding(4) var&lt;storage, read_write&gt; links: array&lt;Link&gt;;
+@group(0) @binding(5) var&lt;storage, read_write&gt; keys: array&lt;Sint3dSortKey&gt;;
+@group(0) @binding(6) var&lt;storage, read&gt; order: array&lt;Sint3dSortIndex&gt;;
+@group(0) @binding(7) var&lt;storage, read&gt; total: Sint3dSortTotal;
+
+const FLOW_SCALE = 1.22;
+const FLOW_PUSH = 0.19;
+const DRAG = 0.9;
+const LIFT = 0.02;
+const SPRAY = 0.207;
+const LAUNCH = 0.09;
+const ORBIT = 0.22;
+const WANDER = 0.0345;
+const TRAIL_SECONDS = 0.65;
+const EMITTED_SHARE = 0.92;
+const GLYPH_SHARE = 0.07;
+const STIR_RADIUS = 140.0;
+const SPRING = 38.0;
+const BREATH = 0.138;
+
+fn latticeDirection(cell: vec3i) -&gt; vec3f {
+  var v = vec3u(cell) * 1664525u + 1013904223u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  v ^= v &gt;&gt; vec3u(16u);
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  return normalize(vec3f(v) / 2147483648.0 - 1.0 + 1e-4);
+}
+
+fn simplex(p: vec3f) -&gt; vec4f {
+  let skewed = floor(p + dot(p, vec3f(1.0 / 3.0)));
+  let x0 = p - skewed + dot(skewed, vec3f(1.0 / 6.0));
+  let greater = step(x0.yzx, x0);
+  let lesser = 1.0 - greater;
+  let second = min(greater, lesser.zxy);
+  let third = max(greater, lesser.zxy);
+  let base = vec3i(skewed);
+  var offsets = array(x0, x0 - second + 1.0 / 6.0, x0 - third + 1.0 / 3.0, x0 - 0.5);
+  var lattice = array(base, base + vec3i(second), base + vec3i(third), base + 1);
+  var sum = vec4f(0.0);
+  for (var k = 0; k &lt; 4; k++) {
+    let x = offsets[k];
+    let falloff = 0.6 - dot(x, x);
+    if (falloff &lt;= 0.0) { continue; }
+    let direction = latticeDirection(lattice[k]);
+    let along = dot(direction, x);
+    let f2 = falloff * falloff;
+    sum += vec4f(f2 * f2 * direction - 8.0 * f2 * falloff * along * x, f2 * f2 * along);
+  }
+  return sum * 32.0;
+}
+
+fn flowAt(position: vec3f, t: f32) -&gt; vec3f {
+  let p = position * FLOW_SCALE;
+  let slide = vec3f(0.2, 0.13, -0.17) * t;
+  let a = simplex(p + slide).xyz + 0.45 * simplex(p * 2.1 + slide * 1.6 + 5.9).xyz;
+  let b = simplex(p * 0.9 - slide + vec3f(37.2, -11.4, 21.8)).xyz + 0.45 * simplex(p * 1.9 - slide * 1.4 + 17.3).xyz;
+  return cross(a, b);
+}
+
+struct Emitter { position: vec3f, energy: f32 }
+
+fn emitterAt(e: u32, t: f32) -&gt; Emitter {
+  let phase = rand(e, 21u) * 100.0;
+  let wobble = 0.6 + 0.8 * rand(e, 22u);
+  let spot = f32(e) / f32(EMITTERS) * TAU;
+  let turn = ORBIT * t;
+  let a = spot + turn + 0.12 * sin(0.4 * wobble * t + phase);
+  let r = 1.0 + 0.08 * sin(0.31 * wobble * t + phase);
+  var p = vec3f(0.0);
+
+  switch scene.formation {
+    case 1u: {
+      let petal = r * (0.64 + 0.4 * cos(5.0 * a - 0.28 * t));
+      p = vec3f(cos(a) * petal, sin(a) * petal, 0.32 * r * sin(5.0 * a + phase));
+    }
+    case 2u: {
+      let side = f32(e &amp; 1u) * 2.0 - 1.0;
+      let b = f32(e / 2u) / f32(EMITTERS / 2u) * TAU + turn * 1.25 * side;
+      let sway = 0.16 * t;
+      p = r * vec3f(cos(sway) * 0.56 * side + cos(b) * 0.56, sin(sway) * 0.24 * side + sin(b) * 0.52, 0.16 * side + 0.21 * sin(2.0 * b + phase));
+    }
+    case 3u: {
+      let outer = (e &amp; 1u) == 1u;
+      let b = f32(e / 2u) / f32(EMITTERS / 2u) * TAU + turn * select(1.45, -0.85, outer);
+      let ring = r * select(0.52 + 0.08 * sin(6.0 * b - 0.8 * t), 1.1 + 0.06 * sin(3.0 * b + 0.45 * t), outer);
+      let tilt = select(-0.44, 0.34, outer) + 0.12 * sin(0.24 * t);
+      let y = sin(b) * ring;
+      p = vec3f(cos(b) * ring, y * cos(tilt), y * sin(tilt) + 0.14 * r * sin(2.0 * b + phase));
+    }
+    case 4u: {
+      let lap = fract(a / TAU) * 4.0;
+      let edge = floor(lap);
+      let along = lap - edge;
+      let c0 = vec2f(sin(edge * TAU / 4.0), cos(edge * TAU / 4.0));
+      let c1 = vec2f(sin((edge + 1.0) * TAU / 4.0), cos((edge + 1.0) * TAU / 4.0));
+      let bulge = select(-1.0, 1.0, u32(edge) % 2u == 0u);
+      p = r * vec3f(mix(c0, c1, along) * 1.16, 0.24 * sin(along * TAU / 2.0) * bulge + 0.1 * sin(2.0 * a + phase));
+    }
+    default: {
+      p = r * vec3f(cos(a), sin(a), 0.3 * sin(2.0 * a + phase));
+    }
+  }
+
+  p += WANDER * vec3f(
+    sin(0.9 * wobble * t + phase) + 0.4 * sin(2.3 * t + 1.7 * phase),
+    sin(1.1 * wobble * t + 1.3 * phase) + 0.4 * sin(2.9 * t + 0.6 * phase),
+    sin(0.7 * wobble * t + 0.7 * phase) + 0.4 * sin(1.9 * t + 2.1 * phase));
+
+  let w = spot - 0.65 * t;
+  let crest = 0.5 + 0.5 * sin(2.0 * w + 0.8 * sin(w - 0.3 * t));
+  return Emitter(p, 0.35 + 1.35 * crest * crest);
+}
+
+fn stir(position: vec3f) -&gt; vec3f {
+  if (scene.pointerOn &lt;= 0.0) { return vec3f(0.0); }
+  let clip = view.viewProj * vec4f(position, 1.0);
+  if (clip.w &lt;= 0.0) { return vec3f(0.0); }
+  let offset = (clip.xy / clip.w - scene.pointer) * view.viewport.zw * 0.5;
+  let distance = length(offset);
+  let radius = STIR_RADIUS * scene.pixel;
+  let reach = 1.0 - smoothstep(0.0, radius, distance);
+  let radial = select(vec2f(1.0, 0.0), offset / max(distance, 1e-3), distance &gt; 0.5);
+  let right = vec3f(view.view[0].x, view.view[1].x, view.view[2].x);
+  let up = vec3f(view.view[0].y, view.view[1].y, view.view[2].y);
+  let outward = right * radial.x + up * radial.y;
+  let around = up * radial.x - right * radial.y;
+  let push = scene.pointerVelocity * reach * reach;
+  let swirl = around * min(length(scene.pointerVelocity), 3.1) * 1.8 * reach * (1.0 - reach);
+  let wide = 1.0 - smoothstep(0.0, radius * 2.4, distance);
+  let hold = (around * 0.62 - outward * 0.9) * wide * scene.press;
+  return (push + swirl + hold) * scene.pointerOn;
+}
+
+@compute @workgroup_size(${GROUP})
+fn drift(@builtin(global_invocation_id) id: vec3u) {
+  let i = id.x;
+  if (i &gt;= GRAINS) { return; }
+  var g = grains[i];
+  let cycle = grainCycle(i, scene.time);
+  let home = grainHome(i, cycle.x) * (1.0 + 0.12 * cycle.y);
+  if (g.stamp != cycle.x + 1.0) {
+    g.position = home;
+    g.velocity = vec3f(0.0);
+    g.stamp = cycle.x + 1.0;
+  }
+  let looseness = grainLooseness(i);
+  let stiffness = SPRING * mix(1.0, 0.18, looseness);
+  let flow = flowAt(g.position, scene.time + rand(i, 18u) * 3.0);
+  var acceleration = (home - g.position) * stiffness - g.velocity * 1.7 * sqrt(stiffness);
+  acceleration += flow * BREATH * (0.4 + 2.0 * looseness);
+  acceleration += stir(g.position) * 6.0;
+  g.previous = g.position;
+  g.velocity += acceleration * scene.dt;
+  g.position += g.velocity * scene.dt;
+  grains[i] = g;
+}
+
+@compute @workgroup_size(${GROUP})
+fn advance(@builtin(global_invocation_id) id: vec3u) {
+  let i = id.x;
+  if (i &gt;= PARTICLES) { return; }
+  var p = particles[i];
+  let t = scene.time;
+
+  if ((i + PARTICLES - scene.emitStart) % PARTICLES &lt; scene.emitCount) {
+    let salt = scene.tick * 16u;
+    let glyph = i % GLYPH_STRIDE == 0u &amp;&amp; rand(i, salt) &lt; GLYPH_SHARE;
+    let emitted = rand(i, salt + 1u) &lt; EMITTED_SHARE;
+    let jitter = vec3f(rand(i, salt + 2u), rand(i, salt + 3u), rand(i, salt + 4u)) - 0.5;
+
+    if (emitted) {
+      var e = u32(rand(i, salt + 5u) * f32(EMITTERS)) % EMITTERS;
+      if (rand(i, salt + 6u) &gt; emitterAt(e, t).energy / 1.75) {
+        e = u32(rand(i, salt + 7u) * f32(EMITTERS)) % EMITTERS;
+      }
+      let back = pow(rand(i, salt + 8u), 3.0);
+      let head = emitterAt(e, t - back * TRAIL_SECONDS);
+      let behind = emitterAt(e, t - back * TRAIL_SECONDS - 1.0 / 60.0);
+      let carried = (head.position - behind.position) * 60.0;
+      let outward = normalize(head.position * vec3f(1.0, 0.8, 1.0) + 1e-4);
+      let scatter = normalize(jitter + 1e-4);
+      let speed = SPRAY * (0.25 + 0.75 * rand(i, salt + 9u)) * (0.68 + 0.42 * max(head.energy, 0.25));
+      let toEye = normalize(view.eye);
+      p.position = head.position + jitter * (0.014 + 0.108 * back);
+      p.velocity = outward * speed + scatter * speed * 0.6 + carried * 0.35;
+      p.velocity += toEye * (rand(i, salt + 10u) * 2.0 - 1.0) * speed * select(0.35, 0.9, glyph);
+    } else {
+      let g = grains[u32(rand(i, salt + 5u) * f32(GRAINS)) % GRAINS];
+      let outward = normalize(g.position + flowAt(g.position, t) * 0.14 + 1e-4);
+      p.position = g.position + jitter * 0.01;
+      p.velocity = outward * LAUNCH * (0.35 + 0.65 * rand(i, salt + 9u)) + g.velocity * 0.6;
+    }
+
+    p.previous = p.position;
+    p.life = 1.0;
+    p.seed = rand(i, salt + 11u);
+    p.flags = select(0u, FLAG_GLYPH, glyph) | select(0u, FLAG_EMITTED, emitted);
+    particles[i] = p;
+    return;
+  }
+
+  if (p.life &lt;= 0.0) { return; }
+
+  let glyph = (p.flags &amp; FLAG_GLYPH) != 0u;
+  let emitted = (p.flags &amp; FLAG_EMITTED) != 0u;
+  let lifetime = mix(2.4, 5.0, p.seed) * select(select(1.0, 0.45, emitted), 0.8, glyph);
+  p.previous = p.position;
+  p.life -= scene.dt / lifetime;
+  p.velocity += flowAt(p.position, t) * FLOW_PUSH * scene.dt;
+  p.velocity.y += LIFT * scene.dt;
+  p.velocity += stir(p.position) * 8.0 * scene.dt;
+  p.velocity *= exp(-DRAG * scene.dt);
+  p.position += p.velocity * scene.dt;
+  particles[i] = p;
+}
+
+fn cellKey(c: vec3i) -&gt; u32 {
+  let u = vec3u(c);
+  return ((u.x * 73856093u) ^ (u.y * 19349663u) ^ (u.z * 83492791u)) &amp; ${(1 &lt;&lt; CELL_BITS) - 1}u;
+}
+
+@compute @workgroup_size(${GROUP})
+fn key(@builtin(global_invocation_id) id: vec3u) {
+  let i = id.x;
+  if (i &gt;= PARTICLES) { return; }
+  let p = particles[i];
+  var k = ${sint3d.SORT_SKIP}u;
+  if (linkable(p)) { k = cellKey(vec3i(floor(p.position / (2.0 * LINK_RADIUS)))); }
+  keys[i].key = k;
+}
+
+fn firstAt(wanted: u32) -&gt; u32 {
+  var low = 0u;
+  var high = total.count;
+  while (low &lt; high) {
+    let mid = (low + high) / 2u;
+    if (keys[order[mid].index].key &lt; wanted) { low = mid + 1u; } else { high = mid; }
+  }
+  return low;
+}
+
+@compute @workgroup_size(${GROUP})
+fn link(@builtin(global_invocation_id) id: vec3u) {
+  let i = id.x;
+  if (i &gt;= PARTICLES) { return; }
+  links[i] = Link(NONE, NONE);
+  let p = particles[i];
+  if (!linkable(p)) { return; }
+
+  let base = vec3i(floor(p.position / (2.0 * LINK_RADIUS) - 0.5));
+  var nearest = vec2u(NONE);
+  var distances = vec2f(LINK_RADIUS);
+  for (var corner = 0u; corner &lt; 8u; corner++) {
+    let wanted = cellKey(base + vec3i(vec3u(corner, corner &gt;&gt; 1u, corner &gt;&gt; 2u) &amp; vec3u(1u)));
+    for (var at = firstAt(wanted); at &lt; total.count; at++) {
+      let other = order[at].index;
+      if (keys[other].key != wanted) { break; }
+      if (other &lt;= i || other == nearest.x || other == nearest.y) { continue; }
+      let d = distance(particles[other].position, p.position);
+      if (d &lt; distances.x) {
+        distances = vec2f(d, distances.x);
+        nearest = vec2u(other, nearest.x);
+      } else if (d &lt; distances.y) {
+        distances.y = d;
+        nearest.y = other;
+      }
+    }
+  }
+  links[i] = Link(nearest.x, nearest.y);
+}
+`</span>;
+
+
+<span class="k">const</span> drawWgsl = /* wgsl */ <span class="s">`
+${shared}
+@group(0) @binding(0) var&lt;uniform&gt; scene: Scene;
+@group(0) @binding(1) var&lt;uniform&gt; view: Sint3dView;
+@group(0) @binding(2) var&lt;storage, read&gt; particles: array&lt;Particle&gt;;
+@group(0) @binding(3) var&lt;storage, read&gt; grains: array&lt;Grain&gt;;
+@group(0) @binding(4) var&lt;storage, read&gt; links: array&lt;Link&gt;;
+
+const REFERENCE_DEPTH = 2.83;
+const SHUTTER = 0.035;
+const STRETCH = 3.0;
+const TAIL = 0.3;
+const DOT_SIZE = 1.1;
+const EMBER_SIZE = 3.4;
+const GLYPH_SIZE = 0.0172;
+const GLYPH_MAX_PIXELS = 20.0;
+const GLYPH_SPIN = 1.4;
+const HIDDEN = vec4f(0.0, 0.0, 2.0, 1.0);
+
+struct Paint { @location(0) color: vec4f, @location(1) motion: vec4f }
+fn paint(rgb: vec3f, alpha: f32, motion: vec3f) -&gt; Paint {
+  let a = saturate(alpha);
+  return Paint(vec4f(rgb * a, a), vec4f(motion * a, a));
+}
+
+fn quadCorner(v: u32) -&gt; vec2f {
+  var corners = array(vec2f(-1.0, -1.0), vec2f(1.0, -1.0), vec2f(1.0, 1.0), vec2f(-1.0, -1.0), vec2f(1.0, 1.0), vec2f(-1.0, 1.0));
+  return corners[v];
+}
+
+fn travel(now: vec4f, before: vec4f) -&gt; vec3f {
+  if (before.w &lt;= 0.0) { return vec3f(0.0, 0.0, now.w); }
+  return vec3f((now.xy / now.w - before.xy / before.w) * 0.5, now.w);
+}
+
+fn envelope(life: f32) -&gt; f32 {
+  return smoothstep(0.0, 0.35, life) * (1.0 - smoothstep(0.93, 1.0, life));
+}
+
+fn depthLight(position: vec3f) -&gt; f32 {
+  return max(1.0 + 0.35 * clamp(dot(position, normalize(view.eye)) / 1.38, -1.0, 1.0), 0.2);
+}
+
+
+struct SpriteVertex {
+  @builtin(position) position: vec4f,
+  @location(0) color: vec4f,
+  @location(1) local: vec2f,
+  @location(2) @interpolate(flat) shape: vec4f,
+  @location(3) @interpolate(flat) motion: vec3f,
+}
+
+fn hiddenSprite() -&gt; SpriteVertex {
+  var out: SpriteVertex;
+  out.position = HIDDEN;
+  return out;
+}
+
+fn sprite(v: u32, position: vec3f, velocity: vec3f, previous: vec3f, radius: f32, color: vec4f, softness: f32, core: f32) -&gt; SpriteVertex {
+  let corner = quadCorner(v);
+  let size = view.viewport.zw;
+  let clip = view.viewProj * vec4f(position, 1.0);
+  let tail = view.viewProj * vec4f(position - velocity * SHUTTER, 1.0);
+  var trail = vec2f(0.0);
+  if (tail.w &gt; NEAR_LIMIT) { trail = (tail.xy / tail.w - clip.xy / clip.w) * size * 0.5; }
+  let span = length(trail);
+  let reach = min(span, radius * STRETCH);
+  let along = select(vec2f(1.0, 0.0), trail / max(span, 1e-4), span &gt; 1e-3);
+  let across = vec2f(-along.y, along.x);
+  let pad = radius + 1.0;
+  let local = vec2f(select(-pad, reach + pad, corner.x &gt; 0.0), corner.y * pad);
+  let thinning = mix(1.0, 2.0 * radius / (2.0 * radius + reach), 0.35);
+
+  var out: SpriteVertex;
+  out.position = vec4f(clip.xy + (along * local.x + across * local.y) * 2.0 / size * clip.w, clip.zw);
+  out.color = vec4f(color.rgb, color.a * thinning);
+  out.local = local;
+  out.shape = vec4f(radius, mix(softness, 1.0, 0.5 * saturate(reach / max(radius * STRETCH, 1e-4))), core, reach);
+  out.motion = travel(clip, view.viewProj * vec4f(previous, 1.0));
+  return out;
+}
+
+@vertex
+fn dotVertex(@builtin(vertex_index) v: u32, @builtin(instance_index) i: u32) -&gt; SpriteVertex {
+  let p = particles[i];
+  if (p.life &lt;= 0.0 || (p.flags &amp; FLAG_GLYPH) != 0u) { return hiddenSprite(); }
+  let clip = view.viewProj * vec4f(p.position, 1.0);
+  if (clip.w &lt;= NEAR_LIMIT) { return hiddenSprite(); }
+
+  let px = scene.pixel;
+  let scale = REFERENCE_DEPTH / clip.w;
+  let fade = envelope(p.life);
+  let light = depthLight(p.position);
+  let speed = length(p.velocity);
+
+  if (scene.style == STYLE_EMBER) {
+    let heat = saturate(speed / 0.31) * p.life;
+    let radius = clamp(EMBER_SIZE * px * (0.35 + p.seed) * scale * (0.6 + heat), 0.5 * px, 7.0 * px);
+    let tint = mix(mix(scene.deep, scene.primary, fade), scene.accent, heat * heat);
+    return sprite(v, p.position, p.velocity, p.previous, radius, vec4f(tint * light, fade * 0.9), 0.85, heat);
+  }
+
+  let age = 1.0 - p.life;
+  let fresh = smoothstep(0.74, 0.98, p.life);
+  let quick = saturate(speed / 0.52) * p.life;
+  let mote = p.seed &gt; 0.945;
+  let radius = clamp(
+    DOT_SIZE * px * (0.45 + 0.7 * p.seed) * scale * select(1.0, 2.3 + (p.seed - 0.945) * 20.0, mote),
+    0.5 * px, select(2.5, 5.4, mote) * px);
+  var tint = mix(scene.primary, scene.secondary, p.seed);
+  tint = mix(tint, scene.deep, 0.45 * age * age);
+  tint = mix(tint, scene.accent, saturate(0.62 * fresh + 0.28 * quick + select(0.0, 0.28, mote)));
+  let alpha = fade * select(0.85, 0.72, scene.style == STYLE_GLASS) * select(1.0, 0.68, mote);
+  let core = select(0.55 * fresh + 0.3 * quick, 0.25 + 0.35 * fresh, mote);
+  return sprite(v, p.position, p.velocity, p.previous, radius, vec4f(tint * light, alpha), select(0.45, 0.78, mote), core);
+}
+
+@vertex
+fn grainVertex(@builtin(vertex_index) v: u32, @builtin(instance_index) i: u32) -&gt; SpriteVertex {
+  let g = grains[i];
+  let clip = view.viewProj * vec4f(g.position, 1.0);
+  if (clip.w &lt;= NEAR_LIMIT) { return hiddenSprite(); }
+  let seed = rand(i, 19u);
+  let looseness = grainLooseness(i);
+  let phase = grainCycle(i, scene.time).y;
+  let visible = smoothstep(0.0, 0.25, phase) * (1.0 - smoothstep(0.75, 1.0, phase));
+  let stirred = saturate(length(g.velocity) / 0.55);
+  let tint = mix(mix(scene.primary, scene.secondary, seed * seed), scene.accent, 0.6 * stirred);
+  let radius = clamp(DOT_SIZE * scene.pixel * (0.3 + seed) * REFERENCE_DEPTH / clip.w, 0.5 * scene.pixel, 3.0 * scene.pixel);
+  let alpha = (0.45 + 0.55 * seed) * (1.0 - 0.55 * looseness) * 0.32 * visible;
+  return sprite(v, g.position, g.velocity, g.previous, radius, vec4f(tint, alpha), 0.3, 0.5 * stirred);
+}
+
+fn spriteCoverage(in: SpriteVertex) -&gt; f32 {
+  let radius = in.shape.x;
+  let reach = in.shape.w;
+  let nearest = clamp(in.local.x, 0.0, reach);
+  let d = length(vec2f(in.local.x - nearest, in.local.y)) / radius;
+  if (d &gt;= 1.0) { return 0.0; }
+  let fading = mix(1.0, TAIL, select(0.0, nearest / reach, reach &gt; 0.0));
+  let rim = min(1.0 / radius, 1.0);
+  let hard = 1.0 - smoothstep(1.0 - 1.5 * rim, 1.0, d);
+  let soft = exp(-3.5 * d * d) * (1.0 - d);
+  return (mix(hard, soft, in.shape.y) + in.shape.z * exp(-18.0 * d * d)) * fading;
+}
+
+@fragment
+fn spriteFragment(in: SpriteVertex) -&gt; Paint {
+  let amount = spriteCoverage(in);
+  if (amount &lt;= 0.0) { discard; }
+  let whiten = saturate(0.6 * in.shape.z * exp(-12.0 * dot(in.local, in.local) / (in.shape.x * in.shape.x)));
+  return paint(mix(in.color.rgb, vec3f(1.0), whiten), in.color.a * amount, in.motion);
+}
+
+
+struct RibbonVertex {
+  @builtin(position) position: vec4f,
+  @location(0) color: vec4f,
+  @location(1) across: f32,
+  @location(2) @interpolate(flat) width: f32,
+  @location(3) motion: vec3f,
+}
+
+fn hiddenRibbon() -&gt; RibbonVertex {
+  var out: RibbonVertex;
+  out.position = HIDDEN;
+  return out;
+}
+
+fn ribbon(a: vec4f, b: vec4f, corner: vec2f, width: f32) -&gt; vec4f {
+  let size = view.viewport.zw;
+  let start = a.xy / a.w * size * 0.5;
+  let finish = b.xy / b.w * size * 0.5;
+  let along = select(vec2f(1.0, 0.0), normalize(finish - start), distance(start, finish) &gt; 1e-3);
+  let side = vec2f(-along.y, along.x);
+  let clip = select(a, b, corner.x &gt; 0.0);
+  let offset = side * corner.y * (0.5 * width + 1.0) + along * corner.x * 0.5;
+  return vec4f(clip.xy + offset * 2.0 / size * clip.w, clip.zw);
+}
+
+@fragment
+fn ribbonFragment(in: RibbonVertex) -&gt; Paint {
+  var amount = 1.0;
+  if (in.width &gt; 0.0) { amount = 1.0 - smoothstep(0.5 * in.width - 0.5, 0.5 * in.width + 0.5, abs(in.across)); }
+  return paint(in.color.rgb, in.color.a * amount, in.motion);
+}
+
+@vertex
+fn linkVertex(@builtin(vertex_index) v: u32, @builtin(instance_index) n: u32) -&gt; RibbonVertex {
+  let i = n / 2u;
+  let which = n &amp; 1u;
+  let pair = links[i];
+  let other = select(pair.first, pair.second, which == 1u);
+  if (other == NONE || (which == 1u &amp;&amp; rand(i, 41u) &gt;= 0.25)) { return hiddenRibbon(); }
+  let a = particles[i];
+  let b = particles[other];
+  let closeness = 1.0 - distance(a.position, b.position) / LINK_RADIUS;
+  let alpha = closeness * closeness * envelope(min(a.life, b.life)) * 0.6 * select(1.0, 0.68, (a.flags &amp; FLAG_EMITTED) != 0u);
+  if (alpha &lt;= 0.002) { return hiddenRibbon(); }
+  let clipA = view.viewProj * vec4f(a.position, 1.0);
+  let clipB = view.viewProj * vec4f(b.position, 1.0);
+  if (clipA.w &lt;= NEAR_LIMIT || clipB.w &lt;= NEAR_LIMIT) { return hiddenRibbon(); }
+
+  let corner = quadCorner(v);
+  let width = scene.pixel;
+  var out: RibbonVertex;
+  out.position = ribbon(clipA, clipB, corner, width);
+  out.across = corner.y * (0.5 * width + 1.0);
+  out.width = width;
+  out.color = vec4f(mix(scene.primary, scene.secondary, 0.5) * depthLight(a.position), alpha);
+  if (corner.x &gt; 0.0) {
+    out.motion = travel(clipB, view.viewProj * vec4f(b.previous, 1.0));
+  } else {
+    out.motion = travel(clipA, view.viewProj * vec4f(a.previous, 1.0));
+  }
+  return out;
+}
+
+fn spin(p: vec3f, axis: vec3f, angle: f32) -&gt; vec3f {
+  return p * cos(angle) + cross(axis, p) * sin(angle) + axis * dot(axis, p) * (1.0 - cos(angle));
+}
+
+@vertex
+fn glyphVertex(@builtin(vertex_index) v: u32, @builtin(instance_index) n: u32) -&gt; RibbonVertex {
+  let i = n * GLYPH_STRIDE;
+  let p = particles[i];
+  if (p.life &lt;= 0.0 || (p.flags &amp; FLAG_GLYPH) == 0u) { return hiddenRibbon(); }
+
+  var sideCounts = array(3u, 4u, 4u, 4u, 5u, 6u);
+  var turns = array(0.0, 0.785398, 0.785398, 0.0, 0.0, 0.523599);
+  var stretches = array(vec2f(1.0), vec2f(1.0), vec2f(1.4, 0.7), vec2f(0.62, 1.25), vec2f(1.0), vec2f(1.0));
+  let kind = u32(rand(i, 31u) * 6.0) % 6u;
+  let sides = sideCounts[kind];
+  let isFill = v &gt;= 36u;
+  let edge = v / 6u;
+  let fan = (max(v, 36u) - 36u) / 3u;
+  if (!isFill &amp;&amp; edge &gt;= sides) { return hiddenRibbon(); }
+  if (isFill &amp;&amp; (rand(i, 32u) &gt;= 0.18 || fan + 2u &gt;= sides)) { return hiddenRibbon(); }
+
+  let middle = view.viewProj * vec4f(p.position, 1.0);
+  if (middle.w &lt;= NEAR_LIMIT) { return hiddenRibbon(); }
+
+  let axis = normalize(vec3f(rand(i, 33u), rand(i, 34u), rand(i, 35u)) - 0.5 + 1e-4);
+  let angle = p.seed * TAU + (1.0 - p.life) * GLYPH_SPIN * (0.4 + rand(i, 36u)) * 6.0;
+  let facing = spin(vec3f(0.0, 0.0, 1.0), axis, angle);
+  let glint = pow(abs(dot(facing, normalize(vec3f(0.28, 0.46, 0.84)))), 10.0);
+  let grow = smoothstep(0.0, 0.25, p.life) * (1.0 - 0.7 * smoothstep(0.9, 1.0, p.life));
+  let focal = view.proj[1][1] * view.viewport.w * 0.5;
+  let size = min(GLYPH_SIZE * (0.5 + p.seed), GLYPH_MAX_PIXELS * scene.pixel * middle.w / focal) * grow;
+  let tone = rand(i, 37u);
+  let heat = select(0.0, saturate(length(p.velocity) / 0.28), scene.style == STYLE_EMBER);
+  var tint = mix(scene.primary, scene.secondary, 0.35 + 0.65 * tone);
+  tint = mix(tint, scene.accent, saturate(0.7 * heat + 0.85 * glint + select(0.0, 0.6, tone &gt; 0.94)));
+  tint *= depthLight(p.position);
+  let fade = envelope(p.life);
+
+  var k = array(0u, 0u);
+  if (isFill) {
+    let slot = (v - 36u) % 3u;
+    k[0] = select(0u, fan + slot, slot &gt; 0u);
+  } else {
+    k = array(edge, edge + 1u);
+  }
+  var world = array(vec3f(0.0), vec3f(0.0));
+  for (var c = 0; c &lt; 2; c++) {
+    let around = turns[kind] + TAU * f32(k[c] % sides) / f32(sides);
+    world[c] = spin(vec3f(vec2f(sin(around), cos(around)) * stretches[kind], 0.0) * size, axis, angle);
+  }
+
+  var out: RibbonVertex;
+  if (isFill) {
+    let clip = view.viewProj * vec4f(p.position + world[0], 1.0);
+    if (clip.w &lt;= NEAR_LIMIT) { return hiddenRibbon(); }
+    out.position = clip;
+    out.color = vec4f(tint, fade * (0.055 + 0.14 * glint));
+    out.motion = travel(clip, view.viewProj * vec4f(p.previous + world[0], 1.0));
+    return out;
+  }
+
+  let clipA = view.viewProj * vec4f(p.position + world[0], 1.0);
+  let clipB = view.viewProj * vec4f(p.position + world[1], 1.0);
+  if (clipA.w &lt;= NEAR_LIMIT || clipB.w &lt;= NEAR_LIMIT) { return hiddenRibbon(); }
+  let corner = quadCorner(v % 6u);
+  let width = scene.pixel * 1.15 * (1.0 + 0.22 * glint) * clamp(pow(length(view.eye) / middle.w, 1.5), 0.6, 1.8);
+  out.position = ribbon(clipA, clipB, corner, width);
+  out.across = corner.y * (0.5 * width + 1.0);
+  out.width = width;
+  out.color = vec4f(tint * (0.85 + 0.55 * glint), fade * (0.62 + 0.25 * glint));
+  if (corner.x &gt; 0.0) {
+    out.motion = travel(clipB, view.viewProj * vec4f(p.previous + world[1], 1.0));
+  } else {
+    out.motion = travel(clipA, view.viewProj * vec4f(p.previous + world[0], 1.0));
+  }
+  return out;
+}
+
+
+struct FacetVertex {
+  @builtin(position) position: vec4f,
+  @location(0) world: vec3f,
+  @location(1) @interpolate(flat) normal: vec3f,
+  @location(2) @interpolate(flat) tint: vec2f,
+  @location(3) motion: vec3f,
+}
+
+@vertex
+fn facetVertex(@builtin(vertex_index) v: u32, @builtin(instance_index) i: u32) -&gt; FacetVertex {
+  var out: FacetVertex;
+  out.position = HIDDEN;
+  let pair = links[i];
+  if (pair.second == NONE) { return out; }
+  var corners = array(particles[i], particles[pair.first], particles[pair.second]);
+  let a = corners[0].position;
+  let b = corners[1].position;
+  let c = corners[2].position;
+  let longest = max(distance(a, b), max(distance(a, c), distance(b, c)));
+  let fade = envelope(min(corners[0].life, min(corners[1].life, corners[2].life))) * (1.0 - smoothstep(0.5, 1.0, longest / (1.4 * LINK_RADIUS)));
+  if (fade &lt;= 0.002) { return out; }
+  var normal = normalize(cross(b - a, c - a));
+  if (dot(normal, view.eye - a) &lt; 0.0) { normal = -normal; }
+  let clip = view.viewProj * vec4f(corners[v].position, 1.0);
+  out.position = clip;
+  out.world = corners[v].position;
+  out.normal = normal;
+  out.tint = vec2f(fade, corners[0].seed);
+  out.motion = travel(clip, view.viewProj * vec4f(corners[v].previous, 1.0));
+  return out;
+}
+
+@fragment
+fn facetFragment(in: FacetVertex) -&gt; Paint {
+  let toEye = normalize(view.eye - in.world);
+  let facing = abs(dot(toEye, in.normal));
+  let rim = pow(1.0 - facing, 3.0);
+  let band = 0.5 + 0.5 * cos(TAU * (1.7 * facing + in.tint.y));
+  let body = mix(scene.deep, mix(scene.primary, scene.secondary, band), 0.35 + 0.65 * rim);
+  let glint = pow(saturate(dot(reflect(-toEye, in.normal), normalize(vec3f(-0.3, 0.8, 0.5)))), 40.0);
+  let tint = (body + scene.accent * glint * 1.65) * depthLight(in.world);
+  return paint(tint, (0.12 + 0.38 * rim + 0.55 * glint) * in.tint.x, in.motion);
+}
+`</span>;
+
+
+<span class="k">const</span> postShared = /* wgsl */ <span class="s">`
+struct Post {
+  resolution: vec2f, pixel: f32, exposure: f32,
+  focus: vec4f,
+  defocus: f32, bloomRadius: f32, bloomAmount: f32, motionScale: f32,
+  grid: vec2f, motionLimit: f32,
+}
+struct Axis { direction: vec2f }
+
+@vertex
+fn vertex(@builtin(vertex_index) index: u32) -&gt; @builtin(position) vec4f {
+  return vec4f(f32(index &amp; 1u) * 4.0 - 1.0, f32(index &gt;&gt; 1u) * 4.0 - 1.0, 0.0, 1.0);
+}
+
+fn weight(tap: i32) -&gt; f32 {
+  var weights = array(0.2042, 0.1802, 0.1238, 0.0663, 0.0276);
+  return weights[tap];
+}
+`</span>;
+
+<span class="k">const</span> defocusWgsl = /* wgsl */ <span class="s">`
+${postShared}
+@group(0) @binding(0) var&lt;uniform&gt; post: Post;
+@group(0) @binding(1) var&lt;uniform&gt; axis: Axis;
+@group(0) @binding(2) var image: texture_2d&lt;f32&gt;;
+@group(0) @binding(3) var motion: texture_2d&lt;f32&gt;;
+@group(0) @binding(4) var pick: sampler;
+
+@fragment
+fn fragment(@builtin(position) at: vec4f) -&gt; @location(0) vec4f {
+  let uv = at.xy / post.resolution;
+  let field = textureLoad(motion, vec2u(at.xy), 0);
+  var amount = 1.0;
+  if (field.a &gt; 1e-3) {
+    let depth = field.z / field.a;
+    amount = max(1.0 - smoothstep(post.focus.x, post.focus.y, depth), smoothstep(post.focus.z, post.focus.w, depth));
+  }
+  let middle = saturate(textureSampleLevel(image, pick, uv, 0.0));
+  let stride = axis.direction * amount * post.defocus * post.pixel * length(middle.rgb);
+  if (length(stride) &lt; 0.01) { return middle; }
+  var sum = middle * weight(0);
+  for (var tap = 1; tap &lt; 5; tap++) {
+    let offset = stride * f32(tap) / post.resolution;
+    sum += (saturate(textureSampleLevel(image, pick, uv - offset, 0.0)) + saturate(textureSampleLevel(image, pick, uv + offset, 0.0))) * weight(tap);
+  }
+  return sum;
+}
+`</span>;
+
+<span class="k">const</span> streakWgsl = /* wgsl */ <span class="s">`
+${postShared}
+@group(0) @binding(0) var&lt;uniform&gt; post: Post;
+@group(0) @binding(2) var image: texture_2d&lt;f32&gt;;
+@group(0) @binding(3) var motion: texture_2d&lt;f32&gt;;
+@group(0) @binding(4) var pick: sampler;
+
+const LEAN = 0.05;
+
+struct Streak {
+  @builtin(position) position: vec4f,
+  @location(0) color: vec3f,
+  @location(1) ratio: f32,
+  @location(2) @interpolate(flat) weight: f32,
+}
+
+@vertex
+fn streakVertex(@builtin(vertex_index) v: u32) -&gt; Streak {
+  var out: Streak;
+  out.position = vec4f(0.0, 0.0, 2.0, 1.0);
+  let line = v / 2u;
+  let tip = f32(v &amp; 1u);
+  let perRow = u32(post.grid.x) / 2u;
+  let row = line / perRow;
+  let column = (line % perRow) * 2u + (row &amp; 1u);
+  let uv = (vec2f(f32(column), f32(row)) + 0.5) / post.grid;
+  let field = textureSampleLevel(motion, pick, uv, 0.0);
+  let covered = saturate(field.a / 0.05);
+  if (covered &lt;= 0.0) { return out; }
+  let screen = post.resolution / post.pixel;
+  var shift = field.xy / field.a * screen * post.motionScale;
+  let length = length(shift);
+  if (length &lt; 0.25) { return out; }
+  shift *= min(1.0, post.motionLimit / length);
+  out.position = vec4f(vec2f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0) - shift / screen * 2.0 * (tip - LEAN), 0.0, 1.0);
+  out.color = saturate(textureSampleLevel(image, pick, uv, 0.0).rgb);
+  out.ratio = tip;
+  out.weight = covered;
+  return out;
+}
+
+@fragment
+fn streakFragment(in: Streak) -&gt; @location(0) vec4f {
+  let alpha = smoothstep(0.0, LEAN, in.ratio) * (1.0 - smoothstep(LEAN, 1.0, in.ratio)) * in.weight;
+  if (alpha &lt; 1.0 / 255.0) { discard; }
+  return vec4f(in.color * alpha, alpha);
+}
+`</span>;
+
+<span class="k">const</span> mergeWgsl = /* wgsl */ <span class="s">`
+${postShared}
+@group(0) @binding(2) var image: texture_2d&lt;f32&gt;;
+@group(0) @binding(3) var streaks: texture_2d&lt;f32&gt;;
+@group(0) @binding(4) var pick: sampler;
+
+@fragment
+fn fragment(@builtin(position) at: vec4f) -&gt; @location(0) vec4f {
+  let uv = at.xy / vec2f(textureDimensions(image));
+  let base = saturate(textureSampleLevel(image, pick, uv, 0.0).rgb);
+  let smear = textureSampleLevel(streaks, pick, uv, 0.0);
+  return vec4f((base + smear.rgb * 2.0) / (1.0 + smear.a * 2.0), 1.0);
+}
+`</span>;
+
+<span class="k">const</span> bloomWgsl = /* wgsl */ <span class="s">`
+${postShared}
+@group(0) @binding(0) var&lt;uniform&gt; post: Post;
+@group(0) @binding(1) var&lt;uniform&gt; axis: Axis;
+@group(0) @binding(2) var image: texture_2d&lt;f32&gt;;
+@group(0) @binding(4) var pick: sampler;
+
+@fragment
+fn fragment(@builtin(position) at: vec4f) -&gt; @location(0) vec4f {
+  let uv = at.xy / post.resolution;
+  let stride = axis.direction * post.bloomRadius * post.pixel / post.resolution;
+  var sum = textureSampleLevel(image, pick, uv, 0.0).rgb * weight(0);
+  for (var tap = 1; tap &lt; 5; tap++) {
+    let offset = stride * f32(tap);
+    sum += (textureSampleLevel(image, pick, uv - offset, 0.0).rgb + textureSampleLevel(image, pick, uv + offset, 0.0).rgb) * weight(tap);
+  }
+  return vec4f(sum, 1.0);
+}
+`</span>;
+
+<span class="k">const</span> finishWgsl = /* wgsl */ <span class="s">`
+${postShared}
+@group(0) @binding(0) var&lt;uniform&gt; post: Post;
+@group(0) @binding(2) var image: texture_2d&lt;f32&gt;;
+@group(0) @binding(3) var bloom: texture_2d&lt;f32&gt;;
+
+@fragment
+fn fragment(@builtin(position) at: vec4f) -&gt; @location(0) vec4f {
+  let base = saturate(textureLoad(image, vec2u(at.xy), 0).rgb);
+  let glow = saturate(textureLoad(bloom, vec2u(at.xy), 0).rgb);
+  let screened = 1.0 - (1.0 - base) * (1.0 - glow);
+  return vec4f(saturate(mix(base, screened, post.bloomAmount) * post.exposure), 1.0);
+}
+`</span>;
+
+
+<span class="k">const</span> canvas = document.querySelector(<span class="s">'canvas'</span>)!;
+<span class="k">const</span> gpu = <span class="k">await</span> sint3d.init(canvas, { dev: <span class="k">true</span> });
+<span class="k">const</span> width = gpu.canvas.width;
+<span class="k">const</span> height = gpu.canvas.height;
+<span class="k">const</span> pixel = height / 720;
+<span class="k">const</span> aspect = width / height;
+
+<span class="k">const</span> query = <span class="k">new</span> URLSearchParams(location.search);
+<span class="k">let</span> current = Math.min(Math.max(Number(query.get(<span class="s">'scene'</span>) ?? 3) | 0, 0), PRESETS.length - 1);
+<span class="k">const</span> scripted = query.has(<span class="s">'stir'</span>);
+
+<span class="k">const</span> camera = sint3d.camera(gpu, { label: <span class="s">'camera'</span>, fovY: FOV_Y, near: 0.03, far: 20, eye: [0, 0, DISTANCE], target: [0, 0, 0] });
+
+<span class="k">const</span> scene = gpu.buffer({ label: <span class="s">'scene'</span>, wgsl: shared, <span class="k">struct</span>: <span class="s">'Scene'</span>, usage: <span class="s">'uniform'</span> });
+<span class="k">const</span> particles = gpu.buffer({ label: <span class="s">'particles'</span>, wgsl: shared, <span class="k">struct</span>: <span class="s">'Particle'</span>, usage: <span class="s">'storage'</span>, count: PARTICLES });
+<span class="k">const</span> grains = gpu.buffer({ label: <span class="s">'grains'</span>, wgsl: shared, <span class="k">struct</span>: <span class="s">'Grain'</span>, usage: <span class="s">'storage'</span>, count: GRAINS });
+<span class="k">const</span> links = gpu.buffer({ label: <span class="s">'links'</span>, wgsl: shared, <span class="k">struct</span>: <span class="s">'Link'</span>, usage: <span class="s">'storage'</span>, count: PARTICLES });
+
+<span class="k">const</span> drift = <span class="k">await</span> gpu.computeKernel({ label: <span class="s">'drift'</span>, code: simWgsl, entry: <span class="s">'drift'</span>, bindings: { scene, view: camera.buffer, grains } });
+<span class="k">const</span> advance = <span class="k">await</span> gpu.computeKernel({ label: <span class="s">'advance'</span>, code: simWgsl, entry: <span class="s">'advance'</span>, bindings: { scene, view: camera.buffer, particles, grains } });
+<span class="k">const</span> sorter = <span class="k">await</span> sint3d.sort(gpu, { label: <span class="s">'cells'</span>, count: PARTICLES, bits: CELL_BITS });
+<span class="k">const</span> key = <span class="k">await</span> gpu.computeKernel({ label: <span class="s">'key'</span>, code: simWgsl, entry: <span class="s">'key'</span>, bindings: { scene, particles, keys: sorter.keys } });
+<span class="k">const</span> link = <span class="k">await</span> gpu.computeKernel({ label: <span class="s">'link'</span>, code: simWgsl, entry: <span class="s">'link'</span>, bindings: { scene, particles, links, keys: sorter.keys, order: sorter.order, total: sorter.total } });
+
+<span class="k">const</span> HDR = <span class="s">'rgba16float'</span>;
+<span class="k">const</span> color = gpu.target({ label: <span class="s">'color'</span>, width, height, format: HDR });
+<span class="k">const</span> motion = gpu.target({ label: <span class="s">'motion'</span>, width, height, format: HDR });
+<span class="k">const</span> pingA = gpu.target({ label: <span class="s">'ping a'</span>, width, height, format: HDR });
+<span class="k">const</span> pingB = gpu.target({ label: <span class="s">'ping b'</span>, width, height, format: HDR });
+<span class="k">const</span> bloomA = gpu.target({ label: <span class="s">'bloom a'</span>, width, height, format: HDR });
+<span class="k">const</span> bloomB = gpu.target({ label: <span class="s">'bloom b'</span>, width, height, format: HDR });
+<span class="k">const</span> gridWidth = Math.max(2, Math.floor(width / pixel / 4) * 2);
+<span class="k">const</span> gridHeight = Math.max(1, Math.floor(height / pixel / 2));
+<span class="k">const</span> streaks = gpu.target({ label: <span class="s">'streaks'</span>, width: gridWidth, height: gridHeight, format: HDR });
+
+<span class="k">const</span> sceneKernel = (label: string, vertexEntry: string, fragmentEntry: string, bindings: Record&lt;string, sint3d.StructBuffer | sint3d.ViewSet&gt;) =&gt;
+  gpu.drawKernel({ label, code: drawWgsl, vertexEntry, fragmentEntry, bindings, format: [HDR, HDR], blend: [<span class="s">'premultiplied'</span>, <span class="s">'additive'</span>] });
+<span class="k">const</span> dots = <span class="k">await</span> sceneKernel(<span class="s">'dots'</span>, <span class="s">'dotVertex'</span>, <span class="s">'spriteFragment'</span>, { scene, view: camera, particles });
+<span class="k">const</span> grainDots = <span class="k">await</span> sceneKernel(<span class="s">'grain dots'</span>, <span class="s">'grainVertex'</span>, <span class="s">'spriteFragment'</span>, { scene, view: camera, grains });
+<span class="k">const</span> linkLines = <span class="k">await</span> sceneKernel(<span class="s">'link lines'</span>, <span class="s">'linkVertex'</span>, <span class="s">'ribbonFragment'</span>, { scene, view: camera, particles, links });
+<span class="k">const</span> glyphs = <span class="k">await</span> sceneKernel(<span class="s">'glyphs'</span>, <span class="s">'glyphVertex'</span>, <span class="s">'ribbonFragment'</span>, { scene, view: camera, particles });
+<span class="k">const</span> facets = <span class="k">await</span> sceneKernel(<span class="s">'facets'</span>, <span class="s">'facetVertex'</span>, <span class="s">'facetFragment'</span>, { scene, view: camera, particles, links });
+
+<span class="k">const</span> post = gpu.buffer({ label: <span class="s">'post'</span>, wgsl: postShared, <span class="k">struct</span>: <span class="s">'Post'</span>, usage: <span class="s">'uniform'</span> });
+<span class="k">const</span> across = gpu.buffer({ label: <span class="s">'axis x'</span>, wgsl: postShared, <span class="k">struct</span>: <span class="s">'Axis'</span>, usage: <span class="s">'uniform'</span> });
+<span class="k">const</span> down = gpu.buffer({ label: <span class="s">'axis y'</span>, wgsl: postShared, <span class="k">struct</span>: <span class="s">'Axis'</span>, usage: <span class="s">'uniform'</span> });
+across.write(0, { direction: [1, 0] });
+down.write(0, { direction: [0, 1] });
+<span class="k">const</span> pick = gpu.sampler({ label: <span class="s">'pick'</span> });
+
+<span class="k">const</span> defocusX = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'defocus x'</span>, code: defocusWgsl, format: HDR, bindings: { post, axis: across, image: color.view, motion: motion.view, pick } });
+<span class="k">const</span> defocusY = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'defocus y'</span>, code: defocusWgsl, format: HDR, bindings: { post, axis: down, image: pingA.view, motion: motion.view, pick } });
+<span class="k">const</span> streakLines = <span class="k">await</span> gpu.drawKernel({
+  label: <span class="s">'streaks'</span>,
+  code: streakWgsl,
+  vertexEntry: <span class="s">'streakVertex'</span>,
+  fragmentEntry: <span class="s">'streakFragment'</span>,
+  topology: <span class="s">'line-list'</span>,
+  blend: <span class="s">'additive'</span>,
+  format: HDR,
+  bindings: { post, image: pingB.view, motion: motion.view, pick },
+});
+<span class="k">const</span> merge = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'merge'</span>, code: mergeWgsl, format: HDR, bindings: { image: pingB.view, streaks: streaks.view, pick } });
+<span class="k">const</span> bloomX = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'bloom x'</span>, code: bloomWgsl, format: HDR, bindings: { post, axis: across, image: pingA.view, pick } });
+<span class="k">const</span> bloomY = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'bloom y'</span>, code: bloomWgsl, format: HDR, bindings: { post, axis: down, image: bloomA.view, pick } });
+<span class="k">const</span> finish = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'finish'</span>, code: finishWgsl, bindings: { post, image: pingA.view, bloom: bloomB.view } });
+
+
+<span class="k">const</span> ease = (rate: number, dt: number): number =&gt; 1 - Math.exp(-rate * dt);
+<span class="k">const</span> lerp3 = (a: Rgb, b: Rgb, t: number): void =&gt; {
+  <span class="k">for</span> (<span class="k">let</span> k = 0; k &lt; 3; k++) a[k] = a[k]! + (b[k]! - a[k]!) * t;
+};
+
+<span class="k">const</span> first = PRESETS[current]!;
+<span class="k">const</span> palette = { primary: [...first.primary] as Rgb, secondary: [...first.secondary] as Rgb, accent: [...first.accent] as Rgb, deep: [...first.deep] as Rgb, background: [...first.background] as Rgb };
+<span class="k">const</span> lens: Lens = { ...LENSES[first.style]! };
+
+<span class="k">const</span> pointer = { on: 0, down: 0, press: 0, target: [0, 0], ndc: [0, 0], velocity: [0, 0, 0] };
+<span class="k">if</span> (!scripted) {
+  window.addEventListener(<span class="s">'pointermove'</span>, (event) =&gt; {
+    pointer.target = [(event.clientX / window.innerWidth) * 2 - 1, 1 - (event.clientY / window.innerHeight) * 2];
+    <span class="k">if</span> (!pointer.on) pointer.ndc = [...pointer.target];
+    pointer.on = 1;
+  });
+  window.addEventListener(<span class="s">'pointerdown'</span>, () =&gt; (pointer.down = 1));
+  window.addEventListener(<span class="s">'pointerup'</span>, () =&gt; (pointer.down = 0));
+  document.documentElement.addEventListener(<span class="s">'pointerleave'</span>, () =&gt; {
+    pointer.on = 0;
+    pointer.down = 0;
+  });
+}
+window.addEventListener(<span class="s">'keydown'</span>, (event) =&gt; {
+  <span class="k">const</span> n = Number(event.key);
+  <span class="k">if</span> (n &gt;= 1 &amp;&amp; n &lt;= PRESETS.length) current = n - 1;
+});
+
+<span class="k">let</span> time = 0;
+<span class="k">let</span> tick = 0;
+<span class="k">let</span> pending = 0;
+<span class="k">let</span> emitStart = 0;
+
+<span class="k">function</span> update(dt: number): void {
+  <span class="k">const</span> preset = PRESETS[current]!;
+  time += dt;
+  tick += 1;
+
+  lerp3(palette.primary, preset.primary, ease(1.6, dt));
+  lerp3(palette.secondary, preset.secondary, ease(1.6, dt));
+  lerp3(palette.accent, preset.accent, ease(1.6, dt));
+  lerp3(palette.deep, preset.deep, ease(1.6, dt));
+  lerp3(palette.background, preset.background, ease(1.6, dt));
+  <span class="k">const</span> goal = LENSES[preset.style]!;
+  <span class="k">for</span> (<span class="k">const</span> key <span class="k">of</span> Object.keys(lens) as (keyof Lens)[]) lens[key] += (goal[key] - lens[key]) * ease(1.2, dt);
+
+  <span class="k">if</span> (scripted) {
+    <span class="k">const</span> angle = 1.7 * time;
+    pointer.target = [(0.757 / aspect) * Math.cos(angle), 0.757 * Math.sin(angle)];
+    pointer.on = 1;
+  }
+  <span class="k">const</span> before = [...pointer.ndc];
+  pointer.ndc[0] = pointer.ndc[0]! + (pointer.target[0]! - pointer.ndc[0]!) * ease(24, dt);
+  pointer.ndc[1] = pointer.ndc[1]! + (pointer.target[1]! - pointer.ndc[1]!) * ease(24, dt);
+  pointer.press += (pointer.down - pointer.press) * ease(10, dt);
+  <span class="k">const</span> halfHeight = Math.tan(FOV_Y / 2) * DISTANCE;
+  <span class="k">const</span> moving = [((pointer.ndc[0]! - before[0]!) * halfHeight * aspect) / dt, ((pointer.ndc[1]! - before[1]!) * halfHeight) / dt, 0];
+  <span class="k">for</span> (<span class="k">let</span> k = 0; k &lt; 3; k++) {
+    <span class="k">const</span> clamped = Math.min(Math.max(moving[k]!, -8.6), 8.6);
+    pointer.velocity[k] = pointer.velocity[k]! + (clamped - pointer.velocity[k]!) * ease(12, dt);
+  }
+
+  pending += lens.rate * dt;
+  <span class="k">const</span> emitCount = Math.min(Math.floor(pending), Math.floor(PARTICLES / 3));
+  pending -= emitCount;
+
+  scene.write(0, {
+    primary: palette.primary,
+    secondary: palette.secondary,
+    accent: palette.accent,
+    deep: palette.deep,
+    time,
+    dt,
+    pixel,
+    style: preset.style,
+    formation: preset.formation,
+    pointerVelocity: pointer.velocity,
+    pointer: pointer.ndc,
+    pointerOn: pointer.on,
+    press: pointer.press,
+    emitStart,
+    emitCount,
+    tick,
+  });
+  emitStart = (emitStart + emitCount) % PARTICLES;
+}
+
+<span class="k">function</span> simulate(frame: sint3d.Frame): void {
+  frame.compute(drift, Math.ceil(GRAINS / GROUP));
+  frame.compute(advance, Math.ceil(PARTICLES / GROUP));
+  <span class="k">if</span> (PRESETS[current]!.style !== EMBER) {
+    frame.compute(key, Math.ceil(PARTICLES / GROUP));
+    sorter.run(frame);
+    frame.compute(link, Math.ceil(PARTICLES / GROUP));
+  }
+}
+
+<span class="k">for</span> (<span class="k">let</span> done = 0; done &lt; PREWARM_SECONDS; done += STEP_LIMIT) {
+  update(STEP_LIMIT);
+  gpu.submit(simulate);
+}
+
+gpu.frame((frame) =&gt; {
+  <span class="k">const</span> dt = Math.min(frame.dt, STEP_LIMIT);
+  <span class="k">if</span> (dt &gt; 0) {
+    update(dt);
+    simulate(frame);
+  }
+  <span class="k">const</span> style = PRESETS[current]!.style;
+
+  post.write(0, {
+    resolution: [width, height],
+    pixel,
+    exposure: 1,
+    focus: [FOCUS_NEAR_FULL, FOCUS_NEAR_SHARP, DISTANCE + lens.farFrom, DISTANCE + lens.farTo],
+    defocus: lens.defocus,
+    bloomRadius: lens.bloomRadius,
+    bloomAmount: lens.bloomAmount,
+    motionScale: lens.motionScale * Math.min(Math.max(1 / 60 / Math.max(dt, 1 / 480), 0.25), 4),
+    grid: [gridWidth, gridHeight],
+    motionLimit: lens.motionLimit,
+  });
+
+  <span class="k">const</span> main = frame.pass({ label: <span class="s">'scene'</span>, target: [color, motion], clear: [[...palette.background, 1], [0, 0, 0, 0]] });
+  <span class="k">if</span> (style === GLASS) main.draw(facets, 3, PARTICLES);
+  <span class="k">if</span> (style === DUST) main.draw(linkLines, 6, PARTICLES * 2);
+  main.draw(dots, 6, PARTICLES);
+  main.draw(glyphs, GLYPH_VERTICES, PARTICLES / GLYPH_STRIDE);
+  main.draw(grainDots, 6, GRAINS);
+  main.end();
+
+  <span class="k">const</span> screen = (label: string, target: sint3d.Target | undefined, kernel: sint3d.DrawKernel, count = 3, clear: [number, number, number, number] = [0, 0, 0, 1]): void =&gt; {
+    <span class="k">const</span> pass = frame.pass({ label, target, clear });
+    pass.draw(kernel, count);
+    pass.end();
+  };
+  screen(<span class="s">'defocus x'</span>, pingA, defocusX);
+  screen(<span class="s">'defocus y'</span>, pingB, defocusY);
+  screen(<span class="s">'streaks'</span>, streaks, streakLines, gridWidth * gridHeight, [0, 0, 0, 0]);
+  screen(<span class="s">'merge'</span>, pingA, merge);
+  screen(<span class="s">'bloom x'</span>, bloomA, bloomX);
+  screen(<span class="s">'bloom y'</span>, bloomB, bloomY);
+  screen(<span class="s">'finish'</span>, undefined, finish);
+});
+</code></pre></div>
+<p class="ex__credit">After Luis Bizarro’s Shards (webgpu.toys/shards); the WGSL and TypeScript are written from scratch and the colours are ours.</p>
+<p class="ex__credit">Example code under the MIT licence · <a href="https://github.com/sintlab/sint3d-site/tree/main/examples/shards">Source on GitHub</a></p>
+<div class="ex__nav"><a class="key key--sm" href="/examples/pathtrace/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>Path tracing</a><a class="key key--sm" href="/examples/particles/">Compute into instances<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div>
+</div>
+</div></div>
+<script type="importmap">{"imports":{"sint3d":"/lib/sint3d.js","sint3d/addons/cloth":"/lib/addons/cloth.js","sint3d/addons/denoise":"/lib/addons/denoise.js","sint3d/addons/flip":"/lib/addons/flip.js","sint3d/addons/screen":"/lib/addons/screen.js","sint3d/addons/spheres":"/lib/addons/spheres.js","sint3d/addons/swarm":"/lib/addons/swarm.js"}}</script>
+<script type="module" src="/assets/shell.js?v=fb8dd567"></script>
+</main>
+<footer class="foot"><div class="wrap" style="display:block"><div class="ticks"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+<span class="label">SintLab · © 2026</span>
+<div class="seg seg--glyph" role="group" aria-label="Appearance"><button type="button" data-theme-set="system" aria-label="Follow the system"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></button><button type="button" data-theme-set="light" aria-label="Light"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button></div>
+</div></div></footer>
+<script type="module" src="/assets/site.js?v=fb8dd567"></script>
+</body>
+</html>
