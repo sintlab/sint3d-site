@@ -1,0 +1,22 @@
+# Sint3D
+
+> A WebGPU 3D engine made for AI agents to build with. You write WGSL kernels; the engine handles buffer layout, bindings, pipelines, the frame loop and errors. Meshes, glTF with skinning and animation, gaussian splats, GPU sort, particle fluids, cloth, screen-space light, path tracing with denoising, swarms of instances.
+
+- Read the guide first, in full: https://sint3d.com/docs/api.md
+- Every example, each one main.ts running beside its source: https://sint3d.com/examples/
+- Example code (MIT): https://github.com/sintlab/sint3d-site
+
+## Docs
+- [The guide](https://sint3d.com/docs/api.md)
+- [Core: kernels, buffers, frames and passes](https://sint3d.com/docs/core.md)
+- [Textures: 3D textures, samplers, offscreen targets, read-back](https://sint3d.com/docs/textures.md)
+- [Scene: cameras, view sets, geometry, meshes, matrices](https://sint3d.com/docs/scene.md)
+- [Colour: lighting, tone mapping, post-processing](https://sint3d.com/docs/color.md)
+- [Transparent sprites](https://sint3d.com/docs/sprites.md)
+- [GLB models, skinning and animation](https://sint3d.com/docs/glb.md)
+- [Gaussian splats and GPU sort](https://sint3d.com/docs/splats.md)
+- [Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms](https://sint3d.com/docs/addons.md)
+
+## Examples
+- [Crowd](https://sint3d.com/examples/crowd/): 32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. A red pole scares them away. Source: https://sint3d.com/examples/crowd/main.ts
+- [Path tracing](https://sint3d.com/examples/pathtrace/): One path per pixel at half resolution, accumulated and denoised, then resolved at full resolution against what each pixel sees first. Source: https://sint3d.com/examples/pathtrace/main.ts

@@ -1,0 +1,107 @@
+// Runs one example on its page.
+// Sizes the canvas once, drives frames only while the canvas is on screen and the tab is visible,
+// reports frames per second and the engine's draw and dispatch counts, and shows the cover picture
+// with a short note when the browser has no WebGPU or the example stops.
+// Inside the home page's demo window (?embed) the parent pauses and resumes it and receives the readings.
+import { setFrameDriver } from 'sint3d';
+
+const canvas = document.querySelector('canvas');
+const embed = document.body.classList.contains('embed');
+const screen = canvas.parentElement;
+const post = (message) => { if (embed && parent !== window) parent.postMessage({ sint3d: true, ...message }, location.origin); };
+
+const NO_WEBGPU = 'This page needs a browser with WebGPU.';
+
+function fail(text) {
+  post({ kind: 'fail', text });
+  // Counted on the example's own page only; in the home page's window the parent counts it.
+  if (text === NO_WEBGPU && !embed) { try { window.umami?.track('no-webgpu', { page: location.pathname }); } catch {} }
+  light(false);
+  if (embed) return;
+  const cover = screen.dataset.cover;
+  screen.insertAdjacentHTML('beforeend', `${cover ? `<img src="${cover}" alt="">` : ''}<div class="fallback">${text}</div>`);
+  canvas.remove();
+}
+
+function size() {
+  const box = canvas.getBoundingClientRect();
+  const ratio = Math.min(devicePixelRatio || 1, embed ? 1.5 : 2);
+  // Even sizes: several examples build targets at half the canvas size (711 would give 355.5).
+  canvas.width = Math.max(2, 2 * Math.round((box.width * ratio) / 2));
+  canvas.height = Math.max(2, 2 * Math.round((box.height * ratio) / 2));
+}
+
+let paused = false;
+let onScreen = true;
+let wake = () => {};
+addEventListener('message', (event) => {
+  if (event.origin !== location.origin || !event.data?.sint3d) return;
+  if (event.data.kind === 'pause') paused = true;
+  if (event.data.kind === 'resume') { paused = false; wake(); }
+});
+if (!embed) {
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; wake(); }).observe(canvas);
+}
+document.addEventListener('visibilitychange', () => wake());
+
+const readings = document.querySelectorAll('[data-read]');
+// The lamp on an example page: lit while frames are being drawn, idle while paused or stopped.
+const lamp = embed ? null : document.querySelector('.demo .lamp');
+let started = false;
+const light = (on) => lamp?.classList.toggle('lamp--busy', on);
+function show(values) {
+  post({ kind: 'read', ...values });
+  for (const node of readings) node.textContent = values[node.dataset.read] ?? '—';
+}
+
+setFrameDriver((gpu) => {
+  let time = 0;
+  let last;
+  let scheduled = false;
+  let frames = 0;
+  let since = performance.now();
+  const live = () => !paused && onScreen && !document.hidden;
+  const tick = (ms) => {
+    scheduled = false;
+    if (!gpu.running) return;
+    if (!live()) { last = undefined; light(false); return; }
+    const dt = last === undefined ? 1 / 60 : Math.min((ms - last) / 1000, 1 / 15);
+    last = ms;
+    time += dt;
+    try {
+      gpu.step(time, dt);
+    } catch (error) {
+      fail(`Stopped: ${error.message}`);
+      return;
+    }
+    if (frames++ === 0) post({ kind: 'ready' });
+    if (!started || !lamp?.classList.contains('lamp--busy')) { started = true; light(true); }
+    if (ms - since > 500) {
+      const counts = gpu.snapshot().lastFrame;
+      show({ fps: Math.round((frames * 1000) / (ms - since)), draws: counts.draws, dispatches: counts.dispatches });
+      frames = 0;
+      since = ms;
+    }
+    wake();
+  };
+  wake = () => {
+    if (scheduled || !gpu.running || !live()) return;
+    scheduled = true;
+    requestAnimationFrame(tick);
+  };
+  wake();
+});
+
+addEventListener('error', (event) => fail(`Stopped: ${event.message}`));
+addEventListener('unhandledrejection', (event) => fail(`Stopped: ${event.reason?.message ?? event.reason}`));
+
+if (!navigator.gpu) {
+  fail(NO_WEBGPU);
+} else {
+  size();
+  try {
+    await import(canvas.dataset.main);
+  } catch (error) {
+    fail(error?.kind === 'unsupported' || /adapter|webgpu/i.test(String(error?.message)) ? NO_WEBGPU : `Stopped: ${error?.message ?? error}`);
+  }
+}

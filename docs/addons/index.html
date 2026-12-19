@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms · Sint3D</title>
+<meta name="description" content="sint3d docs: Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms.">
+<link rel="canonical" href="https://sint3d.com/docs/addons/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms · Sint3D"><meta property="og:description" content="sint3d docs: Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms."><meta property="og:url" content="https://sint3d.com/docs/addons/">
+<meta property="og:image" content="https://sint3d.com/share/docs-addons.jpg?v=e935f49087"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Sint3D docs: Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/controls.css?v=fb8dd567"><link rel="stylesheet" href="/assets/site.css?v=fb8dd567">
+
+<script>(()=>{const c=localStorage.getItem('theme'),d=document.documentElement;d.classList.add('js');d.dataset.theme=c==='light'||c==='dark'?c:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/" aria-label="Sint3D home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 404.41 115.2" role="img" aria-label="Sint3D"><circle cx="57.6" cy="57.6" r="57.02" fill="currentColor"/><g transform="scale(1.15)"><g fill="var(--mark-glyph, #fff)"><path d="M24.48 35.24Q24.48 33.24 26.27 32.35L33.35 28.8Q35.14 27.91 35.14 29.91L35.14 36.16Q35.14 38.16 36.93 39.05L65.33 53.26Q67.12 54.15 67.12 56.15L67.12 68.96Q67.12 70.96 65.33 71.85L58.25 75.4Q56.46 76.29 54.46 76.29L37.14 76.29Q35.14 76.29 33.35 75.4L26.27 71.85Q24.48 70.96 24.48 68.96L24.48 64.35Q24.48 62.35 26.27 61.46L33.35 57.91Q35.14 57.02 35.14 59.02L35.14 61.58Q35.14 63.58 36.93 64.47L39.09 65.56Q40.88 66.45 42.88 66.45L48.72 66.45Q50.72 66.45 52.51 65.56L54.77 64.42Q56.46 63.58 56.46 61.69L56.46 61.69Q56.46 59.81 54.77 58.96L26.27 44.71Q24.48 43.82 24.48 41.82Z"/><path d="M32.88 29.04L43.54 23.71L35.14 27.91L24.48 33.24Z"/><path d="M43.54 23.71L43.54 33.96L35.14 38.16L35.14 27.91Z"/><path d="M43.54 33.96L75.52 49.95L67.12 54.15L35.14 38.16Z"/><path d="M75.52 49.95L75.52 66.76L67.12 70.96L67.12 54.15Z"/><path d="M75.52 66.76L64.86 72.09L56.46 76.29L67.12 70.96Z"/><path d="M64.86 72.09L43.54 72.09L35.14 76.29L56.46 76.29Z"/><path d="M43.54 72.09L32.88 66.76L24.48 70.96L35.14 76.29Z"/><path d="M32.88 66.76L32.88 58.15L24.48 62.35L24.48 70.96Z"/><path d="M32.88 58.15L43.54 52.82L35.14 57.02L24.48 62.35Z"/><path d="M43.54 52.82L43.54 59.38L35.14 63.58L35.14 57.02Z"/><path d="M43.54 59.38L49.28 62.25L40.88 66.45L35.14 63.58Z"/><path d="M49.28 62.25L59.12 62.25L50.72 66.45L40.88 66.45Z"/><path d="M59.12 62.25L64.86 59.38L56.46 63.58L50.72 66.45Z"/><path d="M64.86 59.38L64.86 55.61L56.46 59.81L56.46 63.58Z"/><path d="M64.86 55.61L32.88 39.62L24.48 43.82L56.46 59.81Z"/><path d="M32.88 39.62L32.88 29.04L24.48 33.24L24.48 43.82Z"/></g><path fill="var(--mark-glyph, #fff)" stroke="currentColor" stroke-width="4.8" stroke-linejoin="round" paint-order="stroke" d="M32.88 31.04Q32.88 29.04 34.67 28.15L41.75 24.6Q43.54 23.71 43.54 25.71L43.54 31.96Q43.54 33.96 45.33 34.85L73.73 49.06Q75.52 49.95 75.52 51.95L75.52 64.76Q75.52 66.76 73.73 67.65L66.65 71.2Q64.86 72.09 62.86 72.09L45.54 72.09Q43.54 72.09 41.75 71.2L34.67 67.65Q32.88 66.76 32.88 64.76L32.88 60.15Q32.88 58.15 34.67 57.26L41.75 53.71Q43.54 52.82 43.54 54.82L43.54 57.38Q43.54 59.38 45.33 60.27L47.49 61.36Q49.28 62.25 51.28 62.25L57.12 62.25Q59.12 62.25 60.91 61.36L63.17 60.22Q64.86 59.38 64.86 57.49L64.86 57.49Q64.86 55.61 63.17 54.76L34.67 40.51Q32.88 39.62 32.88 37.62Z"/></g><path fill="currentColor" transform="translate(144 25.6)" d="M0 9.36Q0 7.05 2.07 6.02L12.04 1.03Q14.1 0 14.1 2.31L14.1 11.25Q14.1 13.56 16.17 14.59L54.34 33.68Q56.41 34.71 56.41 37.02L56.41 54.64Q56.41 56.95 54.34 57.98L44.37 62.97Q42.31 64 40 64L16.41 64Q14.1 64 12.04 62.97L2.07 57.98Q0 56.95 0 54.64L0 47.87Q0 45.56 2.07 44.53L12.04 39.54Q14.1 38.51 14.1 40.82L14.1 44.88Q14.1 47.19 16.17 48.21L19.63 49.96Q21.69 50.98 24 50.98L32.4 50.98Q34.71 50.98 36.78 49.96L40.24 48.21Q42.31 47.19 42.31 44.88L42.31 44.51Q42.31 42.2 40.24 41.16L2.07 22.08Q0 21.05 0 18.74ZM62.91 21.85Q62.91 20 64.76 20L73.06 20Q74.91 20 74.91 21.85L74.91 62.15Q74.91 64 73.06 64L64.76 64Q62.91 64 62.91 62.15ZM62.91 2.85Q62.91 1 64.76 1L73.06 1Q74.91 1 74.91 2.85L74.91 11.15Q74.91 13 73.06 13L64.76 13Q62.91 13 62.91 11.15ZM82.41 21.85Q82.41 20 84.26 20L110.56 20Q112.41 20 114.06 20.83L122.76 25.17Q124.41 26 124.41 27.85L124.41 62.15Q124.41 64 122.56 64L114.26 64Q112.41 64 112.41 62.15L112.41 36.15Q112.41 34.31 110.76 33.48L107.6 31.9Q105.95 31.08 104.1 31.08L102.72 31.08Q100.87 31.08 99.22 31.9L96.06 33.48Q94.41 34.31 94.41 36.15L94.41 62.15Q94.41 64 92.56 64L84.26 64Q82.41 64 82.41 62.15ZM133.91 6.85Q133.91 5 135.76 5L144.06 5Q145.91 5 145.91 6.85L145.91 18.15Q145.91 20 147.76 20L153.06 20Q154.91 20 154.91 21.85L154.91 29.23Q154.91 31.08 153.06 31.08L147.76 31.08Q145.91 31.08 145.91 32.92L145.91 47.85Q145.91 49.69 147.56 50.52L150.72 52.1Q152.37 52.92 154.22 52.92L154.56 52.92Q156.41 52.92 156.41 54.77L156.41 62.15Q156.41 64 154.56 64L147.76 64Q145.91 64 144.26 63.17L135.56 58.83Q133.91 58 133.91 56.15L133.91 32.92Q133.91 31.08 132.06 31.08L131.26 31.08Q129.41 31.08 129.41 29.23L129.41 21.85Q129.41 20 131.26 20L132.06 20Q133.91 20 133.91 18.15ZM164.41 1.85Q164.41 0 166.26 0L189.56 0Q191.41 0 193.06 0.83L201.76 5.17Q203.41 6 203.41 7.85L203.41 27.12Q203.41 28.96 205.06 29.79L205.76 30.14Q207.41 30.96 207.41 32.81L207.41 56.15Q207.41 58 205.76 58.83L197.06 63.17Q195.41 64 193.56 64L166.26 64Q164.41 64 164.41 62.15L164.41 54.77Q164.41 52.92 166.26 52.92L187.1 52.92Q188.95 52.92 190.6 52.1L193.76 50.52Q195.41 49.69 195.41 47.85L195.41 41.12Q195.41 39.27 193.76 38.44L190.6 36.86Q188.95 36.04 187.1 36.04L175.26 36.04Q173.41 36.04 173.41 34.19L173.41 26.81Q173.41 24.96 175.26 24.96L183.1 24.96Q184.95 24.96 186.6 24.14L189.76 22.56Q191.41 21.73 191.41 19.88L191.41 16.15Q191.41 14.31 189.76 13.48L186.6 11.9Q184.95 11.08 183.1 11.08L166.26 11.08Q164.41 11.08 164.41 9.23ZM215.41 1.85Q215.41 0 217.26 0L246.56 0Q248.41 0 250.06 0.83L258.76 5.17Q260.41 6 260.41 7.85L260.41 56.15Q260.41 58 258.76 58.83L250.06 63.17Q248.41 64 246.56 64L217.26 64Q215.41 64 215.41 62.15ZM227.41 51.08Q227.41 52.92 229.26 52.92L240.1 52.92Q241.95 52.92 243.6 52.1L246.76 50.52Q248.41 49.69 248.41 47.85L248.41 16.15Q248.41 14.31 246.76 13.48L243.6 11.9Q241.95 11.08 240.1 11.08L229.26 11.08Q227.41 11.08 227.41 12.92Z"/></svg></a>
+<nav class="site-nav" aria-label="Site"><a href="/examples/">Examples</a><a href="/docs/" aria-current="page">Docs</a></nav>
+<a class="key key--sm" href="https://github.com/sintlab/sint3d-site"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg>GitHub</a>
+</div></header>
+<main id="main">
+<div class="wrap"><div class="docs"><nav class="toc" aria-label="Docs"><span class="label">Docs</span><a href="/docs/">The guide</a><a href="/docs/core/">Core: kernels, buffers, frames and passes</a><a href="/docs/textures/">Textures: 3D textures, samplers, offscreen targets, read-back</a><a href="/docs/scene/">Scene: cameras, view sets, geometry, meshes, matrices</a><a href="/docs/color/">Colour: lighting, tone mapping, post-processing</a><a href="/docs/sprites/">Transparent sprites</a><a href="/docs/glb/">GLB models, skinning and animation</a><a href="/docs/splats/">Gaussian splats and GPU sort</a><a href="/docs/addons/" aria-current="page">Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms</a><a href="/docs/addons.md">Markdown ↗</a></nav><article class="prose"><h1>Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms</h1>
+<p>A topic page of <a href="/docs/">the guide</a>.</p>
+<p>Add-ons are not part of the main <code>sint3d</code> module; import each one on its own when you need it, from <code>sint3d/addons/&lt;name&gt;</code>: <code>spheres</code>, <code>flip</code>, <code>screen</code>, <code>denoise</code>, <code>cloth</code>, <code>swarm</code>. All of them are written only with the public interface described in the other pages.</p>
+<p>The sphere renderer and the particle fluid follow David Li&#39;s Vortex Spheres and Fluid Particles (MIT, github.com/dli/vortexspheres, github.com/dli/fluid); the screen-space pipeline follows the shared pipeline of spite&#39;s Codevember 2026 (MIT, github.com/spite/codevember-2026). The WGSL and TypeScript are rewritten.</p>
+<h2>Sphere particles and particle fluid</h2>
+<pre><code class="language-ts">import { spheres, sphereWgsl } from &#39;sint3d/addons/spheres&#39;;
+import { flip, flipParticleWgsl } from &#39;sint3d/addons/flip&#39;;
+
+const fluid = await flip(gpu, { label: &#39;fluid&#39;, size: [40, 20, 20], resolution: [64, 32, 32], count: COUNT });
+const balls = await spheres(gpu, { label: &#39;balls&#39;, view: camera, count: COUNT, light: { direction: [0, -1, 0], target: [20, 10, 10], radius: 23 } });
+// your own compute kernels: at the start, fill in the positions of fluid.particles; every frame, write the particles as spheres into balls.rows
+gpu.frame((frame) =&gt; {
+  fluid.step(frame, frame.dt);
+  frame.compute(paint, Math.ceil(COUNT / 64));
+  balls.draw(frame);
+});
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>spheres(gpu, { label, view, count, light?, floor?, shadowSize?, occlusionReach?, shadeWgsl?, antialias?, compact? })</code> → <code>Promise&lt;Spheres&gt;</code></td>
+<td>The sphere renderer: tens of thousands to over a million spheres with shadows and ambient occlusion. <code>view</code> takes one camera. <code>light</code> is <code>{ direction, target, radius }</code>: the direction the light travels, and the spherical region the shadow map must cover. <code>floor</code> is <code>{ y, color, center, fade }</code>; without it there is no floor. <code>occlusionReach</code> is how many radii a sphere&#39;s occlusion reaches, default 5. <code>compact: true</code> first compacts the spheres with a radius above 0 on the GPU every frame and draws only those, with the same image. Turn it on only when a sizeable share of the spheres have radius 0; when all of them are drawn it is pure overhead (0.2 to 0.7 ms more per frame at 260,000 spheres). Off by default</td>
+</tr>
+<tr>
+<td><code>balls.rows</code>, <code>sphereWgsl</code></td>
+<td>The data, one <code>Sint3dSphere { position: vec3f, radius: f32, color: vec3f }</code> per row, 32 bytes. Rows with <code>radius</code> 0 are not drawn. Write it with a compute kernel</td>
+</tr>
+<tr>
+<td><code>balls.draw(frame, (pass) =&gt; { ... }?)</code></td>
+<td>Draws one frame to the canvas, in five passes. In the callback you can draw more opaque things into the G-buffer: build the kernel with <code>format: sphereGbufferFormats</code> and <code>depth: &#39;test-write&#39;</code>, paste in <code>gbufferWgsl</code>, give the fragment shader the return type <code>Sint3dGbuffer</code>, and return <code>sint3dGbuffer(viewDepth, normal, color)</code> with the normal in world space. View depth is the w of clip coordinates: <code>1.0 / position.w</code> in the fragment shader</td>
+</tr>
+<tr>
+<td><code>shadeWgsl</code>, <code>sphereShadeWgsl</code></td>
+<td>The two WGSL functions for shading and background; you can replace them as a whole: <code>sint3dShade(color, occlusion, direct, position, normal)</code> (position in the world) and <code>sint3dBackground(ray, uv)</code> (the view ray and the screen position)</td>
+</tr>
+<tr>
+<td><code>balls.params</code>, <code>setLight(light)</code>, <code>resize()</code>, <code>count</code></td>
+<td>Quality parameters (<code>Sint3dSphereParams</code>, for example <code>shadowSpread</code>, the step used to soften shadows); changes the light; call it after the canvas size changes; how many spheres are drawn</td>
+</tr>
+<tr>
+<td><code>balls.gbuffer</code></td>
+<td>The four texture views of the G-buffer, for your own post-processing or occlusion, read with <code>textureLoad</code>: <code>color</code> (<code>texture_2d&lt;f32&gt;</code>, rgb), <code>normal</code> (<code>texture_2d&lt;f32&gt;</code>, xy is octahedral-encoded; decode it with <code>sint3dOctDecode</code>), <code>viewDepth</code> (<code>texture_2d&lt;f32&gt;</code>, x is the view depth, 0 on empty pixels), <code>depth</code> (<code>texture_depth_2d</code>, 1 on empty pixels; compare it directly with your own <code>position.z</code> in the fragment shader). Fetch them again after <code>resize()</code></td>
+</tr>
+<tr>
+<td><code>flip(gpu, { label, size, resolution, count, particlesPerCell?, iterations?, gravity?, flipness?, reorder? })</code> → <code>Promise&lt;Flip&gt;</code></td>
+<td>PIC/FLIP particle fluid. One corner of the box is at the origin; <code>size</code> is its size in the world, <code>resolution</code> the number of cells along each axis (cells must be cubes). <code>particlesPerCell</code> defaults to 10; the initial block of water is filled with particles at this density. <code>iterations</code> is the number of pressure iterations, default 20. <code>reorder</code> reorders the particles by cell every this many steps, default 32: twice as fast with many particles, but the particles&#39; row numbers change, so if you store data by row number, give 0</td>
+</tr>
+<tr>
+<td><code>fluid.particles</code>, <code>flipParticleWgsl</code></td>
+<td>One <code>Sint3dFluidParticle { position: vec3f, velocity: vec3f }</code> per row. Fill in the positions yourself before starting; all of them must be inside the box</td>
+</tr>
+<tr>
+<td><code>fluid.step(frame, dt)</code>, <code>fluid.params</code>, <code>fluid.iterations</code></td>
+<td>Advances one step, <code>7 + 2 × iterations</code> dispatches; the parameters (<code>Sint3dFlipParams</code>: <code>gravity</code>, <code>flipness</code>, <code>density</code> and so on) can be written at any time</td>
+</tr>
+</tbody></table>
+<h2>Screen-space pipeline: occlusion, one bounce, bloom</h2>
+<p>Your own kernels compute only direct light and emission, and draw into the pipeline&#39;s G-buffer. The pipeline adds ambient light, ambient occlusion, one bounce of diffuse light (lit surfaces nearby cast their colour across, and emitters light their surroundings), bloom and tone mapping, and finally draws to the canvas. Each frame&#39;s indirect light is noisy and converges by accumulating over frames: when the camera turns, the history is reprojected using the previous frame&#39;s camera; where objects move by themselves, there are a few more frames of noise. Only what is in the image counts: surfaces that are off-screen or hidden cast no light across.</p>
+<pre><code class="language-ts">import { screen, screenGbufferFormats, screenWgsl } from &#39;sint3d/addons/screen&#39;;
+
+const post = await screen(gpu, { label: &#39;post&#39;, view: camera, radius: 1.2 });
+const draw = await gpu.drawKernel({ label: &#39;scene&#39;, code: wgsl, bindings: { view: camera, ... }, depth: &#39;test-write&#39;, format: screenGbufferFormats });
+gpu.frame((frame) =&gt; {
+  const pass = post.pass(frame);       // the G-buffer pass, already with depth
+  pass.draw(draw, count);
+  pass.end();
+  post.draw(frame);                    // every pass after it, drawn to the canvas
+});
+// WGSL: paste in screenWgsl; the fragment shader&#39;s return type is Sint3dScreenSurface
+//   let direct = albedo * sun * max(dot(n, toSun), 0.0) * shadow;            // linear light
+//   return sint3dScreenSurface(emission + direct, albedo, n);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>screen(gpu, { label, view, radius?, thickness?, slices?, steps?, maxPixels?, maxHistory?, sky?, ground?, background?, bounce?, bloom?, exposure?, tonemap? })</code> → <code>Promise&lt;Screen&gt;</code></td>
+<td><code>view</code> takes one camera that covers the whole canvas. <code>radius</code> is how far occlusion and bounce look, in world units, default 1; set it to how far one object can affect others. <code>maxPixels</code> is its limit on screen, default 128. <code>thickness</code> is how thick a slab each sample point is taken to be, default 0.5. <code>slices</code> (default 2) × <code>steps</code> (default 8) is the number of samples per pixel. <code>sky</code> and <code>ground</code> are the ambient light (linear light): how much faces with normals pointing up and down receive, default <code>[0.3, 0.35, 0.45]</code> and <code>[0.1, 0.09, 0.08]</code>. <code>background</code> is the colour of empty pixels. <code>bounce</code> is the strength of the bounce, default 1. <code>bloom</code> is <code>{ strength, radius }</code>, default 0.04 and 0.6; <code>false</code> turns it off. <code>exposure</code> defaults to 1; <code>tonemap</code> is <code>&#39;neutral&#39;</code> (the default), <code>&#39;aces&#39;</code> or <code>&#39;none&#39;</code>. <code>maxHistory</code> is how many frames the running average remembers, default 32</td>
+</tr>
+<tr>
+<td><code>screenWgsl</code>, <code>screenGbufferFormats</code></td>
+<td>For kernels that draw into the G-buffer: <code>sint3dScreenSurface(light, albedo, normal)</code> with the normal in world space, return type <code>Sint3dScreenSurface</code>. <strong>light</strong> is emission plus the colour lit by direct light (albedo × direct light), in linear light; it may exceed 1; do not include ambient light. <strong>albedo</strong> is linear light from 0 to 1; give 0 for emitters. Give the kernel <code>format: screenGbufferFormats</code> (three colour targets) and <code>depth: &#39;test-write&#39;</code></td>
+</tr>
+<tr>
+<td><code>post.pass(frame)</code>, <code>post.draw(frame)</code></td>
+<td>Opens the G-buffer pass (clear and depth already set); draws every pass after that. <code>draw</code> is 6 dispatches plus &quot;bloom levels × 2 + 1&quot; draws, about 0.75 ms at 512×512 (Apple M4, Chrome)</td>
+</tr>
+<tr>
+<td><code>post.params</code></td>
+<td>Parameters (<code>Sint3dScreenParams</code>), writable at any time: <code>radius</code>, <code>thickness</code>, <code>sky</code>, <code>ground</code>, <code>bounce</code>, <code>exposure</code>, <code>bloom</code>, and <code>show</code> for debugging (1 shows visibility only, 2 the bounce only, 3 direct light only)</td>
+</tr>
+<tr>
+<td><code>post.indirect</code>, <code>post.lit</code>, <code>post.targets</code>, <code>await post.resize()</code>, <code>destroy()</code></td>
+<td>The denoised indirect light (a half-resolution texture: rgb is the bounce, a is visibility; <code>read()</code> can be used to check it); the finished image (a linear-light offscreen target); the three targets of the G-buffer; rebuilds after the canvas size changes; releases everything</td>
+</tr>
+</tbody></table>
+<p>Scale: give the sun about 1.5 (how bright a white surface facing it is) and <code>exposure</code> 0.8 to 1, so the image does not wash out. Not done: temporal upsampling, motion blur, depth of field, screen-space reflections, reprojection with velocity (where objects move, variance clipping covers it). The built-in meshes and GLB models cannot yet draw into this G-buffer directly; write your own kernel.</p>
+<h2>Denoising: tracing a few random paths per pixel</h2>
+<p>Effects such as path tracing, soft shadows, occlusion and reflections can trace only a few random paths per pixel per frame, so a single frame is all noise. This module takes two images (the noisy result, and the geometry each pixel sees first), accumulates them over frames, then applies an edge-preserving blur. The indirect light of the screen-space pipeline converges with it.</p>
+<pre><code class="language-ts">import { denoise, denoiseWgsl } from &#39;sint3d/addons/denoise&#39;;
+
+const clean = await denoise(gpu, { label: &#39;clean&#39;, view: camera, width: gpu.canvas.width &gt;&gt; 1, height: gpu.canvas.height &gt;&gt; 1, passes: 4 });
+const trace = await gpu.computeKernel({ label: &#39;trace&#39;, code: wgsl, bindings: { view: camera.buffer, geometryOut: clean.geometry.view, noisyOut: clean.noisy.view, ... } });
+gpu.frame((frame) =&gt; {
+  frame.compute(trace, Math.ceil(clean.width / 8), Math.ceil(clean.height / 8));
+  clean.run(frame);                    // after this, clean.result is clean
+  // then draw to the canvas: your own full-screen kernel reads clean.result.view (and clean.geometry.view)
+});
+// WGSL of the trace kernel: paste in denoiseWgsl
+//   @group(0) @binding(1) var geometryOut: texture_storage_2d&lt;rgba32float, write&gt;;
+//   @group(0) @binding(2) var noisyOut: texture_storage_2d&lt;rgba16float, write&gt;;
+//   textureStore(geometryOut, id.xy, sint3dDenoiseGeometry(viewDepth, worldNormal, kind));   // empty pixels write vec4f(0.0)
+//   textureStore(noisyOut, id.xy, vec4f(thisFrameResult, 1.0));
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>denoise(gpu, { label, view, width, height, uv?, maxHistory?, passes?, clip?, depthTolerance?, planeSigma?, normalPower? })</code> → <code>Promise&lt;Denoise&gt;</code></td>
+<td><code>view</code> is the camera used for tracing; <code>width</code> and <code>height</code> are the number of cells in the trace image (usually half the canvas). <code>passes</code> is how many blur passes, default 2; give 4 for tracing with one path per pixel. <code>maxHistory</code> defaults to 32. <code>uv</code> is <code>{ scale, offset }</code>: cell (x, y) of the trace image sits on screen at <code>(x, y) × scale + offset</code>, by default the centre of each cell; the trace kernel must shoot its rays from the same position</td>
+</tr>
+<tr>
+<td><code>clean.geometry</code>, <code>clean.noisy</code>, <code>denoiseWgsl</code></td>
+<td>The two textures the trace kernel writes every frame. Write the geometry as <code>sint3dDenoiseGeometry(viewDepth, normal, kind)</code>. <strong>View depth</strong> is the distance along the camera&#39;s forward direction (the w of clip coordinates); a distance along the ray must be divided by the length of the unnormalised ray direction. <strong>kind</strong> is a small integer: surfaces of different kinds never borrow each other&#39;s history or blur into each other (one number per object, or 0 for all). <code>sint3dDenoiseDecode(g.yz)</code> decodes the normal</td>
+</tr>
+<tr>
+<td><code>clean.run(frame)</code>, <code>clean.result</code></td>
+<td>Call it after the trace kernel has been dispatched; &quot;blur passes + 2&quot; dispatches. The denoised texture (<code>rgba16float</code>, the same size as the trace image)</td>
+</tr>
+<tr>
+<td><code>clean.params</code>, <code>destroy()</code></td>
+<td>Parameters (<code>Sint3dDenoiseParams</code>); releases everything</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Store light, not colour.</strong> The trace image stores &quot;the light arriving at this point&quot;, not multiplied by the surface&#39;s own base colour; the base colour is multiplied in at the last, full-resolution step. That way textures and sharp pattern edges (a checkered floor, say) are not blurred away.</li>
+<li><strong>Back to full resolution.</strong> The last pass finds again, for each pixel, what it sees first (the same intersection code, no tracing), takes the four surrounding cells of the trace image, and accepts only those of the same kind, on the same plane and facing the same way. The weight is bilinear × <code>exp(−distance from the plane / (0.02 × view depth))</code> × the dot product of the normals to the 8th power. If none of them matches, it takes the closest-matching cell.</li>
+<li>Accumulation reprojects by the camera only: where things in the scene move by themselves, their history does not match and is discarded or clamped back. The trace kernel&#39;s random numbers must change every frame (put the frame number in the seed).</li>
+</ul>
+<h2>Cloth</h2>
+<p>Position-based dynamics (XPBD) on a regular grid, computed entirely in compute kernels: constraints are coloured by grid coordinates and solved in parallel, and the cloth collides with a distance field stored in a 3D texture. For how to bake a collider into a distance field, see &quot;3D textures and compute kernels that write textures&quot; in <a href="/docs/textures/">Textures</a>.</p>
+<pre><code class="language-ts">import { cloth } from &#39;sint3d/addons/cloth&#39;;
+
+// distances: an rgba16float 3D texture whose r channel is the distance to the object&#39;s surface (world units, positive outside), covering [-1.3, 1.3]³ in the world
+const sheet = await cloth(gpu, { label: &#39;sheet&#39;, size: [2.2, 2.2], resolution: [96, 96], view: camera, field: { view: distances.view, min: [-1.3, -1.3, -1.3], max: [1.3, 1.3, 1.3] } });
+gpu.frame((frame) =&gt; {
+  sheet.step(frame, frame.dt);
+  const pass = frame.pass({ label: &#39;main&#39;, depth: &#39;clear&#39; });
+  sheet.draw(pass);
+  pass.end();
+});
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>cloth(gpu, { label, size, resolution, transform?, field?, substeps?, gravity?, thickness?, friction?, selfCollision?, view?, color?, backColor?, shadeWgsl? })</code> → <code>Promise&lt;Cloth&gt;</code></td>
+<td><code>size</code> is the size in the world when laid flat, <code>[width, length]</code>; <code>resolution</code> is the number of particles, <code>[columns, rows]</code>. <code>transform</code> is the 4×4 matrix that places the flat cloth in the world (rotation and translation only); by default the cloth lies at y = 0, centred on the origin, front facing +Y. <code>field</code> is <code>{ view, min, max }</code>: the 3D texture view of the distance field (its format must support linear filtering, such as <code>rgba16float</code>) and the box it occupies in the world; outside the box counts as empty. Without <code>field</code> there is no collision. <code>substeps</code> defaults to 16; finer cloth needs more. <code>gravity</code> defaults to <code>[0, -9.8, 0]</code>. <code>thickness</code> is the minimum distance between particles and a surface, default 0.3 grid spacings. <code>friction</code> defaults to 0.4. <code>selfCollision: true</code> turns on self-collision (different parts of the cloth do not pass through each other); off by default. There is a default drawing only when <code>view</code> is given (a camera or a view set); <code>color</code> and <code>backColor</code> are the colours of the front and back (display-encoded)</td>
+</tr>
+<tr>
+<td><code>sheet.particles</code>, <code>clothParticleWgsl</code>, <code>sheet.indices</code></td>
+<td>One <code>Sint3dClothParticle { position: vec3f, inverseMass: f32, velocity: vec3f, normal: vec3f, previous: vec3f }</code> per row, 64 bytes; the particle at (column, row) is buffer row <code>row × columns + column</code>. Writing 0 to <code>inverseMass</code> pins a particle: <code>sheet.particles.write(i, { inverseMass: 0 })</code>; to carry it along, change its <code>position</code> yourself. <code>normal</code> is computed at the end of each step. <code>indices</code> are the triangle indices (counter-clockwise seen from the front); to draw the cloth yourself, give the kernel <code>indices: sheet.indices</code> and call <code>pass.draw(kernel, sheet.indices.count)</code></td>
+</tr>
+<tr>
+<td><code>sheet.step(frame, dt)</code>, <code>sheet.substeps</code>, <code>sheet.dispatches</code></td>
+<td>Advances one step (a <code>dt</code> above 1/30 counts as 1/30); the number of substeps, which can be changed at any time; the number of dispatches in one step, <code>18 × substeps + 1</code> without self-collision. <code>step</code> can be called several times in one submission, each time with its own <code>dt</code> and <code>substeps</code></td>
+</tr>
+<tr>
+<td><code>sheet.draw(pass)</code>, <code>shadeWgsl</code>, <code>clothShadeWgsl</code></td>
+<td>The default drawing: both sides, into a pass with depth, in the canvas format; lighting is computed in linear light. The shading function can be replaced as a whole: <code>sint3dClothShade(color, normal, position, toEye, uv, front) -&gt; vec3f</code>, where <code>color</code> is the colour of this side (linear light), <code>position</code> is in the world, <code>toEye</code> points towards the camera, <code>uv</code> is the position on the cloth from 0 to 1, and <code>front</code> says whether this is the front side</td>
+</tr>
+<tr>
+<td><code>sheet.params</code>, <code>clothParamsWgsl</code></td>
+<td>Parameters (<code>Sint3dClothParams</code>), writable at any time: <code>gravity</code>; <code>wind</code> (the velocity of the air) and <code>drag</code> (how strongly the cloth resists the wind, default 3); <code>damping</code> (velocity decay, default 0.3); <code>stretch</code>, <code>shear</code> and <code>bend</code>, the compliance of the three kinds of constraint (0 is inextensible; defaults 0, 1e-4, 1e-4); <code>thickness</code>, <code>friction</code>; <code>selfRadius</code> (spacing for self-collision, default one grid spacing); <code>color</code>, <code>backColor</code>, <code>toLight</code></td>
+</tr>
+<tr>
+<td><code>sheet.reset(transform?)</code>, <code>sheet.destroy()</code></td>
+<td>Lays the cloth flat again, zeroes the velocities and unpins every particle; releases it (the distance field texture and the camera are not its to release)</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Stretch is controlled by substeps, not iterations: for a 96×96 cloth, 16 substeps give at most about 2.3% stretch, 20 about 2.0%, 32 about 0.84%.</li>
+<li>With too stiff a <code>shear</code> (below 1e-5) the cloth cannot spread over a sphere, and stretch actually increases.</li>
+<li>Not done: friction and anti-penetration for colliders that move by themselves (re-baking the distance field every frame works, but objects thinner than one substep&#39;s movement get passed through); self-collision has no friction between layers, and two stacked layers sit too far apart; the default drawing has no shadows.</li>
+</ul>
+<h2>Swarms: one mesh drawn tens of thousands to millions of times, optionally with skinned animation</h2>
+<p>This is the engine&#39;s path for large numbers of instances. Three things draw one mesh many times; choose like this:</p>
+<table>
+<thead>
+<tr>
+<th>To draw</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Not many copies (a few thousand at most), nearly all in view, each with an arbitrary matrix and a colour</td>
+<td><code>sint3d.mesh({ count })</code>: the simplest, with no culling and no levels of detail (<a href="/docs/scene/">Scene</a>)</td>
+</tr>
+<tr>
+<td>One whole GLB: materials, textures, node hierarchy, the animations in the file</td>
+<td><code>sint3d.model()</code> (<a href="/docs/glb/">GLB models</a>)</td>
+</tr>
+<tr>
+<td>Many copies (tens of thousands to millions) that need culling and levels of detail; or many copies of the same character, each playing its own animation; things without joints, such as rocks, trees and ground shadows, count too</td>
+<td>A swarm, below</td>
+</tr>
+</tbody></table>
+<pre><code class="language-ts">import { swarm, swarmWgsl } from &#39;sint3d/addons/swarm&#39;;
+
+const table = sint3d.bakeClips(await sint3d.loadGlb(url), { fps: 60 });   // or sint3d.bakePoses(skeleton, animations, 60)
+const people = await swarm(gpu, { label: &#39;people&#39;, view: camera, count: 30000, levels: [fine, medium, coarse], poses: table, pixels: [140, 36] });
+people.instances.fill((i) =&gt; ({ position: [x, 0, z], scale: 1, rotation: [0, 0, 0, 1], pose: table.clips[0].first, next: 0, blend: 0, seed: i }));
+gpu.frame((frame) =&gt; {
+  people.update(frame);                                  // culling, choosing levels of detail, ordering: all on the GPU
+  const pass = frame.pass({ label: &#39;main&#39;, depth: &#39;clear&#39; });
+  people.draw(pass);                                     // one indirect draw per level
+  pass.end();
+});
+</code></pre>
+<p>The CPU touches neither the instances nor the joints during a frame. The instance rows are usually written by your own compute kernel (position, heading, which frame of the animation to show). 32,768 skinned figures moved by a compute kernel take 1.6 ms per frame, a million take 12 ms (1280×720, Apple M4).</p>
+<table>
+<thead>
+<tr>
+<th>Option or member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>levels</code></td>
+<td>1 to 4 levels of mesh, from fine to coarse, each a set of flat arrays <code>{ positions, normals?, uvs?, colors?, joints?, weights?, indices }</code>. <strong>Not limited to GLB</strong>: a GLB primitive (<code>data.meshes[i][j]</code>) works directly as a level, and so do arrays you generate yourself. <code>joints</code> and <code>weights</code> have 4 values each per vertex; without them the mesh has no joints</td>
+</tr>
+<tr>
+<td><code>poses</code>, <code>joints</code></td>
+<td>Where the poses come from. Give a <code>PoseTable</code> (the result of <code>sint3d.bakeClips</code> or <code>sint3d.bakePoses</code>) and the buffer is built for you. Give a <code>Sint3dJoint</code> buffer (written every frame by your own compute kernel or by the CPU, or another swarm&#39;s <code>poses</code>) and it is used directly; then also give <code>joints</code> (the number of joints in one pose). A swarm without joints needs neither</td>
+</tr>
+<tr>
+<td><code>pixels</code></td>
+<td>The thresholds for choosing a level: one fewer than the number of levels, largest first. When the diameter of the bounding sphere on screen (in pixels) is below <code>pixels[k]</code>, a level coarser than level k is used. <code>hide</code> is the size in pixels below which an instance is not drawn at all, default 0</td>
+</tr>
+<tr>
+<td><code>center</code>, <code>radius</code></td>
+<td>The bounding sphere of one instance (in the mesh&#39;s own coordinates); by default computed from the positions of level 0, with the radius enlarged by 30%</td>
+</tr>
+<tr>
+<td><code>shade</code>, <code>bindings</code></td>
+<td>Replaces the function that computes the colour: <code>fn sint3dSwarmShade(surface: Sint3dSurface, instance: u32, seed: u32) -&gt; vec3f</code>, returning a display-encoded colour. <code>surface</code> is the same as a model&#39;s (<code>color</code> is the vertex colour); <code>seed</code> is the <code>seed</code> of the instance row. Your own resource variables (textures and so on) take binding numbers from 8 up, as with a model&#39;s <code>shade</code></td>
+</tr>
+<tr>
+<td><code>blend</code>, <code>depth</code>, <code>cullMode</code>, <code>format</code>, <code>samples</code></td>
+<td>Giving <code>blend</code> makes the swarm translucent, with opacity taken from the vertex colour&#39;s a; by default it then does not write depth, and instances are not sorted by distance among themselves (ground shadows use this). The rest are the same as for draw kernels</td>
+</tr>
+<tr>
+<td><code>instances</code></td>
+<td>The instance buffer. Without it, a new one is created; give another swarm&#39;s <code>instances</code> and the two swarms share the same instances (an extra layer of mesh over the body, shadows, drawing into another view set)</td>
+</tr>
+<tr>
+<td><code>people.instances</code>, <code>swarmWgsl</code></td>
+<td><code>Sint3dSwarmInstance { position: vec3f, scale: f32, rotation: vec4f (quaternion), pose: u32, next: u32, blend: f32, seed: u32 }</code>. Instances with <code>scale</code> 0 are not drawn. <code>pose</code> and <code>next</code> are pose numbers, and <code>blend</code> blends between them (two adjacent frames of one animation, or one frame each from two animations). A swarm without <code>poses</code> ignores these three fields, so it can share instance rows with a swarm that has joints. Pose numbers must be inside the table: what an out-of-range read returns differs between platforms, and it does not throw. Also <code>sint3dYaw(angle)</code> (a quaternion about the Y axis) and <code>sint3dTurn(q, v)</code></td>
+</tr>
+<tr>
+<td><code>people.poses</code>, <code>people.clips</code>, <code>people.clip(name)</code>, <code>people.clipBuffer</code></td>
+<td>The pose buffer; where each animation sits in the table, <code>{ name, first, frames, duration }</code>; the same information as a buffer (<code>Sint3dClip</code>), used in compute kernels together with <code>sint3dClipAt()</code></td>
+</tr>
+<tr>
+<td><code>people.count</code>, <code>people.update(frame)</code>, <code>people.draw(pass)</code>, <code>await people.drawn()</code>, <code>destroy()</code></td>
+<td>How many instances are drawn; call it once per frame, after the instances have been written; draws into a pass with depth; how many instances each level drew in the previous frame (for debugging; do not call it every frame); releases everything</td>
+</tr>
+</tbody></table>
+<p>Rules:</p>
+<ul>
+<li>Differences from <code>sint3d.mesh()</code>: an instance row is a position, a uniform scale and a quaternion (not an arbitrary matrix), and there is no colour in the instance row (derive it yourself from <code>seed</code> in <code>shade</code>); there is one extra step, <code>update(frame)</code>.</li>
+<li>The two ways of using poses share one data layout. For baked animation, <code>pose</code> is a frame number in the table, and all instances share one table. For poses computed every frame by physics or by other means, build your own <code>Sint3dJoint</code> buffer of <code>count × joints</code> rows and write i as the <code>pose</code> of instance i. Ragdolls work this way: a compute kernel solves the joint matrices from the physics points every frame and writes them relative to the instance position, so culling and level choice work as usual.</li>
+<li>When the pose table is baked at 60 frames per second, there is no need to blend between frames, and <code>pose</code> and <code>next</code> can be kept for transitions between two animations (blending walk and run by speed). When it is baked at 30, use the two frames and the blend factor that <code>sint3dClipAt()</code> returns.</li>
+<li>The drawing order is fixed (by level first, then by instance number within a level), so the same input gives the same image every time.</li>
+<li>With several views, an instance is drawn if any view can see it, and its level of detail follows the view in which it is largest.</li>
+<li>You supply the levels of detail yourself; the module does not simplify meshes. The level for far away, a few pixels tall, can be as coarse as a single prism: with a million figures it brought the frame time down from 29.6 ms to 15 ms.</li>
+</ul>
+</article></div></div>
+</main>
+<footer class="foot"><div class="wrap" style="display:block"><div class="ticks"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+<span class="label">SintLab · © 2026</span>
+<div class="seg seg--glyph" role="group" aria-label="Appearance"><button type="button" data-theme-set="system" aria-label="Follow the system"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></button><button type="button" data-theme-set="light" aria-label="Light"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button></div>
+</div></div></footer>
+<script type="module" src="/assets/site.js?v=fb8dd567"></script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crowd · Sint3D</title>
+<meta name="description" content="32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. A red pole scares them away.">
+<link rel="canonical" href="https://sint3d.com/examples/crowd/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Crowd · Sint3D"><meta property="og:description" content="32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. A red pole scares them away."><meta property="og:url" content="https://sint3d.com/examples/crowd/">
+<meta property="og:image" content="https://sint3d.com/share/example-crowd.jpg?v=deb4a0f982"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Crowd, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/controls.css?v=fb8dd567"><link rel="stylesheet" href="/assets/site.css?v=fb8dd567">
+
+<script>(()=>{const c=localStorage.getItem('theme'),d=document.documentElement;d.classList.add('js');d.dataset.theme=c==='light'||c==='dark'?c:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/" aria-label="Sint3D home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 404.41 115.2" role="img" aria-label="Sint3D"><circle cx="57.6" cy="57.6" r="57.02" fill="currentColor"/><g transform="scale(1.15)"><g fill="var(--mark-glyph, #fff)"><path d="M24.48 35.24Q24.48 33.24 26.27 32.35L33.35 28.8Q35.14 27.91 35.14 29.91L35.14 36.16Q35.14 38.16 36.93 39.05L65.33 53.26Q67.12 54.15 67.12 56.15L67.12 68.96Q67.12 70.96 65.33 71.85L58.25 75.4Q56.46 76.29 54.46 76.29L37.14 76.29Q35.14 76.29 33.35 75.4L26.27 71.85Q24.48 70.96 24.48 68.96L24.48 64.35Q24.48 62.35 26.27 61.46L33.35 57.91Q35.14 57.02 35.14 59.02L35.14 61.58Q35.14 63.58 36.93 64.47L39.09 65.56Q40.88 66.45 42.88 66.45L48.72 66.45Q50.72 66.45 52.51 65.56L54.77 64.42Q56.46 63.58 56.46 61.69L56.46 61.69Q56.46 59.81 54.77 58.96L26.27 44.71Q24.48 43.82 24.48 41.82Z"/><path d="M32.88 29.04L43.54 23.71L35.14 27.91L24.48 33.24Z"/><path d="M43.54 23.71L43.54 33.96L35.14 38.16L35.14 27.91Z"/><path d="M43.54 33.96L75.52 49.95L67.12 54.15L35.14 38.16Z"/><path d="M75.52 49.95L75.52 66.76L67.12 70.96L67.12 54.15Z"/><path d="M75.52 66.76L64.86 72.09L56.46 76.29L67.12 70.96Z"/><path d="M64.86 72.09L43.54 72.09L35.14 76.29L56.46 76.29Z"/><path d="M43.54 72.09L32.88 66.76L24.48 70.96L35.14 76.29Z"/><path d="M32.88 66.76L32.88 58.15L24.48 62.35L24.48 70.96Z"/><path d="M32.88 58.15L43.54 52.82L35.14 57.02L24.48 62.35Z"/><path d="M43.54 52.82L43.54 59.38L35.14 63.58L35.14 57.02Z"/><path d="M43.54 59.38L49.28 62.25L40.88 66.45L35.14 63.58Z"/><path d="M49.28 62.25L59.12 62.25L50.72 66.45L40.88 66.45Z"/><path d="M59.12 62.25L64.86 59.38L56.46 63.58L50.72 66.45Z"/><path d="M64.86 59.38L64.86 55.61L56.46 59.81L56.46 63.58Z"/><path d="M64.86 55.61L32.88 39.62L24.48 43.82L56.46 59.81Z"/><path d="M32.88 39.62L32.88 29.04L24.48 33.24L24.48 43.82Z"/></g><path fill="var(--mark-glyph, #fff)" stroke="currentColor" stroke-width="4.8" stroke-linejoin="round" paint-order="stroke" d="M32.88 31.04Q32.88 29.04 34.67 28.15L41.75 24.6Q43.54 23.71 43.54 25.71L43.54 31.96Q43.54 33.96 45.33 34.85L73.73 49.06Q75.52 49.95 75.52 51.95L75.52 64.76Q75.52 66.76 73.73 67.65L66.65 71.2Q64.86 72.09 62.86 72.09L45.54 72.09Q43.54 72.09 41.75 71.2L34.67 67.65Q32.88 66.76 32.88 64.76L32.88 60.15Q32.88 58.15 34.67 57.26L41.75 53.71Q43.54 52.82 43.54 54.82L43.54 57.38Q43.54 59.38 45.33 60.27L47.49 61.36Q49.28 62.25 51.28 62.25L57.12 62.25Q59.12 62.25 60.91 61.36L63.17 60.22Q64.86 59.38 64.86 57.49L64.86 57.49Q64.86 55.61 63.17 54.76L34.67 40.51Q32.88 39.62 32.88 37.62Z"/></g><path fill="currentColor" transform="translate(144 25.6)" d="M0 9.36Q0 7.05 2.07 6.02L12.04 1.03Q14.1 0 14.1 2.31L14.1 11.25Q14.1 13.56 16.17 14.59L54.34 33.68Q56.41 34.71 56.41 37.02L56.41 54.64Q56.41 56.95 54.34 57.98L44.37 62.97Q42.31 64 40 64L16.41 64Q14.1 64 12.04 62.97L2.07 57.98Q0 56.95 0 54.64L0 47.87Q0 45.56 2.07 44.53L12.04 39.54Q14.1 38.51 14.1 40.82L14.1 44.88Q14.1 47.19 16.17 48.21L19.63 49.96Q21.69 50.98 24 50.98L32.4 50.98Q34.71 50.98 36.78 49.96L40.24 48.21Q42.31 47.19 42.31 44.88L42.31 44.51Q42.31 42.2 40.24 41.16L2.07 22.08Q0 21.05 0 18.74ZM62.91 21.85Q62.91 20 64.76 20L73.06 20Q74.91 20 74.91 21.85L74.91 62.15Q74.91 64 73.06 64L64.76 64Q62.91 64 62.91 62.15ZM62.91 2.85Q62.91 1 64.76 1L73.06 1Q74.91 1 74.91 2.85L74.91 11.15Q74.91 13 73.06 13L64.76 13Q62.91 13 62.91 11.15ZM82.41 21.85Q82.41 20 84.26 20L110.56 20Q112.41 20 114.06 20.83L122.76 25.17Q124.41 26 124.41 27.85L124.41 62.15Q124.41 64 122.56 64L114.26 64Q112.41 64 112.41 62.15L112.41 36.15Q112.41 34.31 110.76 33.48L107.6 31.9Q105.95 31.08 104.1 31.08L102.72 31.08Q100.87 31.08 99.22 31.9L96.06 33.48Q94.41 34.31 94.41 36.15L94.41 62.15Q94.41 64 92.56 64L84.26 64Q82.41 64 82.41 62.15ZM133.91 6.85Q133.91 5 135.76 5L144.06 5Q145.91 5 145.91 6.85L145.91 18.15Q145.91 20 147.76 20L153.06 20Q154.91 20 154.91 21.85L154.91 29.23Q154.91 31.08 153.06 31.08L147.76 31.08Q145.91 31.08 145.91 32.92L145.91 47.85Q145.91 49.69 147.56 50.52L150.72 52.1Q152.37 52.92 154.22 52.92L154.56 52.92Q156.41 52.92 156.41 54.77L156.41 62.15Q156.41 64 154.56 64L147.76 64Q145.91 64 144.26 63.17L135.56 58.83Q133.91 58 133.91 56.15L133.91 32.92Q133.91 31.08 132.06 31.08L131.26 31.08Q129.41 31.08 129.41 29.23L129.41 21.85Q129.41 20 131.26 20L132.06 20Q133.91 20 133.91 18.15ZM164.41 1.85Q164.41 0 166.26 0L189.56 0Q191.41 0 193.06 0.83L201.76 5.17Q203.41 6 203.41 7.85L203.41 27.12Q203.41 28.96 205.06 29.79L205.76 30.14Q207.41 30.96 207.41 32.81L207.41 56.15Q207.41 58 205.76 58.83L197.06 63.17Q195.41 64 193.56 64L166.26 64Q164.41 64 164.41 62.15L164.41 54.77Q164.41 52.92 166.26 52.92L187.1 52.92Q188.95 52.92 190.6 52.1L193.76 50.52Q195.41 49.69 195.41 47.85L195.41 41.12Q195.41 39.27 193.76 38.44L190.6 36.86Q188.95 36.04 187.1 36.04L175.26 36.04Q173.41 36.04 173.41 34.19L173.41 26.81Q173.41 24.96 175.26 24.96L183.1 24.96Q184.95 24.96 186.6 24.14L189.76 22.56Q191.41 21.73 191.41 19.88L191.41 16.15Q191.41 14.31 189.76 13.48L186.6 11.9Q184.95 11.08 183.1 11.08L166.26 11.08Q164.41 11.08 164.41 9.23ZM215.41 1.85Q215.41 0 217.26 0L246.56 0Q248.41 0 250.06 0.83L258.76 5.17Q260.41 6 260.41 7.85L260.41 56.15Q260.41 58 258.76 58.83L250.06 63.17Q248.41 64 246.56 64L217.26 64Q215.41 64 215.41 62.15ZM227.41 51.08Q227.41 52.92 229.26 52.92L240.1 52.92Q241.95 52.92 243.6 52.1L246.76 50.52Q248.41 49.69 248.41 47.85L248.41 16.15Q248.41 14.31 246.76 13.48L243.6 11.9Q241.95 11.08 240.1 11.08L229.26 11.08Q227.41 11.08 227.41 12.92Z"/></svg></a>
+<nav class="site-nav" aria-label="Site"><a href="/examples/" aria-current="page">Examples</a><a href="/docs/">Docs</a></nav>
+<a class="key key--sm" href="https://github.com/sintlab/sint3d-site"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg>GitHub</a>
+</div></header>
+<main id="main">
+<div class="wrap"><div class="ex">
+<div class="ex__view">
+<div class="demo" style="margin:0"><div class="demo__bar"><span class="lamp"></span><span class="label">Live · <b>Crowd</b></span><span class="readout label"><span>FPS <b data-read="fps">—</b></span><span>Draws <b data-read="draws">—</b></span><span>Dispatches <b data-read="dispatches">—</b></span></span><button class="key key--sm key--round" type="button" data-fullscreen aria-label="Full screen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2 -2v-2"/></svg></button></div>
+<div class="demo__screen" data-cover="/examples/crowd/cover.jpg"><canvas data-main="/examples/crowd/main.js" aria-label="Crowd, running live"></canvas></div></div>
+</div>
+<div>
+<span class="label">Meshes · 01</span>
+<h1>Crowd</h1>
+<p class="ex__text">32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. A red pole scares them away.</p>
+<div class="screen"><div class="screen__bar"><span class="label">examples/crowd/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Crowd. 32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. A red pole scares them away.</span>
+<span class="c">// Models from the Khronos glTF Sample Assets; per-model licenses (CC0 1.0 or CC-BY 4.0) are listed in the assets folder.</span>
+<span class="c">// Example code for sint3d, MIT licence. https://sint3d.com/examples/crowd/</span>
+<span class="k">import</span> * as sint3d <span class="k">from</span> <span class="s">'sint3d'</span>;
+<span class="k">import</span> { swarm, swarmWgsl } <span class="k">from</span> <span class="s">'sint3d/addons/swarm'</span>;
+<span class="k">import</span> { figureColorWgsl, figureMesh, figureSkeleton } <span class="k">from</span> <span class="s">'../skin/figure.ts'</span>;
+
+<span class="k">const</span> query = <span class="k">new</span> URLSearchParams(location.search);
+<span class="k">const</span> COUNT = Number(query.get(<span class="s">'count'</span>) ?? 32768);
+<span class="k">const</span> FIELD = Math.sqrt(COUNT / 32768) * 105;
+<span class="k">const</span> WARM = 240;
+<span class="k">const</span> gpu = <span class="k">await</span> sint3d.init(document.querySelector(<span class="s">'canvas'</span>)!, { dev: <span class="k">true</span> });
+
+<span class="k">const</span> views: Record&lt;string, { eye: [number, number, number]; target: [number, number, number] }&gt; = {
+  wide: { eye: [0, 7.5, 27], target: [0, 0.2, 0] },
+  top: { eye: [0, 150, 1], target: [0, 0, 0] },
+  near: { eye: [1.5, 1.9, 7.5], target: [0, 1, 0] },
+};
+<span class="k">const</span> camera = sint3d.camera(gpu, { label: <span class="s">'camera'</span>, fovY: 0.75, near: 0.3, far: 600, ...views[query.get(<span class="s">'view'</span>) ?? <span class="s">'wide'</span>]! });
+
+<span class="k">const</span> sceneWgsl = /* wgsl */ <span class="s">`
+const SKY = vec3f(0.62, 0.7, 0.8);
+const SUN = vec3f(0.42, 0.78, 0.46);
+fn lit(color: vec3f, normal: vec3f, position: vec3f) -&gt; vec3f {
+  let sun = max(dot(normal, SUN), 0.0);
+  let sky = mix(vec3f(0.2, 0.19, 0.18), vec3f(0.36, 0.42, 0.52), normal.y * 0.5 + 0.5);
+  let fog = 1.0 - exp(-distance(position, view.eye) * 0.0075);
+  return sint3dToDisplay(sint3dTonemapNeutral(mix(color * (sky + vec3f(1.5, 1.42, 1.25) * sun), SKY, fog)));
+}
+`</span>;
+
+<span class="k">const</span> fox = query.get(<span class="s">'model'</span>) === <span class="s">'fox'</span>;
+<span class="k">let</span> table: sint3d.PoseTable;
+<span class="k">let</span> levels: sint3d.GlbPrimitive[];
+<span class="k">let</span> people: Awaited&lt;ReturnType&lt;typeof swarm&gt;&gt;;
+<span class="k">let</span> unit = 1;
+<span class="k">if</span> (fox) {
+  <span class="k">const</span> data = <span class="k">await</span> sint3d.loadGlb(<span class="s">'/examples/skin/assets/Fox.glb'</span>);
+  <span class="k">const</span> began = performance.now();
+  table = sint3d.bakeClips(data, { fps: 60 });
+  <span class="k">const</span> bakeMs = performance.now() - began;
+  levels = [data.meshes[0]![0]!];
+  unit = 0.011;
+  <span class="k">const</span> image = gpu.texture({ label: <span class="s">'fox image'</span>, source: data.images[data.materials[0]!.image]!, mips: <span class="k">true</span> });
+  people = <span class="k">await</span> swarm(gpu, {
+    label: <span class="s">'foxes'</span>,
+    view: camera,
+    count: COUNT,
+    levels,
+    poses: table,
+    shade: /* wgsl */ <span class="s">`${sceneWgsl}
+@group(0) @binding(8) var foxImage: texture_2d&lt;f32&gt;;
+@group(0) @binding(9) var foxSampler: sampler;
+fn sint3dSwarmShade(surface: Sint3dSurface, instance: u32, seed: u32) -&gt; vec3f {
+  return lit(sint3dToLinear(textureSample(foxImage, foxSampler, surface.uv).rgb), surface.normal, surface.position);
+}
+`</span>,
+    bindings: { foxImage: image.view, foxSampler: gpu.sampler({ label: <span class="s">'fox sampler'</span>, address: <span class="s">'repeat'</span> }) },
+  });
+  console.log(JSON.stringify({ bakeMs: +bakeMs.toFixed(1), clips: table.clips.map((clip) =&gt; <span class="s">`${clip.name}:${clip.frames}`</span>), joints: table.joints, tableKB: Math.round(table.rows.byteLength / 1024), vertices: levels[0]!.positions.length / 3 }));
+} <span class="k">else</span> {
+  <span class="k">const</span> { skeleton, clips } = figureSkeleton();
+  table = sint3d.bakePoses(skeleton, clips, 60);
+  <span class="k">const</span> LEVELS = Number(query.get(<span class="s">'levels'</span>) ?? 4);
+  levels = [figureMesh(0), figureMesh(1), figureMesh(2), figureMesh(3)].slice(0, LEVELS);
+  people = <span class="k">await</span> swarm(gpu, {
+    label: <span class="s">'people'</span>,
+    view: camera,
+    count: COUNT,
+    levels,
+    poses: table,
+    pixels: [140, 36, 14].slice(0, LEVELS - 1),
+    shade: /* wgsl */ <span class="s">`${sceneWgsl}${figureColorWgsl}
+fn sint3dSwarmShade(surface: Sint3dSurface, instance: u32, seed: u32) -&gt; vec3f {
+  let face = normalize(cross(dpdx(surface.position), dpdy(surface.position)));
+  let normal = select(-face, face, dot(face, view.eye - surface.position) &gt; 0.0);
+  return lit(figureColor(surface.color, seed), normal, surface.position);
+}
+`</span>,
+  });
+}
+
+<span class="k">const</span> agentWgsl = /* wgsl */ <span class="s">`
+struct Agent {
+  position: vec2f,
+  heading: f32,
+  speed: f32,
+  phase: f32,
+  fear: f32,
+  seed: u32,
+  size: f32,
+}
+struct World {
+  beacon: vec2f,
+  time: f32,
+  dt: f32,
+  count: u32,
+  field: f32,
+  still: u32,
+  unit: f32,
+}
+`</span>;
+<span class="k">const</span> agents = gpu.buffer({ label: <span class="s">'agents'</span>, wgsl: agentWgsl, <span class="k">struct</span>: <span class="s">'Agent'</span>, usage: <span class="s">'storage'</span>, count: COUNT });
+<span class="k">const</span> world = gpu.buffer({ label: <span class="s">'world'</span>, wgsl: agentWgsl, <span class="k">struct</span>: <span class="s">'World'</span>, usage: <span class="s">'uniform'</span> });
+{
+  <span class="k">let</span> state = 0x9e3779b9;
+  <span class="k">const</span> random = (): number =&gt; {
+    state = (state + 0x6d2b79f5) | 0;
+    <span class="k">let</span> t = Math.imul(state ^ (state &gt;&gt;&gt; 15), 1 | state);
+    t = (t + Math.imul(t ^ (t &gt;&gt;&gt; 7), 61 | t)) ^ t;
+    <span class="k">return</span> ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;
+  };
+  agents.fill((index) =&gt; {
+    <span class="k">const</span> [angle, far] = [random() * Math.PI * 2, Math.sqrt(random()) * FIELD];
+    <span class="k">return</span> { position: [Math.cos(angle) * far, Math.sin(angle) * far], heading: random() * Math.PI * 2, speed: 0, phase: random(), fear: 0, seed: index * 2654435761 + 12345, size: 0.9 + 0.2 * random() };
+  });
+}
+
+<span class="k">const</span> think = <span class="k">await</span> gpu.computeKernel({
+  label: <span class="s">'think'</span>,
+  code: /* wgsl */ <span class="s">`
+${sint3d.skinWgsl}
+${swarmWgsl}
+${agentWgsl}
+@group(0) @binding(0) var&lt;uniform&gt; world: World;
+@group(0) @binding(1) var&lt;storage, read_write&gt; agents: array&lt;Agent&gt;;
+@group(0) @binding(2) var&lt;storage, read_write&gt; instances: array&lt;Sint3dSwarmInstance&gt;;
+@group(0) @binding(3) var&lt;storage, read&gt; clips: array&lt;Sint3dClip&gt;;
+
+const IDLE = 0u; const WALK = 1u; const RUN = 2u; const CHEER = ${table.clips.length &gt; 3 ? 3 : 0}u;
+const WALK_SPEED = 1.4;
+const RUN_SPEED = 4.2;
+const TAU = 6.2831853;
+
+fn hash(value: u32) -&gt; u32 {
+  var state = value * 747796405u + 2891336453u;
+  state = ((state &gt;&gt; ((state &gt;&gt; 28u) + 4u)) ^ state) * 277803737u;
+  return (state &gt;&gt; 22u) ^ state;
+}
+fn unit(value: u32) -&gt; f32 { return f32(hash(value) &gt;&gt; 8u) / 16777216.0; }
+fn turnTo(now: f32, goal: f32) -&gt; f32 { return (fract((goal - now) / TAU + 0.5) - 0.5) * TAU; }
+fn frameOf(clip: Sint3dClip, turn: f32) -&gt; u32 { return clip.first + u32(fract(turn) * f32(clip.frames - 1u) + 0.5); }
+
+@compute @workgroup_size(256)
+fn think(@builtin(global_invocation_id) id: vec3u) {
+  let i = id.x;
+  if (i &gt;= world.count) { return; }
+  var a = agents[i];
+  let dt = world.dt;
+  let t = world.time;
+  let r = vec4f(unit(a.seed), unit(a.seed + 1u), unit(a.seed + 2u), unit(a.seed + 3u));
+
+  let away = a.position - world.beacon;
+  let gap = length(away);
+  if (gap &lt; 10.0 &amp;&amp; world.still == 0u) { a.fear = 1.0; }
+  a.fear = max(a.fear - dt * 0.09, 0.0);
+  let strolling = sin(t * (0.11 + 0.17 * r.x) + r.y * TAU) &gt; -0.25;
+  var want = select(0.0, WALK_SPEED * (0.85 + 0.3 * r.z), strolling);
+  var turning = (sin(t * (0.23 + 0.31 * r.z) + r.w * TAU) + sin(t * (0.57 + 0.43 * r.x) + r.y * 40.0)) * 0.35;
+  if (a.fear &gt; 0.0) {
+    want = mix(want, RUN_SPEED * (0.85 + 0.3 * r.w), smoothstep(0.0, 0.5, a.fear));
+    if (gap &lt; 30.0) { turning = clamp(turnTo(a.heading, atan2(away.x, away.y)) * 4.0, -5.0, 5.0); }
+  }
+  let far = length(a.position);
+  if (far &gt; world.field) { turning = clamp(turnTo(a.heading, atan2(-a.position.x, -a.position.y)) * 2.0, -2.0, 2.0); }
+  if (world.still != 0u) { want = 0.0; turning = 0.0; }
+
+  a.speed += (want - a.speed) * (1.0 - exp(-dt * 2.5));
+  a.heading += turning * dt * smoothstep(0.0, 0.3, a.speed);
+  a.position += vec2f(sin(a.heading), cos(a.heading)) * a.speed * dt;
+  let running = clamp((a.speed - WALK_SPEED) / (RUN_SPEED - WALK_SPEED), 0.0, 1.0);
+  let stride = mix(WALK_SPEED * clips[WALK].duration, RUN_SPEED * clips[RUN].duration, running);
+  a.phase = fract(a.phase + a.speed * dt / stride);
+  agents[i] = a;
+
+  var row: Sint3dSwarmInstance;
+  row.position = vec3f(a.position.x, 0.0, a.position.y);
+  row.scale = a.size * world.unit;
+  row.rotation = sint3dYaw(a.heading);
+  row.seed = a.seed;
+  if (a.speed &lt; WALK_SPEED) {
+    let rest = select(IDLE, CHEER, r.w &gt; 0.9);
+    row.pose = frameOf(clips[rest], t / clips[rest].duration + r.x);
+    row.next = frameOf(clips[WALK], a.phase);
+    row.blend = smoothstep(0.05, 0.9, a.speed / WALK_SPEED);
+  } else {
+    row.pose = frameOf(clips[WALK], a.phase);
+    row.next = frameOf(clips[RUN], a.phase);
+    row.blend = running;
+  }
+  instances[i] = row;
+}
+`</span>,
+  bindings: { world, agents, instances: people.instances, clips: people.clipBuffer! },
+});
+
+<span class="k">const</span> ground = <span class="k">await</span> gpu.drawKernel({
+  label: <span class="s">'ground'</span>,
+  code: /* wgsl */ <span class="s">`
+${sint3d.viewWgsl}
+${sint3d.colorWgsl}
+@group(0) @binding(0) var&lt;uniform&gt; view: Sint3dView;
+${sceneWgsl}
+struct Corner { @builtin(position) position: vec4f, @location(0) world: vec3f }
+@vertex fn vertex(@builtin(vertex_index) index: u32) -&gt; Corner {
+  let corner = vec2f(f32(index &amp; 1u), f32(index &gt;&gt; 1u)) * 2.0 - 1.0;
+  let world = vec3f(corner.x, 0.0, corner.y) * 1500.0;
+  return Corner(view.viewProj * vec4f(world, 1.0), world);
+}
+@fragment fn fragment(corner: Corner) -&gt; @location(0) vec4f {
+  let cell = corner.world.xz / 5.0;
+  let line = abs(fract(cell - 0.5) - 0.5) / fwidth(cell);
+  let grid = 1.0 - clamp(min(line.x, line.y), 0.0, 1.0);
+  let color = mix(vec3f(0.36, 0.37, 0.35), vec3f(0.25, 0.26, 0.25), grid * exp(-distance(corner.world, view.eye) * 0.02));
+  return vec4f(lit(color, vec3f(0.0, 1.0, 0.0), corner.world), 1.0);
+}
+`</span>,
+  bindings: { view: camera },
+  topology: <span class="s">'triangle-strip'</span>,
+  depth: <span class="s">'test-write'</span>,
+});
+<span class="k">const</span> RIM = 12;
+<span class="k">const</span> disc = {
+  positions: [0, 0.012, 0, ...Array.<span class="k">from</span>({ length: RIM }, (_unused, k) =&gt; [Math.sin((k / RIM) * Math.PI * 2) * 0.45, 0.012, Math.cos((k / RIM) * Math.PI * 2) * 0.45]).flat()].map((value) =&gt; value / unit),
+  normals: Array.<span class="k">from</span>({ length: RIM + 1 }, () =&gt; [0, 1, 0]).flat(),
+  colors: Uint32Array.<span class="k">from</span>({ length: RIM + 1 }, (_unused, k) =&gt; (k === 0 ? 0x80000000 : 0)),
+  indices: Array.<span class="k">from</span>({ length: RIM }, (_unused, k) =&gt; [0, 1 + k, 1 + ((k + 1) % RIM)]).flat(),
+};
+<span class="k">const</span> blobs = <span class="k">await</span> swarm(gpu, { label: <span class="s">'blobs'</span>, view: camera, count: COUNT, levels: [disc], instances: people.instances, blend: <span class="s">'premultiplied'</span>, hide: 14, radius: 0.45 / unit, center: [0, 0, 0] });
+<span class="k">const</span> pole = <span class="k">await</span> sint3d.mesh(gpu, { label: <span class="s">'pole'</span>, geometry: sint3d.box(gpu, { label: <span class="s">'pole box'</span>, size: [0.5, 9, 0.5] }), view: camera });
+
+<span class="k">const</span> beaconAt = (time: number): [number, number] =&gt; [Math.sin(time * 0.21) * 8, Math.cos(time * 0.16) * 9 - 4];
+<span class="k">const</span> step = (time: number, dt: number): void =&gt; {
+  world.write(0, { beacon: beaconAt(time), time, dt, count: COUNT, field: FIELD, still: query.get(<span class="s">'still'</span>) === <span class="s">'1'</span> ? 1 : 0, unit });
+};
+<span class="k">for</span> (<span class="k">let</span> k = 0; k &lt; WARM; k++) {
+  step(k / 60, 1 / 60);
+  gpu.submit((frame) =&gt; frame.compute(think, Math.ceil(COUNT / 256)));
+}
+
+<span class="k">const</span> skip = <span class="k">new</span> Set((query.get(<span class="s">'skip'</span>) ?? <span class="s">''</span>).split(<span class="s">','</span>));
+<span class="k">let</span> frames = 0;
+gpu.frame((frame) =&gt; {
+  <span class="k">const</span> time = WARM / 60 + frame.time;
+  step(time, Math.min(frame.dt, 1 / 30));
+  <span class="k">const</span> [x, z] = beaconAt(time);
+  pole.instances.write(0, { model: sint3d.mat4.translation([x, 4.5, z]), color: [0.9, 0.12, 0.1, 1] });
+  <span class="k">if</span> (!skip.has(<span class="s">'think'</span>)) frame.compute(think, Math.ceil(COUNT / 256));
+  <span class="k">if</span> (!skip.has(<span class="s">'cull'</span>) || frames &lt; 2) people.update(frame);
+  <span class="k">if</span> (!skip.has(<span class="s">'blobs'</span>)) blobs.update(frame);
+  <span class="k">const</span> pass = frame.pass({ label: <span class="s">'main'</span>, clear: [0.62, 0.7, 0.8, 1], depth: <span class="s">'clear'</span> });
+  pass.draw(ground, 4);
+  <span class="k">if</span> (!skip.has(<span class="s">'blobs'</span>)) blobs.draw(pass);
+  <span class="k">if</span> (!skip.has(<span class="s">'people'</span>)) people.draw(pass);
+  pole.draw(pass);
+  pass.end();
+  <span class="k">if</span> (++frames === 20) {
+    void people.drawn().then((drawn) =&gt; {
+      <span class="k">const</span> triangles = drawn.reduce((sum, count, level) =&gt; sum + count * (levels[level]!.indices.length / 3), 0);
+      console.log(JSON.stringify({ people: COUNT, drawn, triangles, levelTriangles: levels.map((level) =&gt; level.indices.length / 3), levelVertices: levels.map((level) =&gt; level.positions.length / 3), poses: table.rows.length / 12 / table.joints }));
+    });
+  }
+});
+</code></pre></div>
+<p class="ex__credit">Models from the Khronos glTF Sample Assets; per-model licenses (CC0 1.0 or CC-BY 4.0) are listed in the assets folder.</p>
+<p class="ex__credit">Example code under the MIT licence · <a href="https://github.com/sintlab/sint3d-site/tree/main/examples/crowd">Source on GitHub</a></p>
+<div class="ex__nav"><a class="key key--sm" href="/examples/pathtrace/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>Path tracing</a><a class="key key--sm" href="/examples/pathtrace/">Path tracing<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div>
+</div>
+</div></div>
+<script type="importmap">{"imports":{"sint3d":"/lib/sint3d.js","sint3d/addons/cloth":"/lib/addons/cloth.js","sint3d/addons/denoise":"/lib/addons/denoise.js","sint3d/addons/flip":"/lib/addons/flip.js","sint3d/addons/screen":"/lib/addons/screen.js","sint3d/addons/spheres":"/lib/addons/spheres.js","sint3d/addons/swarm":"/lib/addons/swarm.js"}}</script>
+<script type="module" src="/assets/shell.js?v=fb8dd567"></script>
+</main>
+<footer class="foot"><div class="wrap" style="display:block"><div class="ticks"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+<span class="label">SintLab · © 2026</span>
+<div class="seg seg--glyph" role="group" aria-label="Appearance"><button type="button" data-theme-set="system" aria-label="Follow the system"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></button><button type="button" data-theme-set="light" aria-label="Light"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button></div>
+</div></div></footer>
+<script type="module" src="/assets/site.js?v=fb8dd567"></script>
+</body>
+</html>

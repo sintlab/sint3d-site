@@ -1,0 +1,820 @@
+# Sint3D — full docs
+
+
+# The guide
+
+A 3D engine written directly on WebGPU and WGSL: you write WGSL kernels; the engine handles buffer layout, bindings, pipelines, the frame loop and errors. Read this page in full before writing anything; read a topic's page when you use that topic. Every option of the interface is on the topic pages.
+
+| To do this | Read |
+| --- | --- |
+| Write your own draw and compute kernels; every option of buffers, kernels and passes | [Core](core.md) |
+| Textures, 3D textures (volumes), compute kernels that write textures, samplers, offscreen targets, several colour targets, reading depth, read-back | [Textures](textures.md) |
+| Cameras, several views (split screen, stereo, camera arrays), geometry, meshes, matrices | [Scene](scene.md) |
+| Lighting, tone mapping, post-processing | [Colour](color.md) |
+| Transparent sprites (captions, decals, glows, smoke) | [Sprites](sprites.md) |
+| glTF models, skinning and animation, pose tables | [glTF](glb.md) |
+| Gaussian splats, GPU sort | [Splats](splats.md) |
+| Sphere particles, particle fluid, cloth, screen-space occlusion with one bounce and bloom, denoising for path tracing, swarms (one mesh drawn tens of thousands to millions of times, culled and levelled on the GPU, optionally skinned) | [Add-ons](addons.md) |
+| Every example, by topic | [Examples](/examples/) |
+
+## Running an example
+
+An example is one file, `main.ts`, and may use top-level `await`. The page gives it a canvas. Every example on this site runs in the browser beside its source.
+
+## Example
+
+A camera, the built-in mesh, and a compute kernel that writes the instance data directly.
+
+```ts
+import * as sint3d from 'sint3d';
+
+const COUNT = 1000;
+const wgsl = /* wgsl */ `
+${sint3d.instanceWgsl}
+struct Wave { time: f32, count: u32 }
+@group(0) @binding(0) var<uniform> wave: Wave;
+@group(0) @binding(1) var<storage, read_write> instances: array<Sint3dInstance>;
+
+@compute @workgroup_size(64)
+fn lift(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= wave.count) { return; }
+  let x = f32(id.x % 40u) - 20.0;
+  let z = f32(id.x / 40u) - 12.0;
+  let y = sin(wave.time * 2.0 + x * 0.4 + z * 0.3);
+  instances[id.x].model = mat4x4f(vec4f(0.4, 0, 0, 0), vec4f(0, 0.4, 0, 0), vec4f(0, 0, 0.4, 0), vec4f(x, y, z, 1));
+  instances[id.x].color = vec4f(0.5 + 0.5 * y, 0.6, 1.0, 1.0);
+}
+`;
+
+const gpu = await sint3d.init(document.querySelector('canvas')!, { dev: true });
+const camera = sint3d.camera(gpu, { label: 'camera', fovY: Math.PI / 4, near: 0.1, far: 200, eye: [0, 18, 34], target: [0, 0, 0] });
+const cubes = await sint3d.mesh(gpu, { label: 'cubes', geometry: sint3d.box(gpu, { label: 'box' }), view: camera, count: COUNT });
+const wave = gpu.buffer({ label: 'wave', wgsl, struct: 'Wave', usage: 'uniform' });
+const lift = await gpu.computeKernel({ label: 'lift', code: wgsl, bindings: { wave, instances: cubes.instances } });
+
+gpu.frame((frame) => {
+  wave.write(0, { time: frame.time, count: COUNT });
+  frame.compute(lift, Math.ceil(COUNT / 64));
+  const pass = frame.pass({ label: 'main', depth: 'clear' });
+  cubes.draw(pass);
+  pass.end();
+});
+```
+
+## The interface
+
+Calls marked `await` must be awaited; `?` marks an option. Each topic page explains every option.
+
+```ts
+// Core (core.md, textures.md)
+const gpu = await sint3d.init(canvas, { dev: true });
+gpu.buffer({ label, wgsl, struct, usage: 'uniform' | 'storage', count? })   // built from a WGSL struct, written by field name
+   .write(row, { field: value })   .fill((row) => ({ all fields }))   await .read(row)   .version
+await gpu.drawKernel({ label, code, bindings, depth?, blend?, cullMode?, indices?, format?, samples? })
+await gpu.computeKernel({ label, code, bindings })
+gpu.texture({ label, source | (width, height, data), mips?, depth?, storage? })   // depth: a 3D texture; storage: compute kernels can write it
+gpu.sampler({ label, filter?, address?, anisotropy? })
+gpu.target({ label, width, height, format?, samples? })         // offscreen target: .view, .depthView, await .read()
+gpu.frame((frame) => { ... })                                   // frame.time, frame.dt, frame.index
+frame.compute(kernel, workgroups)
+frame.write(buffer, row, { field: value })                      // takes effect in command order
+const pass = frame.pass({ label, target?, clear?: [r, g, b, a], depth? });   pass.draw(kernel, vertices, instances?);   pass.end();
+gpu.canvas.width, gpu.canvas.height                             // the canvas size in pixels, readable outside the frame callback too
+
+// 3D (scene.md)
+sint3d.camera(gpu, { label, fovY, near, far, eye, target })     sint3d.views(gpu, { label, views: [{ ...camera options, viewport }] })
+sint3d.box(gpu, { label, size? })   sint3d.plane(...)   sint3d.geometry(gpu, { label, positions, normals?, uvs?, indices })
+await sint3d.mesh(gpu, { label, geometry, view, count? })       // .instances (model, color), .draw(pass)
+sint3d.mat4.multiply / translation / scaling / rotationX / rotationY / rotationZ / compose / lookAt / perspective
+
+// One page each
+await sint3d.sprites(gpu, { label, view, texture, count, sort? })           // .rows, .sort(frame), .draw(pass)
+await sint3d.model(gpu, { label, data: await sint3d.loadGlb(url), view })   // .draw(pass), .bounds, .transform
+await sint3d.splats(gpu, { label, data: await sint3d.loadPly(url), view })  // .sort(frame), .draw(pass), .rows
+sint3d.colorWgsl   sint3d.displayWgsl()   sint3d.blitWgsl
+// Structs to paste into WGSL: viewWgsl, vertexWgsl, instanceWgsl, spriteWgsl, splatWgsl, modelWgsl
+```
+
+## What you must know
+
+**Kernels and buffers**
+
+- A kernel is a complete piece of WGSL. `bindings` gives each `@group(0) @binding(n)` variable an object **by variable name**: a buffer, a camera, a `texture.view`, a sampler.
+- A buffer and the kernels that use it paste the same struct definition: keep the struct in one string and use it in both places (the `wgsl` of `gpu.buffer` only has to contain that struct). Write by field name, give vectors as lists of numbers, never compute offsets yourself. `bool` cannot go in a buffer; use `u32`.
+- Vertex data lives in storage buffers and the shader reads it with `@builtin(vertex_index)`. There are no vertex attributes.
+- The number given to `frame.compute` is a workgroup count: `Math.ceil(count / workgroup_size)`, and the shader checks its own bounds first.
+- After a compute kernel writes the `rows` of splats or sprites, do `rows.version++` so the sort runs again. Other buffers need nothing.
+- To change many rows every frame, write a compute kernel; to fill many rows once, use `fill` rather than calling `write` in a loop.
+- `buffer.write` takes effect before **all commands** of the frame. When one kernel needs different parameters within one frame (the time of each substep), call `frame.write` before each dispatch.
+
+**Passes and order**
+
+- A 3D pass takes `depth: 'clear'`. Your own draw kernels use `depth: 'test-write'` for opaque things and `depth: 'test'` with `blend` for transparent ones. A kernel with depth can only draw into a pass with depth.
+- First drawn, first down: opaque things first, then splats, sprites and anything transparent. Call `sort(frame)` before opening the pass.
+- `pass.end()` must be called.
+
+**Coordinates and colour**
+
+- Right-handed, Y up, a camera looks down its own −Z. Angles are radians, `fovY` included. Matrices are column-major. Counter-clockwise triangles face front.
+- Cameras have no `aspect`: the aspect ratio follows the pixels the view covers.
+- Texture coordinate (0, 0) is the top-left of the image. Textures made from images are premultiplied; pair them with `blend: 'premultiplied'`.
+- Colours are display-encoded (sRGB): what a fragment writes is what shows. Lighting has to be done in linear light; see [Colour](color.md).
+
+**Writing**
+
+- TypeScript with erasable syntax only (no `enum`, no `namespace`), and no `any`.
+- Type checking is strict: indexing an array gives a type that includes `undefined`. Write `list[i]!`, or use destructuring or `for...of`.
+- Write options inline as object literals at the call, so a misspelled option name is caught by the type check.
+- Every object has a `label`; errors are located by it. Pass `dev: true` to `init`.
+- Animate only with `frame.time` and `frame.dt`, never the wall clock or `Math.random()` (if you need randomness, use your own seeded generator), so every run looks the same.
+- WGSL reserved words cannot be identifiers. The ones people hit most often (tested in WebKit and Chrome, both refuse to compile): `smooth`, `filter`, `target`, `pass`, `ref`, `set`, `get`, `self`, `type`, `mod`, `final`, `shared`, `common`, `from`, `of`, `new`, `move`, `match`, `precise`, `resource`. When an identifier carries the engine's name, write it in full, `sint3d`: `sint` alone is a WebGPU format suffix (`rgba8sint`).
+- Errors are `Sint3dError`, in English, carrying the object's label; shader errors carry the line number and the source line. Fix what they say.
+- For anything the engine does not wrap, use native WebGPU on `gpu.device`.
+
+
+# Core: kernels, buffers, frames and passes
+
+A topic page of [the guide](api.md). Read it when you write your own draw and compute kernels. Textures and offscreen targets are in [Textures](textures.md).
+
+## The smallest draw kernel
+
+An example is one file, `main.ts`, and may use top-level `await`. The page gives it a canvas.
+
+```ts
+import * as sint3d from 'sint3d';
+
+const wgsl = /* wgsl */ `
+struct Params { tint: vec3f, angle: f32 }
+@group(0) @binding(0) var<uniform> params: Params;
+
+@vertex
+fn vertex(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {
+  var corners = array(vec2f(0.0, 0.7), vec2f(-0.6, -0.35), vec2f(0.6, -0.35));
+  let c = cos(params.angle);
+  let s = sin(params.angle);
+  let p = corners[index];
+  return vec4f(p.x * c - p.y * s, p.x * s + p.y * c, 0.0, 1.0);
+}
+
+@fragment
+fn fragment() -> @location(0) vec4f {
+  return vec4f(params.tint, 1.0);
+}
+`;
+
+const gpu = await sint3d.init(document.querySelector('canvas')!, { dev: true });
+const params = gpu.buffer({ label: 'params', wgsl, struct: 'Params', usage: 'uniform' });
+const triangle = await gpu.drawKernel({ label: 'triangle', code: wgsl, bindings: { params } });
+
+gpu.frame((frame) => {
+  params.write(0, { tint: [1, 0.5, 0.2], angle: frame.time });
+  const pass = frame.pass({ label: 'main', clear: [0, 0, 0, 1] });
+  pass.draw(triangle, 3);
+  pass.end();
+});
+```
+
+## Interface
+
+**`sint3d.init(canvas, { dev: true })` → `Promise<Gpu>`.** `dev` is dev mode: shader, pipeline and per-frame GPU errors all become `Sint3dError`, and draws and dispatches are counted. Turn it on in examples and during development.
+
+| `Gpu` member | Description |
+| --- | --- |
+| `buffer({ label, wgsl, struct, usage, count?, indirect? })` → `StructBuffer` | Builds a buffer from a WGSL struct. `usage` is `'uniform'` or `'storage'`; `count` is the number of rows, default 1. `indirect: true` means the buffer is also used as the arguments of indirect draws and indirect dispatches |
+| `drawKernel({ label, code, bindings?, ... })` → `Promise<DrawKernel>` | A draw kernel; options below |
+| `computeKernel({ label, code, bindings?, entry? })` → `Promise<ComputeKernel>` | A compute kernel. `code` has a `@compute` entry point. When one piece of WGSL has several `@compute` entry points, give the function name in `entry`; with only one, leave it out. Kernels with the same source and options share one pipeline: however many you build, it is compiled once |
+| `indices({ label, data })` → `Indices` | An index buffer. `data` is a `Uint16Array` or `Uint32Array` |
+| `target({ label, width, height, format?, samples? })` → `Target` | An offscreen target: draw into it with `frame.pass({ target })`, then bind `target.view` to another kernel as a texture. `format` defaults to the canvas format; use `'rgba16float'` to store colours above 1. `samples: 4` is 4× anti-aliasing |
+| `texture({ label, width, height, depth?, format?, mips?, storage?, data? })`, `texture({ label, source, format?, mips?, flipY? })` → `Texture` | A texture. With `depth` it is a 3D texture; with `storage: true` compute kernels can write it. See [Textures](textures.md) |
+| `sampler({ label, filter?, address?, anisotropy?, compare? })` → `GPUSampler` | A sampler. Defaults to linear filtering, clamped at the edges |
+| `frame(callback)` | Sets the per-frame callback and starts the frame loop. Everything a frame does goes in the callback |
+| `submit((frame) => { ... })` | Records commands once, without the frame callback, and submits them at once (returns synchronously). For one-off computation outside the frame loop; afterwards `await buffer.read()` gets the result directly |
+| `device`, `format`, `depthFormat`, `canvas` | The native device, the canvas colour format, the depth format, the canvas. The canvas size in pixels is `gpu.canvas.width`, `gpu.canvas.height`; use it to build offscreen targets outside the frame callback |
+| `snapshot()` | State you can `JSON.stringify`: the frame count, the draw count, the buffers built (with field offsets) and the kernels built (with what each variable is bound to), errors |
+| `check()`, `errors`, `stop()`, `step()`, `capture()` | Wait for the GPU to finish and throw any error caught; the list of errors; stop the frame loop; draw one frame by hand; draw one frame and read back the pixels |
+
+**Kernels.** A kernel is a complete piece of WGSL plus `bindings`: an object for each variable with `@group` and `@binding`, **by variable name**. The engine builds the pipeline and bind groups. Variables the entry points do not use can be left out. `kernel.bind({ name: newObject })` changes a binding.
+
+| What you can bind | How the shader declares it |
+| --- | --- |
+| `StructBuffer`, `usage: 'uniform'` | `var<uniform> x: MyStruct;` |
+| `StructBuffer`, `usage: 'storage'` | `var<storage, read> x: array<MyStruct>;`; use `read_write` to write it in a compute kernel |
+| A camera or view set (draw kernels only) | `var<uniform> view: Sint3dView;` |
+| A texture's `texture.view`, an offscreen target's `target.view`, a native `GPUTextureView` | `var image: texture_2d<f32>;`; read it with `textureLoad(image, vec2u(pixel), 0)`, or with a sampler, `textureSample(image, pick, uv)` |
+| A 3D texture's `texture.view` | `var cells: texture_3d<f32>;`; `textureSampleLevel(cells, pick, uvw, 0.0)` or `textureLoad(cells, vec3i(cell), 0)` |
+| The `texture.view` of a texture with `storage: true` (written in a compute kernel) | `var cells: texture_storage_3d<rgba16float, write>;` (`texture_storage_2d` for 2D), with the same format as the texture; write it with `textureStore(cells, cell, value)` |
+| An offscreen target's `target.depthView` | `var depth: texture_depth_2d;`; read it with `textureLoad` |
+| The result of `gpu.sampler()` | `var pick: sampler;` (`sampler_comparison` when `compare` was given). The variable cannot be named `smooth`: it is a WGSL reserved word (tested: WebKit and Chrome both refuse to compile it) |
+| A native `GPUBuffer` | The matching type |
+
+The WGSL of the buffer and of the kernel must contain the same struct definition: write the struct in one string and paste it into both. The `wgsl` of `gpu.buffer` only has to contain the definition of that struct; it need not be a whole kernel.
+
+When two kernels use the same buffer, each writes its own declaration: `var<storage, read_write>` in the compute kernel, `var<storage, read>` in the draw kernel (vertex and fragment stages cannot write storage buffers). So that is two pieces of WGSL that share the string holding the struct; the variable names may differ, and each kernel's `bindings` uses its own name.
+
+| `drawKernel` option | Description |
+| --- | --- |
+| `depth` | `'none'` (default, for passes without depth). In a pass with depth: `'test-write'` for opaque things, `'test'` tests without writing, `'always'` neither tests nor writes |
+| `blend` | Left out, the kernel overwrites. `'alpha'`: source colour × source alpha + destination × (1 − source alpha); `'premultiplied'`: source colour + destination × (1 − source alpha); `'additive'`: source colour + destination, ignoring alpha. Or a native `GPUBlendState`. With several colour targets that each blend their own way, give a list, with `undefined` for a target that does not blend |
+| `cullMode` | `'none'` (default), `'back'`, `'front'`. Counter-clockwise is front |
+| `indices` | Give the result of `gpu.indices()` to draw indexed: `@builtin(vertex_index)` gets the value from the index buffer, and the `count` of `pass.draw` is the number of indices. 16-bit or 32-bit follows the type of `data`; nothing else to declare |
+| `format`, `samples` | Default: the canvas format, 1. A kernel that draws into an offscreen target must match the target; if it does not, `pass.draw` throws and says how to fix it. When the pass has several colour targets, `format` is a list, one entry per target |
+| `topology`, `vertexEntry`, `fragmentEntry` | Default: `'triangle-list'`, the only entry point in the shader |
+
+**`frame`, the argument of the frame callback**
+
+| Member | Description |
+| --- | --- |
+| `time`, `dt`, `index` | Seconds since the first frame, seconds since the previous frame, the frame number. Animate only with these. Under a test harness that injects time, `dt` is always 1/60; with the engine's own frame loop, `dt` is 0 on frame 0 |
+| `pass({ label, target?, clear?, depth?, depthFrom? })` → `Pass` | Opens a pass that draws onto the canvas, or into an offscreen target when `target` is given. `clear` defaults to `[0, 0, 0, 1]`; `'keep'` keeps what is there. `depth` left out means no depth; `'clear'` has depth; `'keep'` carries on the depth of earlier passes on the same target; `'read'` carries it on, read-only (see "Reading depth as a texture" in [Textures](textures.md)). `depthFrom: otherTarget` borrows the depth of another target (both targets must be the same size), together with `depth: 'keep'` or `'read'`: draw into A first, then test against A's depth while drawing into B |
+| `compute(kernel, x, y?, z?)` | Dispatches a compute kernel. The numbers are workgroup counts: `Math.ceil(elementCount / workgroup_size)`; the shader must check its own bounds. When only the GPU knows the count, give `x` as `{ buffer, offset? }`: an `indirect: true` buffer holding three `u32`. Cannot be called while a pass is open |
+| `write(buffer, row, values)` | Writes one row by field name, only the fields given, like `buffer.write`, but takes effect in this frame's command order: dispatches and passes after it read the values written here. Use it when one kernel needs several sets of parameters in one frame; see "Changing parameters within a frame" below. Cannot be called while a pass is open |
+| `width`, `height`, `encoder`, `view` | The canvas size in pixels; the native command encoder and the canvas view |
+
+| `Pass` member | Description |
+| --- | --- |
+| `draw(kernel, count, instanceCount?)` | `count` is the number of vertices, or of indices when the kernel has indices. The shader uses `@builtin(vertex_index)` and `@builtin(instance_index)`. A kernel bound to a view set draws once per view, and each view counts as one draw. When only the GPU knows the count, give `count` as `{ buffer, offset? }`: an `indirect: true` buffer holding the indirect draw arguments |
+| `end()` | Must be called when drawing is done. Within one pass, first drawn, first down: opaque things first (`'test-write'`), transparent ones after (`'test'` with `blend`) |
+| `gpu`, `width`, `height` | The native pass encoder; the target size in pixels |
+
+**`StructBuffer`**
+
+| Member | Description |
+| --- | --- |
+| `write(index, values)` | Writes row `index` by field name. Only the fields given are written. Called outside the frame callback, it takes effect at once; called inside the frame callback, it takes effect before all of this frame's commands, and if you write several times in one frame only the last write counts (for command order use `frame.write`). A new buffer is all zeros |
+| `await read(index)` | Reads row `index` back, in the same shape `write` takes: `(await total.read(0)).count`. Results written by compute kernels can be read too. The type is `FieldValues`: scalars are numbers, vectors are number arrays; to use one, write `(row.position as number[])[0]!`. In an example, do checks before `gpu.frame()` and `throw` when one fails, so that the run fails |
+| `await download(first?, count?)` | Reads a number of rows as raw bytes into an `ArrayBuffer`, all rows by default. The reverse of `upload` |
+| `fill((index) => values, first?, count?)` | Writes many rows at once, all rows by default; every field of each row must be given. Use it for many rows instead of calling `write` in a loop |
+| `upload(data, first?)` | Uploads one block of bytes already packed in the layout. For writing millions of rows at once; read the offsets from `layout` |
+| `version` | Goes up by one on each `write`, `fill` and `upload`. When a compute kernel writes the buffer the engine does not know, so do `buffer.version++` yourself; only then do the things that depend on it (the sort of splats and sprites) run again. A buffer read only by your own kernels needs nothing |
+| `destroy()` | Releases it. Writing after that throws. Calling it inside the frame callback is fine: the engine releases it only after this frame is submitted |
+| `gpu`, `layout`, `stride`, `count` | The native `GPUBuffer`, the offset of each field, bytes per row, the number of rows. For the layout without building a buffer: `sint3d.parseStruct(wgsl, structName)` |
+
+How to give field values: a scalar is a number; a vector is a list of numbers; a matrix is a column-major list of numbers without padding (`mat3x3f` takes 9 numbers); `array<T, N>` is a list of N items, such as `[[1, 0, 0, 1], [0, 1, 0, 1]]`; a nested struct is an object. Plain arrays and `Float32Array` both work.
+
+**Destroying.** Buffers, kernels, index buffers, offscreen targets, textures, geometry, meshes, splats, sorts and cameras all have `destroy()`. Composite objects destroy what they built themselves: `splats.destroy()` releases `rows` too, `mesh.destroy()` leaves the geometry alone. Call it when you change scenes, or the GPU memory is not given back.
+
+**Changing parameters within a frame.** `buffer.write` goes through a write on the queue, which is done before this frame's commands: write the same uniform several times in one frame and every dispatch reads the last value. To give each dispatch a different value, call `frame.write` before the dispatch:
+
+```ts
+gpu.submit((frame) => {
+  for (let i = 0; i < 150; i++) {                        // warm up 150 steps in one submit
+    frame.write(params, 0, { time: i * DT, dt: DT });
+    frame.compute(advect, groups);
+  }
+});
+```
+
+Each `frame.write` is a copy placed between commands. On an Apple M4 one costs about 26 µs (the same in WebKit and Chrome; 128 writes in one frame added 3.4 ms), so a few writes per frame do not matter. For hundreds of **fixed** parameter sets per frame (for example a range per slice or per constraint group), build one uniform buffer and one kernel per set (kernels with the same source share a pipeline), so the bindings are built only once; the cloth add-on (`sint3d/addons/cloth`) works this way. While a pass is open you cannot call `frame.write` or `frame.compute`: it throws and tells you to call `pass.end()` first. It also throws when a pass has not been ended by the time the frame callback returns.
+
+`gpu.submit()` also advances `frame.index` by one: if you warmed up with it before the frame loop starts, `frame.index` in the frame callback does not start from 0; to count frames, keep your own count.
+
+## Errors
+
+Everything the engine throws is a `Sint3dError`, in English; `kind` is the source (`usage`, `shader`, `pipeline`, `validation` and so on) and `label` is the label of the object at fault. Shader errors carry the line number and the source of that line with two lines either side, counting lines from the start of the WGSL string. For anything the engine does not wrap, use native WebGPU on `gpu.device`, and remember to give it a `label`.
+
+## Rules: buffers and structs
+
+- The layout of a buffer is parsed from the WGSL struct, and you write by field name. Do not compute offsets and padding yourself, and do not hand-write a `Float32Array` to push into a uniform.
+- Supported field types: `f32`, `i32`, `u32`, all vectors and matrices, fixed-size arrays, nested structs, `alias`, `@align` and `@size`. An array length can be an integer literal, or a `const` written as an integer literal in the source.
+- `bool` cannot go in a buffer; use `u32`.
+- An array with a runtime length has no fixed layout: build the buffer from the element struct plus `count`, and write `array<MyStruct>` in the shader.
+- Vertex data also lives in storage buffers, and the shader reads it with `@builtin(vertex_index)`. There are no vertex buffers and no vertex attributes: data has only one home, a buffer laid out by a struct.
+- A buffer and the kernels that use it must paste the same struct definition. If the definitions differ, building the kernel throws. Each of the engine's own structs has an exported piece of WGSL: `sint3d.viewWgsl`, `vertexWgsl`, `instanceWgsl`, `splatWgsl`, `sortWgsl`; the add-ons' are `sphereWgsl`, `flipParticleWgsl`.
+- To change many rows every frame, write a compute kernel; do not loop `write` on the CPU. To fill many rows once, use `fill`.
+- **In a uniform, the element stride of an array must be a multiple of 16 bytes** (tested). With `array<f32, 5>` in a uniform struct, WebKit refuses to compile and Chrome 159 accepts it. Write for WebKit: change it to `array<vec4f, N>`, or put it in a storage buffer.
+
+## Rules: frames and time
+
+- Everything a frame does goes in the callback of `gpu.frame()`: `frame.compute()` dispatches computation, `frame.pass()` opens a pass, `pass.draw()` draws, `pass.end()` finishes the pass. The engine submits after the callback returns.
+- The number given to a dispatch is the workgroup count, not the element count. The shader must start by returning when `id.x >= count`.
+- A kernel with depth can only draw into a pass with depth, and the other way round; a mismatch throws and says how to fix it.
+- A camera's aspect ratio follows the pixels its view covers on the canvas; in split screen each view gets its own, with no stretching. There is no `aspect` option.
+- Animate only with `frame.time` and `frame.dt`. Do not use `performance.now()`, `Date.now()` or `Math.random()`: in a test run time is injected, and with the wall clock or random numbers the screenshots will not match the baseline images. If you need random numbers, use your own seeded generator.
+- The canvas size in pixels is set by the page; the engine does not change it.
+
+
+# Textures: 3D textures, samplers, offscreen targets, read-back
+
+A topic page of [the guide](api.md).
+
+## Textures and samplers
+
+```ts
+const image = gpu.texture({ label: 'image', source: await sint3d.loadImage('badge.png'), mips: true });
+const pick = gpu.sampler({ label: 'pick', address: 'repeat', anisotropy: 8 });
+const kernel = await gpu.drawKernel({ label: 'quad', code: wgsl, bindings: { image: image.view, pick }, blend: 'premultiplied' });
+// WGSL: @group(0) @binding(0) var image: texture_2d<f32>;  @group(0) @binding(1) var pick: sampler;
+//       in the fragment shader: textureSample(image, pick, uv)
+```
+
+| Export | Description |
+| --- | --- |
+| `gpu.texture({ label, width, height, format?, mips?, data? })` | Built from bytes. `format` defaults to `'rgba8unorm'`. `data` is the pixels of level 0, row by row from the top; `rgba8unorm` is 4 bytes per pixel, given as a `Uint8Array`; float formats take a `Float32Array`, one number per channel (for 16-bit float formats the engine converts to half precision). The size need not be a power of 2. Build cube maps with `gpu.device` |
+| `depth: layers`, `storage: true` | A 3D texture; a texture that compute kernels can write. See "3D textures and compute kernels that write textures" below |
+| `gpu.texture({ label, source, format?, mips?, flipY? })` | Built from an image, taking the image's size. `source` is the result of `sint3d.loadImage(url)`, or a canvas (`HTMLCanvasElement`, `OffscreenCanvas`), a video, `ImageData`. **Images with an alpha channel are stored premultiplied**; draw them with `blend: 'premultiplied'`. Texture coordinate (0, 0) is the top-left of the image; `flipY: true` flips it upside down |
+| `mips: true` | Builds mipmaps, recomputed automatically after each `write` and `copy`. Textures seen shrunk (the ground, distant objects) flicker without them. Needs an 8-bit format (including `'rgba8unorm-srgb'`) or a 16-bit float format. With mipmaps on an atlas, leave a few transparent pixels between cells, or neighbouring cells bleed into each other when shrunk |
+| `format` | What you sample is what was stored. For colour textures whose linear-light values you need in the shader (for lighting), use `'rgba8unorm-srgb'`; images with partial transparency are the exception, see [Colour](color.md) |
+| `texture.write(data, { x, y, width, height }?)`, `texture.copy(source, { flipY }?)` | Change pixels: the whole texture or a region; copy from an image, a canvas, or the current frame of a video (the size must match). For a region of a 3D texture also give `z` and `depth` (the first layer and the number of layers; default layer 0, 1 layer) |
+| `texture.view`, `width`, `height`, `depth`, `mips`, `gpu`, `read()`, `destroy()` | The view to bind in shaders; the size (`depth` is 1 for 2D); the number of mip levels; the native texture; read-back; release |
+| `gpu.sampler({ label, filter?, address?, anisotropy?, compare? })` | `filter` defaults to `'linear'` (linear for magnifying, minifying and between levels; a 3D texture interpolates in all three directions); `'nearest'` takes the nearest pixel. `address` defaults to `'clamp-to-edge'`; tile with `'repeat'`; for different modes across and down give `[u, v]`, for a 3D texture `[u, v, w]` (across, down, layer). `anisotropy` takes 4 to 16: surfaces seen at a slant look sharper; the texture needs `mips`. With `compare` it is a comparison sampler, used on depth textures with `textureSampleCompare`. Samplers need no destroying |
+| `sint3d.loadImage(url)` → `Promise<ImageBitmap>` | Downloads and decodes PNG, JPEG, WebP |
+
+`r32float`, `rgba32float` and depth cannot be filtered linearly: read them with `textureLoad`, not with a sampler.
+
+## 3D textures and compute kernels that write textures
+
+Volumes (distance fields, smoke, fog, noise volumes) go in 3D textures: give `depth` the number of layers. For a compute kernel to write a texture, add `storage: true`; the same goes for 2D textures.
+
+```ts
+const cells = gpu.texture({ label: 'cells', width: 32, height: 32, depth: 32, format: 'rgba16float', storage: true });
+const fill = await gpu.computeKernel({ label: 'fill', code: fillWgsl, bindings: { cells: cells.view } });
+const draw = await gpu.drawKernel({ label: 'draw', code: drawWgsl, bindings: { cells: cells.view, pick: gpu.sampler({ label: 'pick' }) } });
+// every frame: frame.compute(fill, 32 / 4, 32 / 4, 32 / 4);  then open a pass and pass.draw(draw, 3)
+```
+
+```wgsl
+// The kernel that writes: declare it as texture_storage_3d<format, write>, with the same format as the texture
+@group(0) @binding(0) var cells: texture_storage_3d<rgba16float, write>;
+@compute @workgroup_size(4, 4, 4)
+fn fill(@builtin(global_invocation_id) id: vec3u) {
+  if (any(id >= textureDimensions(cells))) { return; }
+  let p = (vec3f(id) + 0.5) / vec3f(textureDimensions(cells));   // texture coordinate of the voxel centre, all three from 0 to 1
+  textureStore(cells, id, vec4f(length(p - 0.5) - 0.3, 0.0, 0.0, 1.0));
+}
+// The kernel that reads: declare it as texture_3d<f32>
+@group(0) @binding(1) var cells: texture_3d<f32>;
+@group(0) @binding(2) var pick: sampler;
+//   textureSampleLevel(cells, pick, uvw, 0.0)   interpolates in all three directions; textureSample also works in a fragment shader
+//   textureLoad(cells, vec3i(cell), 0)           reads by cell, without interpolation
+```
+
+- **Formats.** The writable formats are `rgba8unorm`, `rgba16float`, `r32float`, `rg32float`, `rgba32float` and several integer formats. There are no one- or two-channel 8-bit and 16-bit formats (for one channel, use a four-channel format too). If you also need linear filtering, use `rgba16float` or `rgba8unorm`. 32-bit float formats cannot be filtered, only read with `textureLoad`; they are precise, and suit quantities read only by cell, such as pressure. A 3D texture whose data comes only from the CPU, and that no kernel writes, is not limited this way: `r8unorm` and `r16float` both work.
+- **No reading and writing at once.** One kernel cannot both read and write the same texture. For a simulation that goes back and forth, build two textures and two kernels (the same source with the bindings swapped, sharing the pipeline): one reads A and writes B, the other reads B and writes A, dispatched in turn. Several entry points can live in one piece of WGSL; each kernel picks its entry point with `entry` and binds only the variables that entry point uses.
+- **Dispatch.** The three numbers of `frame.compute(kernel, x, y, z)` are the workgroup counts in each direction; the shader starts by returning when `any(id >= size)`.
+- **Data order.** `data`, `write()` and `read()` all go layer after layer, each layer row by row: voxel (x, y, z) starts at `((z * height + y) * width + x) * channels`. The result of `read()` carries `depth`.
+- **Not available.** A 3D texture cannot have `mips` and cannot be built from an image; a texture with `storage: true` cannot have `mips`. To draw a volume, use a full-screen kernel that marches along the view ray: the ray starts at `view.eye` and its direction comes from `view.proj` and `view.view`. In the fragment shader, with `position` the `@builtin(position)`:
+
+```wgsl
+let ndc = vec2f((position.x - view.viewport.x) / view.viewport.z * 2.0 - 1.0, 1.0 - (position.y - view.viewport.y) / view.viewport.w * 2.0);
+let inCamera = vec3f(ndc.x / view.proj[0][0], ndc.y / view.proj[1][1], -1.0);
+let dir = normalize(transpose(mat3x3f(view.view[0].xyz, view.view[1].xyz, view.view[2].xyz)) * inCamera);
+```
+
+## Offscreen targets
+
+**Offscreen target `Target`.** `width`, `height`, `format`, `samples`, `view` (the view of the colour texture), `depthView` (the view of the depth texture), `texture`, `read()` (reads back the colour), `resize(width, height)` (rebuilds it; afterwards bind it again with `kernel.bind({ image: target.view })`), `destroy()`. To draw it onto the canvas: `gpu.drawKernel({ label, code: sint3d.blitWgsl, bindings: { image: target.view } })`, and in the canvas pass `pass.draw(thatKernel, 3)`: a pixel-for-pixel copy, so both sides must be the same size. When a camera draws into a target whose size differs from the canvas, give `size: [target.width, target.height]` when building the camera.
+
+**Several colour targets in one pass.** `frame.pass({ target: [a, b], depth: 'clear' })`: the targets must have the same size and the same sample count; depth uses the first target's. The kernel that draws into them takes `format: [a.format, b.format]`, and its fragment shader returns a struct: the `@location(0)` field goes into the first target, `@location(1)` into the second. Give one colour in `clear` to clear them all to it, or a list to clear each to its own: `clear: [[0, 0, 0, 1], [0, 0, 0, 0]]`.
+
+**Reading depth as a texture.** After a pass with depth has drawn into a target, `target.depthView` can be bound to another kernel: in the shader `var depth: texture_depth_2d;` (`texture_depth_multisampled_2d` for a target with `samples: 4`); `textureLoad(depth, vec2u(pixel), 0)` gives 0 (nearest) to 1 (farthest), and the distance to the camera is `near * far / (far - d * (far - near))`. A pass that is writing this depth cannot read it at the same time. To both depth-test against it and read it (soft particles, decals), give the pass `depth: 'read'`; the kernels in that pass can only be `depth: 'test'` or `'always'`.
+
+**Writing your own full-screen kernel** (post-processing, compositing). One triangle that covers the whole screen, `pass.draw(kernel, 3)`; when the pass has depth, give the kernel `depth: 'always'`.
+
+```wgsl
+@group(0) @binding(0) var image: texture_2d<f32>;
+@vertex
+fn vertex(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {
+  return vec4f(f32(index & 1u) * 4.0 - 1.0, f32(index >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+}
+@fragment
+fn fragment(@builtin(position) position: vec4f) -> @location(0) vec4f {
+  let uv = position.xy / vec2f(textureDimensions(image));    // 0 to 1, origin at the top-left
+  return textureLoad(image, vec2u(position.xy), 0);          // read by pixel when the sizes match; to scale, use a sampler: textureSample(image, pick, uv)
+}
+```
+
+## Read-back
+
+**Read-back.** It is all asynchronous and waits for the GPU. Use it for debugging, tests and getting a result once; do not read every frame. You get the contents at the moment of the call; called inside the frame callback, you get the contents after this frame is submitted.
+
+| Call | Gives |
+| --- | --- |
+| `await buffer.read(index)`, `await buffer.download(first?, count?)` | The fields of one row; the bytes of several rows |
+| `await target.read()`, `await texture.read()` | `{ width, height, depth, channels, data }`, row by row from the top, layer after layer for 3D textures. 8-bit formats give a `Uint8Array` (`bgra` already reordered to RGBA), float formats a `Float32Array`. Pixel (x, y) starts at `(y * width + x) * channels` |
+| `await gpu.capture(time, dt)` | Draws one frame and reads back the canvas |
+
+## Rules
+
+- Texture coordinate (0, 0) is the top-left of the image, and pixels go row by row from the top. Read-back uses the same order.
+- Textures made from images with an alpha channel are stored premultiplied; pair them with `blend: 'premultiplied'`. The reason (tested): WKWebView only gives premultiplied bytes when it decodes an image, so the only way for WebKit and Chrome to agree is to premultiply in both. To keep the alpha channel as it is (to store data in it), give your own bytes with `data`.
+- With the default format, what is stored is what is sampled, with no sRGB decoding: an unlit kernel that writes it straight out is right. For colour textures that will be lit, use `'rgba8unorm-srgb'`; sampling then gives linear-light values.
+- Do not name a sampler variable `smooth`: it is a WGSL reserved word, and WebKit and Chrome both refuse to compile it.
+- Depth textures, `r32float` and `rgba32float` cannot be filtered linearly; use `textureLoad`. Sampling one with a filtering sampler bound gives a bind group validation error when the kernel is built.
+- One depth cannot be both written and read in the same pass. To test against it without writing and also read it, give the pass `depth: 'read'`.
+- The texture view must match the declaration in the shader: a 3D texture with `texture_3d`, `texture_storage_*` with a texture that has `storage: true` and the same format. A mismatch throws when the kernel is built and says which side to change.
+- Read-back is asynchronous and gives the contents at the moment of the call (called inside the frame callback, the contents after this frame is submitted). In an example, do checks before `gpu.frame()`: a test run draws its frames back to back and then takes the screenshot, so a check whose result only arrives after the frame loop has started comes too late.
+
+
+# Scene: cameras, view sets, geometry, meshes, matrices
+
+A topic page of [the guide](api.md).
+
+## Cameras and view sets
+
+| Export | Description |
+| --- | --- |
+| `sint3d.camera(gpu, { label, fovY, near, far, eye, target, up?, size? })` | One camera. `fovY` is the vertical field of view, in **radians**. Right-handed, Y up. These are all the options; there is no `aspect`: the aspect ratio follows the pixels this view covers, with no stretching. `up` defaults to `[0, 1, 0]`; there is no need to change it even when looking straight up or straight down: then the right of the picture is world +X (looking down, the top of the picture is world −Z). `eye`, `target`, `up` are lists of numbers `[x, y, z]`. When the camera covers only part of the canvas, also give `viewport` (as in a view set). `size` is the pixel size `[width, height]` of the target it draws into, by default the canvas; give it when drawing into an offscreen target of a different size |
+| `sint3d.views(gpu, { label, views: [...], size? })` | A view set: each item is the camera options plus `viewport: [x, y, width, height]`, each a fraction from 0 to 1, origin at the top-left. The items have no `label`. Views may face different directions (only splats and sprites with sorting on need them to face the same way) |
+| `shift: [x, y]` in the camera options | Lens shift (off-axis projection): moves the whole picture, in units of half a viewport, x to the right, y up. For camera arrays and stereo: all cameras face the same way; move `eye` and `target` sideways together by d, then give `shift: [d × f / D, 0]` so that the plane at distance D from the camera lines up in every view. f is `1 / tan(fovY / 2) / aspect`, where aspect is the width over the height of this view's own pixels; D is measured along the view direction; d is positive towards the camera's right |
+| `views.parallel` | Whether all views face the same way. If they do, splats share one sort |
+| `camera.set(index, { eye, target, ... })` | Changes view `index`; give only what changes. A camera's `index` is 0; view sets use `set(i, ...)` the same way |
+| `camera.resize()`, `camera.resize(width, height)` | Call it after the pixel size of the canvas or of the offscreen target changes; the aspect ratio is recomputed. With no arguments it follows the canvas |
+| `camera.buffer` | The uniform buffer of the view. Bind it when a compute kernel needs to read the camera |
+| `sint3d.viewWgsl` | The definition of `Sint3dView`, to paste into WGSL. Fields: `viewProj`, `view`, `proj` (`mat4x4f`), `eye: vec3f`, `near`, `far`, `viewport: vec4f` (pixels), `index: u32` |
+
+Clip coordinates are `view.viewProj * vec4f(worldPosition, 1.0)`. `view.view` is world to camera, `view.proj` is camera to clip (a standard perspective). To draw your own camera-facing quads: the camera's right and up in world space are `vec3f(view.view[0].x, view.view[1].x, view.view[2].x)` and `vec3f(view.view[0].y, view.view[1].y, view.view[2].y)`; add them, multiplied by each corner's offset, to the centre.
+
+## Geometry and meshes
+
+| Export | Description |
+| --- | --- |
+| `sint3d.box(gpu, { label, size? })`, `sint3d.plane(gpu, { label, size? })` | A box centred at the origin, `size` its edge lengths `[x, y, z]`, default `[1, 1, 1]`; a rectangle in the XZ plane centred at the origin, normal +Y, `size` is `[width, depth]`, default `[1, 1]`. Both have texture coordinates from 0 to 1 on each face; to tile, multiply by the repeat count in the shader |
+| `sint3d.geometry(gpu, { label, positions, normals?, uvs?, indices })` | Your own vertex data: `positions` and `normals` 3 numbers per vertex, `uvs` 2 per vertex, all flat number arrays or `Float32Array`; `indices` one triangle per three, a number array or a typed array. Counter-clockwise triangles face front. For flat faces, give each face its own vertices |
+| A geometry's `vertices`, `indices` | The vertex storage buffer, the index buffer. The number of indices is `indices.count` |
+| `sint3d.vertexWgsl` | `Sint3dVertex { position: vec3f, normal: vec3f, uv: vec2f }`. In your own draw kernel declare `var<storage, read> vertices: array<Sint3dVertex>;`, read `vertices[vertex_index]`, add `indices: geometry.indices` to the options, and draw with `pass.draw(kernel, geometry.indices.count)` |
+| `sint3d.mesh(gpu, { label, geometry, view, count?, cullMode?, format?, samples? })` → `Promise<Mesh>` | An unlit mesh, drawn `count` times (default 1). Each copy is one `color` throughout and every face is equally bright, so edges do not show (for shading, write your own kernel; see [Colour](color.md)). It writes depth, so it hides splats and sprites drawn after it. `cullMode` defaults to `'back'`. `view` is a camera or a view set. It must be drawn in a pass with depth. When drawing into an offscreen target, give the target's `format` and `samples`. For ten thousand copies or more, for culling and levels of detail, or for skinned animation, use the swarm add-on ([Add-ons](addons.md)) |
+| `mesh.instances` | The instance data, a `StructBuffer` (storage); each row is `model` (model to world) and `color`, starting as the identity transform and white. Change it with `write` or `fill`, or bind it in a compute kernel and write it there |
+| `mesh.draw(pass)`, `mesh.count` | Draws; how many rows are drawn |
+| `sint3d.instanceWgsl` | `Sint3dInstance { model: mat4x4f, color: vec4f }` |
+
+**`sint3d.mat4`.** A column-major `Float32Array(16)`: `identity()`, `multiply(a, b, ...)` (the rightmost applies first), `translation([x, y, z])`, `scaling(number or [x, y, z])`, `rotationX/Y/Z(radians)`, `compose(translation, quaternion [x, y, z, w], scale)`, `perspective(fovY, aspect, near, far)`, `lookAt(eye, target, up?)`.
+
+
+# Colour: lighting, tone mapping, post-processing
+
+A topic page of [the guide](api.md).
+
+The numbers on the canvas are display-encoded values (sRGB). Every colour in the engine is given this way, and blending happens in this space too. Unlit kernels need not care. Lit kernels convert to linear light in the fragment shader, compute, and convert back:
+
+```ts
+const wgsl = `${sint3d.colorWgsl} ...
+  let base = sint3dToLinear(instance.color.rgb) * textureSample(image, pick, uv).rgb;  // the texture is 'rgba8unorm-srgb', so the sample is already linear light
+  let light = base * (ambient + sun * max(dot(n, toSun), 0.0)) + emission;             // may be above 1
+  return vec4f(sint3dToDisplay(sint3dTonemapNeutral(light)), 1.0);`;
+```
+
+| Export | Description |
+| --- | --- |
+| `sint3d.colorWgsl` | Functions to paste into kernels: `sint3dToLinear(vec3f)` display-encoded to linear light; `sint3dToDisplay(vec3f)` the reverse; `sint3dTonemapNeutral(vec3f)` tone mapping (Khronos PBR Neutral: values below 0.76 pass through unchanged, highlights roll off towards white, colour textures keep their colours); `sint3dTonemapAces(vec3f)` (more contrast, mid-tones shift); `sint3dToLinearPremultiplied(vec4f)` a premultiplied texture value to a premultiplied linear value |
+| `sint3d.displayWgsl(tonemap?)` | The source of a full-screen kernel that tone-maps and encodes a linear-light float target onto the canvas. `tonemap` is `'neutral'` (default), `'aces'` or `'none'`. Used like `blitWgsl`: `bindings: { image: hdr.view }`, `pass.draw(thatKernel, 3)`; when the pass has depth, give the kernel `depth: 'always'` |
+
+Magnitudes: ambient light around 0.2 and a directional light around 1.5 are a safe start. Neutral passes values below 0.76 through unchanged, so most pixels have to come out within 1 for the picture not to wash out.
+
+For post-processing (bloom and the like), take the second path: the lit kernels use `format: 'rgba16float'` and write linear-light values into a float target; `displayWgsl` draws it onto the canvas; splats and sprites are then drawn in the canvas pass, `frame.pass({ depth: 'read', depthFrom: hdr })`. Splats cannot be drawn into a linear-light target (the blending space is wrong and quality drops to 25 dB). Write the post-processing kernels yourself (the full-screen triangle template is in [Textures](textures.md)); the last step is `sint3dToDisplay(sint3dTonemapNeutral(x))`. When the built-in unlit mesh also draws into the float target, give it `format: 'rgba16float'`; its `color` must then be a linear-light value, converted on the CPU: `c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4`.
+
+## Rules
+
+Both paths have been built for the same scene and give the same picture (differing by at most 1 level).
+
+- **The numbers on the canvas are display-encoded values** (the sRGB transfer function), and blending happens in this space. Every colour in the engine is given this way: the clear colour, the `color` of mesh instances, the `color` of sprites, the `color` of splats, and texture samples when unlit.
+- **Splats blend only in display-encoded space**, the way they were trained. Blending in linear light was measured: against reference images it dropped from 52.7 dB to 26.4 dB and from 51.0 to 25.2 dB on two test scenes, so there is no option for it.
+- **Lit kernels** convert in the fragment shader themselves: the base colour through `sint3dToLinear()` (or use `'rgba8unorm-srgb'` for textures), compute in linear light, and at the end write out `sint3dToDisplay(sint3dTonemapNeutral(light))`. The functions are in `sint3d.colorWgsl`.
+- **For post-processing** (bloom and other work that must happen in linear light): the lit kernels write linear-light values into an `rgba16float` target; after post-processing, `sint3d.displayWgsl()` maps it onto the canvas; splats and sprites are then drawn onto the canvas, with the pass given `depth: 'read', depthFrom: thatTarget`. Splats and sprites do not go through post-processing.
+- Draw opaque things first, writing depth; then splats and sprites (depth test only, no depth write).
+- The cost: transparent meshes and sprites blend in display-encoded space, which is not physically correct blending; the same as web pages and most 2D compositors.
+- For images with partial transparency that will be lit, do not use `'rgba8unorm-srgb'`: textures from images are premultiplied, hardware decoding does not take premultiplication into account, and the semi-transparent edges come out dark. Use the default format and apply `sint3dToLinearPremultiplied()` after sampling.
+- A float target is not the same as linear light: the space a target holds depends on what is written into it. When splats are compared against reference images they are drawn into an `rgba16float` target, which still holds display-encoded values, only not clamped to 1 before blending.
+- Not done: wide gamut (Display P3) and HDR display output; the canvas is always sRGB.
+
+
+# Transparent sprites
+
+A topic page of [the guide](api.md).
+
+One row is one textured rectangle: captions, labels, decals, glows, smoke. Draw opaque things first, then sprites. Opaque things hide sprites; sprites do not write depth themselves.
+
+```ts
+const atlas = gpu.texture({ label: 'atlas', source: await sint3d.loadImage('/path/atlas.png'), mips: true });
+const cloud = await sint3d.sprites(gpu, { label: 'cloud', view: camera, texture: atlas, count: 100, sort: true });
+cloud.rows.write(0, { position: [0, 1, 0], size: [1, 1], color: [1, 0.5, 0.2, 0.8] });
+
+gpu.frame((frame) => {
+  cloud.sort(frame);                                     // only needed with sort on; call it before opening the pass
+  const pass = frame.pass({ label: 'main', depth: 'clear' });
+  box.draw(pass);
+  cloud.draw(pass);
+  pass.end();
+});
+```
+
+| Export | Description |
+| --- | --- |
+| `sint3d.sprites(gpu, { label, view, texture, count, sampler?, facing?, blend?, sort?, depth?, format?, samples? })` → `Promise<Sprites>` | `view` takes a camera or a view set. `texture` takes a texture or a texture view (such as `target.view`). Its colours must be premultiplied: textures made from images already are; for a texture made from `data` bytes, multiply the colour by the alpha yourself before storing it. `facing` defaults to `'camera'`: the sprite always faces the camera, with the top edge of the texture towards the camera's up, so text reads upright. `'world'`: the sprite is placed in the world by each row's `rotation` (caption boards, decals on the ground). `blend` defaults to `'premultiplied'`; glows use `'additive'` (what is added is the texture colour times `color`, and the opacity of `color` still multiplies into the brightness). `depth` defaults to `'test'`; `'none'` draws into a pass without depth |
+| `sort: true` | Sorts far to near on the GPU every frame before drawing. Overlapping translucent sprites need it, otherwise far ones cover near ones; `'additive'` does not need it. With it on, call `sprites.sort(frame)` every frame before opening the pass; when the camera and the data have not changed, it does nothing. All views in a view set must have the same orientation. Without it, rows are drawn in row order |
+| `sprites.rows`, `sint3d.spriteWgsl` | The data, one `Sint3dSprite { position: vec3f, angle: f32, size: vec2f, uv: vec4f, color: vec4f, rotation: vec4f }` per row, 80 bytes. `position` is the centre. `angle` is a counter-clockwise turn within the sprite's own plane, in radians. `size` is width and height (world units); if either is 0, the row is not drawn. `uv` is which part of the texture to use, `[top-left x, y, width, height]` (0 to 1); atlases work through it. `color` is a colour multiplied in (not premultiplied) plus opacity. `rotation` is used only with `facing: 'world'`: a unit quaternion x y z w. `[0, 0, 0, 1]` stands in the XY plane with the front facing +Z (the texture reads correctly from the +Z side; the back is drawn too and is mirrored when seen from behind). Lying flat on the ground, front up, is `[-0.7071, 0, 0, 0.7071]`. A new row has size 0, the whole texture, opaque white and no rotation; write only the fields you change. After writing rows with a compute kernel, do `rows.version++` so the sort runs again (`write` and `fill` do it themselves). For tens to hundreds of rows, `fill` on the CPU every frame is fine |
+| `sprites.draw(pass)`, `count`, `kernel`, `destroy()` | Draws; how many rows are drawn; the draw kernel (to change the texture: `sprites.kernel.bind({ image: other.view })`); releases the sprites (the texture is not theirs to release) |
+
+Text: write it with the 2D API on an `OffscreenCanvas`, make a texture with `gpu.texture({ label, source: canvas })`, and use one sprite per line of text. Sprites are not sorted against splats, and groups of sprites are not sorted against each other: whatever is in front must be drawn later. Sprites do not write depth, so even an opaque sign cannot hide sprites that are behind it and drawn after it. To make it occlude, draw it as a mesh or with your own kernel.
+
+
+# GLB models, skinning and animation
+
+A topic page of [the guide](api.md).
+
+```ts
+const data = await sint3d.loadGlb('/model.glb');
+const model = await sint3d.model(gpu, { label: 'model', data, view: camera });
+const { min, max } = model.bounds;                       // bounding box in the world, for framing
+model.transform = mat4.multiply(mat4.translation([0, 1, 0]), mat4.scaling(0.5));
+gpu.frame((frame) => {
+  const pass = frame.pass({ label: 'main', depth: 'clear' });
+  model.draw(pass);
+  pass.end();
+});
+```
+
+| Export | Description |
+| --- | --- |
+| `sint3d.loadGlb(url)`, `sint3d.parseGlb(bytes, name?)` → `Promise<GlbData>` | Reads glTF 2.0 `.glb`. `GlbData { nodes, roots, meshes, materials, images, warnings }` is all CPU-side data; you can also build one yourself and hand it to `model()`. `warnings` lists what the file uses but was ignored; empty means everything is supported. **Look at it after loading** |
+| Supported | The node hierarchy of the default scene; triangles (lists, strips, fans); positions, normals (computed if missing), the first set of texture coordinates, vertex colours; base colour factor and colour texture (PNG, JPEG, WebP); sampler filtering and wrapping; the three alpha modes `OPAQUE`, `MASK`, `BLEND`; double-sided; negative scale; skinning (4 joints per vertex); node translation, rotation and scale animation (linear, step, cubic spline) |
+| Not supported | Errors: required compression extensions such as Draco, meshopt and Basis; points and lines; `.gltf` with its data outside the file. Ignored and recorded in `warnings`: morph targets and their animation, joints 5 to 8 of each vertex, texture-coordinate transforms, a second set of texture coordinates. Metallic, roughness, normal maps and emission are not read (there is no built-in lighting) |
+| Skinning and animation in `GlbData` | `skins[i] { name, joints (which nodes act as joints), inverseBind (16 numbers per joint) }`; `animations[i] { name, duration, channels: [{ node, path, interpolation, times, values }] }`; primitives gain `joints` (4 joint indices per vertex) and `weights`; nodes gain `skin`, `translation`, `rotation`, `scale`. When you build the data yourself, all of these can be left out |
+| `sint3d.model(gpu, { label, data, view, shade?, bindings?, anisotropy?, format?, samples? })` → `Promise<Model>` | `view` takes a camera or a view set. One draw per primitive; a primitive attached to several nodes is that many instances. Unlit by default: it draws the base colour (factor × texture × vertex colour). `anisotropy` defaults to 4 |
+| `shade` | Replaces the function that computes the final colour. Give a piece of WGSL that defines `fn sint3dModelShade(surface: Sint3dSurface) -> vec3f` and returns a display-encoded colour; the engine does nothing more to the return value. When drawing into a linear-light float target (`format: 'rgba16float'`), return the linear-light value directly, without tone mapping or encoding. On the back face of a double-sided material, `normal` has already been flipped towards the viewer. `Sint3dSurface { color: vec3f (base colour, linear light), alpha: f32, normal: vec3f (unit normal in the world), position: vec3f (position in the world), uv: vec2f }`. Inside it you can use `view` (`view.eye` is the camera position) and the functions of `sint3d.colorWgsl` (the engine has already pasted them in; do not paste them again). For resource variables of your own, declare them in this piece with binding numbers from 8 up, and put their values in `bindings` |
+| `model.draw(pass, which?)` | Draws in a pass with depth. Without `which`, it draws the opaque primitives first, then the alpha-blended ones. To draw splats in between, split it into two calls: `draw(pass, 'opaque')`, draw the splats, `draw(pass, 'blend')`. Blended primitives are not sorted by distance among themselves. When the model has no blended primitives, `draw(pass, 'blend')` draws nothing |
+| `model.transform`, `model.setNode(index or name, matrix)`, `model.bounds` | The matrix from the whole model to the world; changes one node's matrix relative to its parent (to animate it yourself); the bounding box in the world, `{ min: [x, y, z], max: [x, y, z] }`, which follows `transform`, `setNode` and `animate` (skinned parts are computed from the current pose, erring large so nothing is left out) |
+| `model.clips`, `model.animate(index or name, seconds, { loop?, weight? })`, `model.rest()` | The animations in the file, `[{ name, duration }]`; plays one animation to a given moment (call it every frame; it loops by default, and with `loop: false` it stops at the end); returns all nodes to the rest pose. Several animations that move different nodes can each be called once in the same frame. To cross-fade between two: first `animate(old, t)`, then `animate(new, t, { weight: 0 to 1 })` |
+| `model.materials[i]` | One buffer per material, in the order of `data.materials`: `write(0, { color: [r, g, b, a], cutoff: 0 })` changes the base colour factor (linear light, not premultiplied) |
+| `model.primitives[i]`, `sint3d.modelWgsl` | `{ geometry, instances, colors, material, blended, nodes, skin, joints, kernel }` (`skin` and `joints` exist only on skinned primitives: each vertex's joints and weights, and each joint's matrix). `geometry` is the same as what `sint3d.box()` returns. To draw it with your own kernel, paste `sint3d.vertexWgsl`, declare `var<storage, read> vertices: array<Sint3dVertex>`, bind `geometry.vertices` to it, give the kernel `indices: geometry.indices`, and draw `geometry.indices.count` vertices. The instance row struct is `Sint3dModelInstance { model: mat4x4f, normal: mat3x3f }` |
+| `model.destroy()` | Releases the buffers, textures and kernels the model created |
+
+A lighting example (one directional light plus ambient light):
+
+```ts
+const shade = `fn sint3dModelShade(surface: Sint3dSurface) -> vec3f {
+  let sun = max(dot(surface.normal, normalize(vec3f(0.4, 0.8, 0.45))), 0.0);
+  return sint3dToDisplay(sint3dTonemapNeutral(surface.color * (vec3f(0.25) + vec3f(1.5) * sun)));
+}`;
+```
+
+## Skinning and animation
+
+```ts
+const data = await sint3d.loadGlb('/Fox.glb');
+const fox = await sint3d.model(gpu, { label: 'fox', data, view: camera });
+gpu.frame((frame) => {
+  fox.animate('Run', frame.time);          // every frame: play this animation to this moment
+  const pass = frame.pass({ label: 'main', depth: 'clear' });
+  fox.draw(pass);
+  pass.end();
+});
+```
+
+On the `model()` path, every model samples its animation on the CPU each frame, computes the joint matrices, uploads them, and is drawn on its own. Tens of characters are fine (200 figures take 0.73 ms per frame). **To draw hundreds or thousands of the same character, use the swarm add-on** ([Add-ons](addons.md)): the animation is baked into a pose table and takes no CPU time per frame.
+
+Skinning data is not limited to GLB. These exports turn "a skeleton plus animations" into a pose table the GPU can use directly:
+
+| Export | Description |
+| --- | --- |
+| `sint3d.skinWgsl` | Structs: `Sint3dJoint { rows: mat3x4f }` (one joint's matrix: the three **rows** of the affine matrix; a point is transformed with `vec4f(p, 1.0) * joint.rows`, and several joints are blended by adding their `rows` by weight), `Sint3dSkinVertex { joints: vec4u, weights: vec4f }`, `Sint3dClip { first, frames, duration }`, and `sint3dClipAt(clip, time, looped)` (returns which two frames to use at this moment and the blend factor) |
+| `sint3d.bakeClips(glbData, { skin?, fps?, clips? })` → `PoseTable` | Bakes the animations of a GLB into a pose table (done once at load time; the three animations of the Khronos Fox sample model take 3 ms). `fps` defaults to 30 |
+| `sint3d.bakePoses(skeleton, animations, fps?)` → `PoseTable` | Without GLB. The skeleton is `{ parents: each joint's parent joint (-1 for the root; parents come before children), rest: 10 numbers per joint (translation 3, quaternion 4, scale 3), inverseBind? }`. The animations are `[{ name, duration, pose(seconds, pose) }]`; `pose` writes the values at that moment into the array passed in (which arrives holding the rest pose) |
+| `PoseTable { joints, rows, clips }` | `rows` has 12 numbers per joint: joint j of pose p starts at `(p × joints + j) × 12`. `clips[i] { name, first, frames, duration }`: this animation occupies the `frames` poses starting at pose `first`, evenly spread from 0 to `duration`, with both ends included (for a looping animation the first and last frames are the same pose). You can also skip baking entirely and build a `Sint3dJoint` buffer yourself, written every frame |
+
+## Rules
+
+- Models are unlit by default. As glTF specifies, a material's base colour factor and the vertex colours are linear-light values, and textures are sRGB-encoded. The kernel converts to linear light, multiplies, and converts back to display encoding for output.
+- Colour textures are stored premultiplied (like other image textures), and the kernel divides the alpha back out first. The cost: where opacity is very low, colour keeps only a few levels of precision. When a material is opaque but its texture has an alpha channel, the parts of the texture with opacity near 0 show banding or turn black, and WebKit and Chrome also disagree there.
+- For mirrored nodes (negative scale), front and back faces are flipped per instance, and culling moves into the fragment shader, so these primitives cost a little more fill.
+- Alpha-blended primitives are drawn after the opaque ones and do not write depth. Among themselves they keep the order in the file and are not sorted by distance.
+- There is no built-in lighting; write your own with `shade`. Animation does not advance by itself: call `model.animate()` every frame, or call `model.setNode()` yourself.
+- Skinned primitives ignore the transform of the node they are attached to (as glTF specifies); their position comes entirely from the joints. `model.transform` still applies.
+- Skinned normals are transformed directly by the blended joint matrix, so they are off when joints have non-uniform scale.
+- Animation moves only the nodes that the file describes with translation, rotation and scale. Nodes given as a matrix cannot be animated, and a `warnings` entry is recorded.
+
+
+# Gaussian splats and GPU sort
+
+A topic page of [the guide](api.md).
+
+3D gaussian splats (3DGS) with degree-0 SH. `view` takes a camera, or a view set whose views all have the same orientation (camera arrays, stereo): one sort, one draw per view, and each view's image is pixel for pixel the same as drawing that view alone. New splats use realtime quality: 44 to 48 dB against the reference render. Reference quality follows the reference rasteriser and culls nothing.
+
+```ts
+const camera = sint3d.camera(gpu, { label: 'camera', fovY: 0.6, near: 0.2, far: 1000, eye: [0, 0, 3], target: [0, 0, 0] });
+const data = await sint3d.loadPly('/scene.ply');
+const scene = await sint3d.splats(gpu, { label: 'scene', data, view: camera });
+
+gpu.frame((frame) => {
+  scene.sort(frame);                                     // call it every frame; it does nothing when the camera, data and parameters are all unchanged
+  const pass = frame.pass({ label: 'main', depth: 'clear' });
+  box.draw(pass);                                        // opaque meshes first; they hide the splats
+  scene.draw(pass);
+  pass.end();
+});
+```
+
+| Export | Description |
+| --- | --- |
+| `sint3d.loadPly(url)`, `parsePly(buffer)` → `SplatData` | Standard 3DGS PLY (binary little-endian). Row order is kept; higher-order SH is ignored. World coordinates are the coordinates in the file, with no transform: if a figure stands upside down, change the camera's `up` |
+| `sint3d.loadSog(url)` → `SplatData` | PlayCanvas SOG, versions 2 and 3, as a `.sog` bundle or `meta.json`. Row i is the i-th splat in the file. Works only in a web page |
+| `sint3d.splats(gpu, { label, view, data?, count?, rows?, depth?, sortBits?, format?, samples? })` → `Promise<Splats>` | `data` takes a loader's output. Or give only `count` to create empty splats and write `rows` yourself. Or give `rows: other.rows` to share the data of another set of splats (then `count` is not needed). A view set whose views have different orientations throws an error: in that case create one set of splats per camera, share the data with `rows`, and each set sorts on its own. When the view set your meshes use mixes views of different orientations, create another view set for the splats that holds only the views with the same orientation (copy their parameters and `viewport`). `depth` defaults to `'test'` (draws into a pass with depth, tests but does not write); `'none'` draws into a pass without depth. When drawing into an offscreen target, give the target's `format` and `samples`. `sortBits` is the width of the sort key: 16, 20 or 24, default 24. Every 4 bits fewer is one sort pass fewer; at 20 bits quality is 0.02 to 0.05 dB lower |
+| `splats.sort(frame)`, `splats.draw(pass)` | `sort` first, then open the pass. `sort` culls what cannot be seen and sorts the rest by depth; `draw` draws only what can be seen |
+| `splats.rows` | The data: a `StructBuffer`, one `Sint3dSplat` per row, in the order of the file. To make splats move, write a compute kernel that changes the rows directly, dispatch it before `sort`, and do `rows.version++`. The summary used for culling is derived from `rows`; without `version++`, once the camera moves, culling uses the old positions and splats vanish in patches |
+| `sint3d.splatWgsl` | `Sint3dSplat { position: vec3f, opacity: f32, scale: vec3f, rotation: vec4f, color: vec3f }`, 64 bytes. All values are activated: `opacity` is 0 to 1; `scale` is the standard deviation along the splat's own three axes; `rotation` is the unit quaternion x y z w that turns the splat's axes into the world (normalise it after changing it in a compute kernel); `color` is RGB in display-encoded space. Only the struct, with no bindings, so it can be pasted into your own kernels |
+| `SplatData`, `sint3d.SPLAT_FLOATS`, `SPLAT_OFFSET` | A plain object `{ count, rows: new Float32Array(count * 16) }`. `SPLAT_FLOATS` is 16. `SPLAT_OFFSET = { position: 0, opacity: 3, scale: 4, rotation: 8, color: 12 }` gives the `f32` index where each field starts. Use them to build data yourself: such an object literal can be passed directly as `data`. The `f32`s at indices 7 and 15 of each row are padding; leave them 0 |
+| `splats.params`, `sint3d.splatQuality` | Quality parameters, one uniform row (struct `Sint3dSplatParams`, defined in `sint3d.splatParamsWgsl`): `lowPass` (low-pass filter, pixels²), `alphaMin` (opacity below which nothing is drawn), `maxStdDev` (how many standard deviations out to draw at most), `minCoverage` (a splat whose opacity summed over its pixels is below this is not drawn; in pixels²; 0 culls nothing). Two presets: `realtime` (the default: draws one ring less at the edge and culls the splats that contribute least; about 10% faster on large scenes, quality 0.2 to 1.6 dB lower) and `reference` (culls nothing; for comparing with the reference render). To switch: `splats.params.write(0, sint3d.splatQuality.reference)` |
+| `splats.order`, `total`, `drawArgs`, `sint3d.splatDrawWgsl` | For writing your own splat draw kernel: the sort result, the visible count, the indirect draw arguments, and the built-in shader source |
+| `sint3d.sort(gpu, { label, count, bits? })` → `Promise<Sort>` | Stable GPU radix sort, usable on its own. Your own compute kernel writes `sort.keys` (rows you do not want get `SORT_SKIP`, which is 0xFFFFFFFF); in the frame callback call `sort.run(frame)`; the result is in the first `total.count` rows of `sort.order`. `bits` sorts by only the low bits of the key: a multiple of 4, default 32. To only compact the kept rows in their original order without sorting, give 4 and write 0 as the key of every kept row: it runs one pass only. The kernel that writes the keys can also do the counting for the first pass (this saves one read of the keys, about 0.3 ms at 6 million rows): paste `sint3d.sortCountWgsl`, use `@workgroup_size(256)`, dispatch `sort.blocks` workgroups, and declare `var<storage, read_write> counts: array<Sint3dSortCount>;` bound to `sort.counts`. Every thread, including threads past the last row, calls `sint3dSortCount(key)` with its row's key (`SORT_SKIP` past the last row), then `workgroupBarrier()`, then `sint3dSortCounted(id.x)` with its global invocation id. Then call `sort.run(frame, true)` |
+
+Splat opacity blending is premultiplied, and splats are drawn after opaque things. For the best quality, draw into an `'rgba16float'` offscreen target and copy it to the canvas:
+
+```ts
+const hdr = gpu.target({ label: 'hdr', width: gpu.canvas.width, height: gpu.canvas.height, format: 'rgba16float' });
+const scene = await sint3d.splats(gpu, { label: 'scene', data, view: camera, format: 'rgba16float' });   // meshes drawn with it get the format too
+const show = await gpu.drawKernel({ label: 'show', code: sint3d.blitWgsl, bindings: { image: hdr.view }, depth: 'always' });
+// In the frame callback: scene.sort(frame); draw the meshes and splats in frame.pass({ label: 'hdr', target: hdr, depth: 'clear' });
+// then open frame.pass({ label: 'main', depth: 'read', depthFrom: hdr }), pass.draw(show, 3), then draw the sprites (labels, glows)
+```
+
+On this path, splats with colour above 1 are not clamped before blending: 51 to 58 dB against the reference image, against 44 to 48 dB when drawing straight to an 8-bit canvas, with no measurable difference in frame time. This target still holds display-encoded values; give meshes their `color` as usual. Draw sprites after the copy to the canvas: a translucent sprite over colours above 1 lets white specks show through.
+
+When the camera is inside the splats, or `near` is too small, the splats right in front of the camera fill the screen and slow everything down: choose `near` for the scale of the scene (training uses 0.2). For large scenes, sort the asset's rows by spatial position (Morton order) offline before use. This saves about 0.5 to 0.9 ms per frame while the camera moves (six million splats). The engine does not reorder rows itself.
+
+## Rules and measurements
+
+- There is one copy of the data: `splats.rows`, in the order of the file; the engine does not reorder it. External data matched by row number (for example, splats bound to mesh triangles) can be used directly. Besides it, the engine keeps only one derived summary (16 bytes per splat: the centre, plus the longest axis, the second-longest axis and the opacity, rounded up), and computing the sort keys reads only that. It culls on an estimate that is never too small; whatever the estimate lets through is judged again by the vertex shader from the full row, so the image is the same as exact per-splat culling. The summary is rewritten during the re-sort that follows a change to `rows`.
+- Quality follows the reference rasteriser (Inria's implementation): screen-space covariance plus a 0.3 pixel² low-pass, separate horizontal and vertical focal lengths, opacity capped at 0.99 and nothing drawn below 1/255, premultiplied blending in display-encoded space. gsplat 1.5.3 caps opacity at 0.999; we use 0.99. New splats use realtime quality (`maxStdDev` 3, `minCoverage` 0.1), which on top of that draws one ring less at the edge and culls the splats that contribute least: from four camera positions it is 0.2 to 1.6 dB below reference quality, never below 44 dB, and about 10% faster on large scenes. Switch to reference quality when comparing with reference images.
+- Splats are culled while the sort keys are computed (outside the frustum, in front of the near plane, contribution below the threshold). The sort compacts the rest, so only visible splats are sorted and drawn. The visible count exists only on the GPU; the CPU cannot get it.
+- When the `version` of the camera, of `rows` and of `params` are all unchanged, there is no re-sort. After a compute kernel changes `rows`, do `rows.version++` yourself, and dispatch the kernel before `sort(frame)`. Without it the summary is stale, and once the camera moves, splats are culled at their old positions.
+- Several views: when the views in a view set have the same orientation (camera arrays, stereo), splats are sorted once and culled by "any view might see it"; each view's own distance and contribution are judged again in the vertex shader, so each view is pixel for pixel the same as drawing it alone (a test checks this on every run). Cameras with different orientations each get their own set of splats, sharing the data through `rows`.
+- The sort is stable: splats with equal keys stay in row order, so the image does not flicker. Keys are 24 bits by default, with no measurable difference from an exact sort; 20 bits is one pass fewer and 0.02 to 0.05 dB lower.
+- Colour components can exceed 1 (measured: 2.3% of the splats in a character asset, 9.4% in the Mip-NeRF 360 bicycle scene). On an 8-bit canvas the premultiplied colour is clamped to 1 before blending, so highlights come out a little darker than the reference. This is currently the main source of error against reference images; a float target reaches 51 to 58 dB. An 8-bit target has a second loss: every blend is rounded once, so many layers of dark, low-opacity splats can leave nothing behind (in an analytic test the expected value is 3.9 levels and 0 is read back). On a float target, the GPU of an Apple M4 truncates when it stores, so many layers come out up to about 1 level darker than the analytic value; on NVIDIA, about 0.5 level.
+- Reference images come from a NumPy implementation of the reference rasteriser and from gsplat (on an RTX 4070 Ti); comparisons are scored by PSNR.
+- `loadSog` borrows a WebGL2 context to decode WebP (measured: in WKWebView every other path premultiplies the alpha into the colour, which corrupts the data), and releases it when done.
+
+
+# Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms
+
+A topic page of [the guide](api.md).
+
+Add-ons are not part of the main `sint3d` module; import each one on its own when you need it, from `sint3d/addons/<name>`: `spheres`, `flip`, `screen`, `denoise`, `cloth`, `swarm`. All of them are written only with the public interface described in the other pages.
+
+The sphere renderer and the particle fluid follow David Li's Vortex Spheres and Fluid Particles (MIT, github.com/dli/vortexspheres, github.com/dli/fluid); the screen-space pipeline follows the shared pipeline of spite's Codevember 2026 (MIT, github.com/spite/codevember-2026). The WGSL and TypeScript are rewritten.
+
+## Sphere particles and particle fluid
+
+```ts
+import { spheres, sphereWgsl } from 'sint3d/addons/spheres';
+import { flip, flipParticleWgsl } from 'sint3d/addons/flip';
+
+const fluid = await flip(gpu, { label: 'fluid', size: [40, 20, 20], resolution: [64, 32, 32], count: COUNT });
+const balls = await spheres(gpu, { label: 'balls', view: camera, count: COUNT, light: { direction: [0, -1, 0], target: [20, 10, 10], radius: 23 } });
+// your own compute kernels: at the start, fill in the positions of fluid.particles; every frame, write the particles as spheres into balls.rows
+gpu.frame((frame) => {
+  fluid.step(frame, frame.dt);
+  frame.compute(paint, Math.ceil(COUNT / 64));
+  balls.draw(frame);
+});
+```
+
+| Export | Description |
+| --- | --- |
+| `spheres(gpu, { label, view, count, light?, floor?, shadowSize?, occlusionReach?, shadeWgsl?, antialias?, compact? })` → `Promise<Spheres>` | The sphere renderer: tens of thousands to over a million spheres with shadows and ambient occlusion. `view` takes one camera. `light` is `{ direction, target, radius }`: the direction the light travels, and the spherical region the shadow map must cover. `floor` is `{ y, color, center, fade }`; without it there is no floor. `occlusionReach` is how many radii a sphere's occlusion reaches, default 5. `compact: true` first compacts the spheres with a radius above 0 on the GPU every frame and draws only those, with the same image. Turn it on only when a sizeable share of the spheres have radius 0; when all of them are drawn it is pure overhead (0.2 to 0.7 ms more per frame at 260,000 spheres). Off by default |
+| `balls.rows`, `sphereWgsl` | The data, one `Sint3dSphere { position: vec3f, radius: f32, color: vec3f }` per row, 32 bytes. Rows with `radius` 0 are not drawn. Write it with a compute kernel |
+| `balls.draw(frame, (pass) => { ... }?)` | Draws one frame to the canvas, in five passes. In the callback you can draw more opaque things into the G-buffer: build the kernel with `format: sphereGbufferFormats` and `depth: 'test-write'`, paste in `gbufferWgsl`, give the fragment shader the return type `Sint3dGbuffer`, and return `sint3dGbuffer(viewDepth, normal, color)` with the normal in world space. View depth is the w of clip coordinates: `1.0 / position.w` in the fragment shader |
+| `shadeWgsl`, `sphereShadeWgsl` | The two WGSL functions for shading and background; you can replace them as a whole: `sint3dShade(color, occlusion, direct, position, normal)` (position in the world) and `sint3dBackground(ray, uv)` (the view ray and the screen position) |
+| `balls.params`, `setLight(light)`, `resize()`, `count` | Quality parameters (`Sint3dSphereParams`, for example `shadowSpread`, the step used to soften shadows); changes the light; call it after the canvas size changes; how many spheres are drawn |
+| `balls.gbuffer` | The four texture views of the G-buffer, for your own post-processing or occlusion, read with `textureLoad`: `color` (`texture_2d<f32>`, rgb), `normal` (`texture_2d<f32>`, xy is octahedral-encoded; decode it with `sint3dOctDecode`), `viewDepth` (`texture_2d<f32>`, x is the view depth, 0 on empty pixels), `depth` (`texture_depth_2d`, 1 on empty pixels; compare it directly with your own `position.z` in the fragment shader). Fetch them again after `resize()` |
+| `flip(gpu, { label, size, resolution, count, particlesPerCell?, iterations?, gravity?, flipness?, reorder? })` → `Promise<Flip>` | PIC/FLIP particle fluid. One corner of the box is at the origin; `size` is its size in the world, `resolution` the number of cells along each axis (cells must be cubes). `particlesPerCell` defaults to 10; the initial block of water is filled with particles at this density. `iterations` is the number of pressure iterations, default 20. `reorder` reorders the particles by cell every this many steps, default 32: twice as fast with many particles, but the particles' row numbers change, so if you store data by row number, give 0 |
+| `fluid.particles`, `flipParticleWgsl` | One `Sint3dFluidParticle { position: vec3f, velocity: vec3f }` per row. Fill in the positions yourself before starting; all of them must be inside the box |
+| `fluid.step(frame, dt)`, `fluid.params`, `fluid.iterations` | Advances one step, `7 + 2 × iterations` dispatches; the parameters (`Sint3dFlipParams`: `gravity`, `flipness`, `density` and so on) can be written at any time |
+
+## Screen-space pipeline: occlusion, one bounce, bloom
+
+Your own kernels compute only direct light and emission, and draw into the pipeline's G-buffer. The pipeline adds ambient light, ambient occlusion, one bounce of diffuse light (lit surfaces nearby cast their colour across, and emitters light their surroundings), bloom and tone mapping, and finally draws to the canvas. Each frame's indirect light is noisy and converges by accumulating over frames: when the camera turns, the history is reprojected using the previous frame's camera; where objects move by themselves, there are a few more frames of noise. Only what is in the image counts: surfaces that are off-screen or hidden cast no light across.
+
+```ts
+import { screen, screenGbufferFormats, screenWgsl } from 'sint3d/addons/screen';
+
+const post = await screen(gpu, { label: 'post', view: camera, radius: 1.2 });
+const draw = await gpu.drawKernel({ label: 'scene', code: wgsl, bindings: { view: camera, ... }, depth: 'test-write', format: screenGbufferFormats });
+gpu.frame((frame) => {
+  const pass = post.pass(frame);       // the G-buffer pass, already with depth
+  pass.draw(draw, count);
+  pass.end();
+  post.draw(frame);                    // every pass after it, drawn to the canvas
+});
+// WGSL: paste in screenWgsl; the fragment shader's return type is Sint3dScreenSurface
+//   let direct = albedo * sun * max(dot(n, toSun), 0.0) * shadow;            // linear light
+//   return sint3dScreenSurface(emission + direct, albedo, n);
+```
+
+| Export | Description |
+| --- | --- |
+| `screen(gpu, { label, view, radius?, thickness?, slices?, steps?, maxPixels?, maxHistory?, sky?, ground?, background?, bounce?, bloom?, exposure?, tonemap? })` → `Promise<Screen>` | `view` takes one camera that covers the whole canvas. `radius` is how far occlusion and bounce look, in world units, default 1; set it to how far one object can affect others. `maxPixels` is its limit on screen, default 128. `thickness` is how thick a slab each sample point is taken to be, default 0.5. `slices` (default 2) × `steps` (default 8) is the number of samples per pixel. `sky` and `ground` are the ambient light (linear light): how much faces with normals pointing up and down receive, default `[0.3, 0.35, 0.45]` and `[0.1, 0.09, 0.08]`. `background` is the colour of empty pixels. `bounce` is the strength of the bounce, default 1. `bloom` is `{ strength, radius }`, default 0.04 and 0.6; `false` turns it off. `exposure` defaults to 1; `tonemap` is `'neutral'` (the default), `'aces'` or `'none'`. `maxHistory` is how many frames the running average remembers, default 32 |
+| `screenWgsl`, `screenGbufferFormats` | For kernels that draw into the G-buffer: `sint3dScreenSurface(light, albedo, normal)` with the normal in world space, return type `Sint3dScreenSurface`. **light** is emission plus the colour lit by direct light (albedo × direct light), in linear light; it may exceed 1; do not include ambient light. **albedo** is linear light from 0 to 1; give 0 for emitters. Give the kernel `format: screenGbufferFormats` (three colour targets) and `depth: 'test-write'` |
+| `post.pass(frame)`, `post.draw(frame)` | Opens the G-buffer pass (clear and depth already set); draws every pass after that. `draw` is 6 dispatches plus "bloom levels × 2 + 1" draws, about 0.75 ms at 512×512 (Apple M4, Chrome) |
+| `post.params` | Parameters (`Sint3dScreenParams`), writable at any time: `radius`, `thickness`, `sky`, `ground`, `bounce`, `exposure`, `bloom`, and `show` for debugging (1 shows visibility only, 2 the bounce only, 3 direct light only) |
+| `post.indirect`, `post.lit`, `post.targets`, `await post.resize()`, `destroy()` | The denoised indirect light (a half-resolution texture: rgb is the bounce, a is visibility; `read()` can be used to check it); the finished image (a linear-light offscreen target); the three targets of the G-buffer; rebuilds after the canvas size changes; releases everything |
+
+Scale: give the sun about 1.5 (how bright a white surface facing it is) and `exposure` 0.8 to 1, so the image does not wash out. Not done: temporal upsampling, motion blur, depth of field, screen-space reflections, reprojection with velocity (where objects move, variance clipping covers it). The built-in meshes and GLB models cannot yet draw into this G-buffer directly; write your own kernel.
+
+## Denoising: tracing a few random paths per pixel
+
+Effects such as path tracing, soft shadows, occlusion and reflections can trace only a few random paths per pixel per frame, so a single frame is all noise. This module takes two images (the noisy result, and the geometry each pixel sees first), accumulates them over frames, then applies an edge-preserving blur. The indirect light of the screen-space pipeline converges with it.
+
+```ts
+import { denoise, denoiseWgsl } from 'sint3d/addons/denoise';
+
+const clean = await denoise(gpu, { label: 'clean', view: camera, width: gpu.canvas.width >> 1, height: gpu.canvas.height >> 1, passes: 4 });
+const trace = await gpu.computeKernel({ label: 'trace', code: wgsl, bindings: { view: camera.buffer, geometryOut: clean.geometry.view, noisyOut: clean.noisy.view, ... } });
+gpu.frame((frame) => {
+  frame.compute(trace, Math.ceil(clean.width / 8), Math.ceil(clean.height / 8));
+  clean.run(frame);                    // after this, clean.result is clean
+  // then draw to the canvas: your own full-screen kernel reads clean.result.view (and clean.geometry.view)
+});
+// WGSL of the trace kernel: paste in denoiseWgsl
+//   @group(0) @binding(1) var geometryOut: texture_storage_2d<rgba32float, write>;
+//   @group(0) @binding(2) var noisyOut: texture_storage_2d<rgba16float, write>;
+//   textureStore(geometryOut, id.xy, sint3dDenoiseGeometry(viewDepth, worldNormal, kind));   // empty pixels write vec4f(0.0)
+//   textureStore(noisyOut, id.xy, vec4f(thisFrameResult, 1.0));
+```
+
+| Export | Description |
+| --- | --- |
+| `denoise(gpu, { label, view, width, height, uv?, maxHistory?, passes?, clip?, depthTolerance?, planeSigma?, normalPower? })` → `Promise<Denoise>` | `view` is the camera used for tracing; `width` and `height` are the number of cells in the trace image (usually half the canvas). `passes` is how many blur passes, default 2; give 4 for tracing with one path per pixel. `maxHistory` defaults to 32. `uv` is `{ scale, offset }`: cell (x, y) of the trace image sits on screen at `(x, y) × scale + offset`, by default the centre of each cell; the trace kernel must shoot its rays from the same position |
+| `clean.geometry`, `clean.noisy`, `denoiseWgsl` | The two textures the trace kernel writes every frame. Write the geometry as `sint3dDenoiseGeometry(viewDepth, normal, kind)`. **View depth** is the distance along the camera's forward direction (the w of clip coordinates); a distance along the ray must be divided by the length of the unnormalised ray direction. **kind** is a small integer: surfaces of different kinds never borrow each other's history or blur into each other (one number per object, or 0 for all). `sint3dDenoiseDecode(g.yz)` decodes the normal |
+| `clean.run(frame)`, `clean.result` | Call it after the trace kernel has been dispatched; "blur passes + 2" dispatches. The denoised texture (`rgba16float`, the same size as the trace image) |
+| `clean.params`, `destroy()` | Parameters (`Sint3dDenoiseParams`); releases everything |
+
+- **Store light, not colour.** The trace image stores "the light arriving at this point", not multiplied by the surface's own base colour; the base colour is multiplied in at the last, full-resolution step. That way textures and sharp pattern edges (a checkered floor, say) are not blurred away.
+- **Back to full resolution.** The last pass finds again, for each pixel, what it sees first (the same intersection code, no tracing), takes the four surrounding cells of the trace image, and accepts only those of the same kind, on the same plane and facing the same way. The weight is bilinear × `exp(−distance from the plane / (0.02 × view depth))` × the dot product of the normals to the 8th power. If none of them matches, it takes the closest-matching cell.
+- Accumulation reprojects by the camera only: where things in the scene move by themselves, their history does not match and is discarded or clamped back. The trace kernel's random numbers must change every frame (put the frame number in the seed).
+
+## Cloth
+
+Position-based dynamics (XPBD) on a regular grid, computed entirely in compute kernels: constraints are coloured by grid coordinates and solved in parallel, and the cloth collides with a distance field stored in a 3D texture. For how to bake a collider into a distance field, see "3D textures and compute kernels that write textures" in [Textures](textures.md).
+
+```ts
+import { cloth } from 'sint3d/addons/cloth';
+
+// distances: an rgba16float 3D texture whose r channel is the distance to the object's surface (world units, positive outside), covering [-1.3, 1.3]³ in the world
+const sheet = await cloth(gpu, { label: 'sheet', size: [2.2, 2.2], resolution: [96, 96], view: camera, field: { view: distances.view, min: [-1.3, -1.3, -1.3], max: [1.3, 1.3, 1.3] } });
+gpu.frame((frame) => {
+  sheet.step(frame, frame.dt);
+  const pass = frame.pass({ label: 'main', depth: 'clear' });
+  sheet.draw(pass);
+  pass.end();
+});
+```
+
+| Export | Description |
+| --- | --- |
+| `cloth(gpu, { label, size, resolution, transform?, field?, substeps?, gravity?, thickness?, friction?, selfCollision?, view?, color?, backColor?, shadeWgsl? })` → `Promise<Cloth>` | `size` is the size in the world when laid flat, `[width, length]`; `resolution` is the number of particles, `[columns, rows]`. `transform` is the 4×4 matrix that places the flat cloth in the world (rotation and translation only); by default the cloth lies at y = 0, centred on the origin, front facing +Y. `field` is `{ view, min, max }`: the 3D texture view of the distance field (its format must support linear filtering, such as `rgba16float`) and the box it occupies in the world; outside the box counts as empty. Without `field` there is no collision. `substeps` defaults to 16; finer cloth needs more. `gravity` defaults to `[0, -9.8, 0]`. `thickness` is the minimum distance between particles and a surface, default 0.3 grid spacings. `friction` defaults to 0.4. `selfCollision: true` turns on self-collision (different parts of the cloth do not pass through each other); off by default. There is a default drawing only when `view` is given (a camera or a view set); `color` and `backColor` are the colours of the front and back (display-encoded) |
+| `sheet.particles`, `clothParticleWgsl`, `sheet.indices` | One `Sint3dClothParticle { position: vec3f, inverseMass: f32, velocity: vec3f, normal: vec3f, previous: vec3f }` per row, 64 bytes; the particle at (column, row) is buffer row `row × columns + column`. Writing 0 to `inverseMass` pins a particle: `sheet.particles.write(i, { inverseMass: 0 })`; to carry it along, change its `position` yourself. `normal` is computed at the end of each step. `indices` are the triangle indices (counter-clockwise seen from the front); to draw the cloth yourself, give the kernel `indices: sheet.indices` and call `pass.draw(kernel, sheet.indices.count)` |
+| `sheet.step(frame, dt)`, `sheet.substeps`, `sheet.dispatches` | Advances one step (a `dt` above 1/30 counts as 1/30); the number of substeps, which can be changed at any time; the number of dispatches in one step, `18 × substeps + 1` without self-collision. `step` can be called several times in one submission, each time with its own `dt` and `substeps` |
+| `sheet.draw(pass)`, `shadeWgsl`, `clothShadeWgsl` | The default drawing: both sides, into a pass with depth, in the canvas format; lighting is computed in linear light. The shading function can be replaced as a whole: `sint3dClothShade(color, normal, position, toEye, uv, front) -> vec3f`, where `color` is the colour of this side (linear light), `position` is in the world, `toEye` points towards the camera, `uv` is the position on the cloth from 0 to 1, and `front` says whether this is the front side |
+| `sheet.params`, `clothParamsWgsl` | Parameters (`Sint3dClothParams`), writable at any time: `gravity`; `wind` (the velocity of the air) and `drag` (how strongly the cloth resists the wind, default 3); `damping` (velocity decay, default 0.3); `stretch`, `shear` and `bend`, the compliance of the three kinds of constraint (0 is inextensible; defaults 0, 1e-4, 1e-4); `thickness`, `friction`; `selfRadius` (spacing for self-collision, default one grid spacing); `color`, `backColor`, `toLight` |
+| `sheet.reset(transform?)`, `sheet.destroy()` | Lays the cloth flat again, zeroes the velocities and unpins every particle; releases it (the distance field texture and the camera are not its to release) |
+
+- Stretch is controlled by substeps, not iterations: for a 96×96 cloth, 16 substeps give at most about 2.3% stretch, 20 about 2.0%, 32 about 0.84%.
+- With too stiff a `shear` (below 1e-5) the cloth cannot spread over a sphere, and stretch actually increases.
+- Not done: friction and anti-penetration for colliders that move by themselves (re-baking the distance field every frame works, but objects thinner than one substep's movement get passed through); self-collision has no friction between layers, and two stacked layers sit too far apart; the default drawing has no shadows.
+
+## Swarms: one mesh drawn tens of thousands to millions of times, optionally with skinned animation
+
+This is the engine's path for large numbers of instances. Three things draw one mesh many times; choose like this:
+
+| To draw | Use |
+| --- | --- |
+| Not many copies (a few thousand at most), nearly all in view, each with an arbitrary matrix and a colour | `sint3d.mesh({ count })`: the simplest, with no culling and no levels of detail ([Scene](scene.md)) |
+| One whole GLB: materials, textures, node hierarchy, the animations in the file | `sint3d.model()` ([GLB models](glb.md)) |
+| Many copies (tens of thousands to millions) that need culling and levels of detail; or many copies of the same character, each playing its own animation; things without joints, such as rocks, trees and ground shadows, count too | A swarm, below |
+
+```ts
+import { swarm, swarmWgsl } from 'sint3d/addons/swarm';
+
+const table = sint3d.bakeClips(await sint3d.loadGlb(url), { fps: 60 });   // or sint3d.bakePoses(skeleton, animations, 60)
+const people = await swarm(gpu, { label: 'people', view: camera, count: 30000, levels: [fine, medium, coarse], poses: table, pixels: [140, 36] });
+people.instances.fill((i) => ({ position: [x, 0, z], scale: 1, rotation: [0, 0, 0, 1], pose: table.clips[0].first, next: 0, blend: 0, seed: i }));
+gpu.frame((frame) => {
+  people.update(frame);                                  // culling, choosing levels of detail, ordering: all on the GPU
+  const pass = frame.pass({ label: 'main', depth: 'clear' });
+  people.draw(pass);                                     // one indirect draw per level
+  pass.end();
+});
+```
+
+The CPU touches neither the instances nor the joints during a frame. The instance rows are usually written by your own compute kernel (position, heading, which frame of the animation to show). 32,768 skinned figures moved by a compute kernel take 1.6 ms per frame, a million take 12 ms (1280×720, Apple M4).
+
+| Option or member | Description |
+| --- | --- |
+| `levels` | 1 to 4 levels of mesh, from fine to coarse, each a set of flat arrays `{ positions, normals?, uvs?, colors?, joints?, weights?, indices }`. **Not limited to GLB**: a GLB primitive (`data.meshes[i][j]`) works directly as a level, and so do arrays you generate yourself. `joints` and `weights` have 4 values each per vertex; without them the mesh has no joints |
+| `poses`, `joints` | Where the poses come from. Give a `PoseTable` (the result of `sint3d.bakeClips` or `sint3d.bakePoses`) and the buffer is built for you. Give a `Sint3dJoint` buffer (written every frame by your own compute kernel or by the CPU, or another swarm's `poses`) and it is used directly; then also give `joints` (the number of joints in one pose). A swarm without joints needs neither |
+| `pixels` | The thresholds for choosing a level: one fewer than the number of levels, largest first. When the diameter of the bounding sphere on screen (in pixels) is below `pixels[k]`, a level coarser than level k is used. `hide` is the size in pixels below which an instance is not drawn at all, default 0 |
+| `center`, `radius` | The bounding sphere of one instance (in the mesh's own coordinates); by default computed from the positions of level 0, with the radius enlarged by 30% |
+| `shade`, `bindings` | Replaces the function that computes the colour: `fn sint3dSwarmShade(surface: Sint3dSurface, instance: u32, seed: u32) -> vec3f`, returning a display-encoded colour. `surface` is the same as a model's (`color` is the vertex colour); `seed` is the `seed` of the instance row. Your own resource variables (textures and so on) take binding numbers from 8 up, as with a model's `shade` |
+| `blend`, `depth`, `cullMode`, `format`, `samples` | Giving `blend` makes the swarm translucent, with opacity taken from the vertex colour's a; by default it then does not write depth, and instances are not sorted by distance among themselves (ground shadows use this). The rest are the same as for draw kernels |
+| `instances` | The instance buffer. Without it, a new one is created; give another swarm's `instances` and the two swarms share the same instances (an extra layer of mesh over the body, shadows, drawing into another view set) |
+| `people.instances`, `swarmWgsl` | `Sint3dSwarmInstance { position: vec3f, scale: f32, rotation: vec4f (quaternion), pose: u32, next: u32, blend: f32, seed: u32 }`. Instances with `scale` 0 are not drawn. `pose` and `next` are pose numbers, and `blend` blends between them (two adjacent frames of one animation, or one frame each from two animations). A swarm without `poses` ignores these three fields, so it can share instance rows with a swarm that has joints. Pose numbers must be inside the table: what an out-of-range read returns differs between platforms, and it does not throw. Also `sint3dYaw(angle)` (a quaternion about the Y axis) and `sint3dTurn(q, v)` |
+| `people.poses`, `people.clips`, `people.clip(name)`, `people.clipBuffer` | The pose buffer; where each animation sits in the table, `{ name, first, frames, duration }`; the same information as a buffer (`Sint3dClip`), used in compute kernels together with `sint3dClipAt()` |
+| `people.count`, `people.update(frame)`, `people.draw(pass)`, `await people.drawn()`, `destroy()` | How many instances are drawn; call it once per frame, after the instances have been written; draws into a pass with depth; how many instances each level drew in the previous frame (for debugging; do not call it every frame); releases everything |
+
+Rules:
+
+- Differences from `sint3d.mesh()`: an instance row is a position, a uniform scale and a quaternion (not an arbitrary matrix), and there is no colour in the instance row (derive it yourself from `seed` in `shade`); there is one extra step, `update(frame)`.
+- The two ways of using poses share one data layout. For baked animation, `pose` is a frame number in the table, and all instances share one table. For poses computed every frame by physics or by other means, build your own `Sint3dJoint` buffer of `count × joints` rows and write i as the `pose` of instance i. Ragdolls work this way: a compute kernel solves the joint matrices from the physics points every frame and writes them relative to the instance position, so culling and level choice work as usual.
+- When the pose table is baked at 60 frames per second, there is no need to blend between frames, and `pose` and `next` can be kept for transitions between two animations (blending walk and run by speed). When it is baked at 30, use the two frames and the blend factor that `sint3dClipAt()` returns.
+- The drawing order is fixed (by level first, then by instance number within a level), so the same input gives the same image every time.
+- With several views, an instance is drawn if any view can see it, and its level of detail follows the view in which it is largest.
+- You supply the levels of detail yourself; the module does not simplify meshes. The level for far away, a few pixels tall, can be as coarse as a single prism: with a million figures it brought the frame time down from 29.6 ms to 15 ms.

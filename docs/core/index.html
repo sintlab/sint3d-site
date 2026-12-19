@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core: kernels, buffers, frames and passes · Sint3D</title>
+<meta name="description" content="sint3d docs: Core: kernels, buffers, frames and passes.">
+<link rel="canonical" href="https://sint3d.com/docs/core/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Core: kernels, buffers, frames and passes · Sint3D"><meta property="og:description" content="sint3d docs: Core: kernels, buffers, frames and passes."><meta property="og:url" content="https://sint3d.com/docs/core/">
+<meta property="og:image" content="https://sint3d.com/share/docs-core.jpg?v=c6fdb6be9c"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Sint3D docs: Core: kernels, buffers, frames and passes"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/controls.css?v=fb8dd567"><link rel="stylesheet" href="/assets/site.css?v=fb8dd567">
+
+<script>(()=>{const c=localStorage.getItem('theme'),d=document.documentElement;d.classList.add('js');d.dataset.theme=c==='light'||c==='dark'?c:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/" aria-label="Sint3D home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 404.41 115.2" role="img" aria-label="Sint3D"><circle cx="57.6" cy="57.6" r="57.02" fill="currentColor"/><g transform="scale(1.15)"><g fill="var(--mark-glyph, #fff)"><path d="M24.48 35.24Q24.48 33.24 26.27 32.35L33.35 28.8Q35.14 27.91 35.14 29.91L35.14 36.16Q35.14 38.16 36.93 39.05L65.33 53.26Q67.12 54.15 67.12 56.15L67.12 68.96Q67.12 70.96 65.33 71.85L58.25 75.4Q56.46 76.29 54.46 76.29L37.14 76.29Q35.14 76.29 33.35 75.4L26.27 71.85Q24.48 70.96 24.48 68.96L24.48 64.35Q24.48 62.35 26.27 61.46L33.35 57.91Q35.14 57.02 35.14 59.02L35.14 61.58Q35.14 63.58 36.93 64.47L39.09 65.56Q40.88 66.45 42.88 66.45L48.72 66.45Q50.72 66.45 52.51 65.56L54.77 64.42Q56.46 63.58 56.46 61.69L56.46 61.69Q56.46 59.81 54.77 58.96L26.27 44.71Q24.48 43.82 24.48 41.82Z"/><path d="M32.88 29.04L43.54 23.71L35.14 27.91L24.48 33.24Z"/><path d="M43.54 23.71L43.54 33.96L35.14 38.16L35.14 27.91Z"/><path d="M43.54 33.96L75.52 49.95L67.12 54.15L35.14 38.16Z"/><path d="M75.52 49.95L75.52 66.76L67.12 70.96L67.12 54.15Z"/><path d="M75.52 66.76L64.86 72.09L56.46 76.29L67.12 70.96Z"/><path d="M64.86 72.09L43.54 72.09L35.14 76.29L56.46 76.29Z"/><path d="M43.54 72.09L32.88 66.76L24.48 70.96L35.14 76.29Z"/><path d="M32.88 66.76L32.88 58.15L24.48 62.35L24.48 70.96Z"/><path d="M32.88 58.15L43.54 52.82L35.14 57.02L24.48 62.35Z"/><path d="M43.54 52.82L43.54 59.38L35.14 63.58L35.14 57.02Z"/><path d="M43.54 59.38L49.28 62.25L40.88 66.45L35.14 63.58Z"/><path d="M49.28 62.25L59.12 62.25L50.72 66.45L40.88 66.45Z"/><path d="M59.12 62.25L64.86 59.38L56.46 63.58L50.72 66.45Z"/><path d="M64.86 59.38L64.86 55.61L56.46 59.81L56.46 63.58Z"/><path d="M64.86 55.61L32.88 39.62L24.48 43.82L56.46 59.81Z"/><path d="M32.88 39.62L32.88 29.04L24.48 33.24L24.48 43.82Z"/></g><path fill="var(--mark-glyph, #fff)" stroke="currentColor" stroke-width="4.8" stroke-linejoin="round" paint-order="stroke" d="M32.88 31.04Q32.88 29.04 34.67 28.15L41.75 24.6Q43.54 23.71 43.54 25.71L43.54 31.96Q43.54 33.96 45.33 34.85L73.73 49.06Q75.52 49.95 75.52 51.95L75.52 64.76Q75.52 66.76 73.73 67.65L66.65 71.2Q64.86 72.09 62.86 72.09L45.54 72.09Q43.54 72.09 41.75 71.2L34.67 67.65Q32.88 66.76 32.88 64.76L32.88 60.15Q32.88 58.15 34.67 57.26L41.75 53.71Q43.54 52.82 43.54 54.82L43.54 57.38Q43.54 59.38 45.33 60.27L47.49 61.36Q49.28 62.25 51.28 62.25L57.12 62.25Q59.12 62.25 60.91 61.36L63.17 60.22Q64.86 59.38 64.86 57.49L64.86 57.49Q64.86 55.61 63.17 54.76L34.67 40.51Q32.88 39.62 32.88 37.62Z"/></g><path fill="currentColor" transform="translate(144 25.6)" d="M0 9.36Q0 7.05 2.07 6.02L12.04 1.03Q14.1 0 14.1 2.31L14.1 11.25Q14.1 13.56 16.17 14.59L54.34 33.68Q56.41 34.71 56.41 37.02L56.41 54.64Q56.41 56.95 54.34 57.98L44.37 62.97Q42.31 64 40 64L16.41 64Q14.1 64 12.04 62.97L2.07 57.98Q0 56.95 0 54.64L0 47.87Q0 45.56 2.07 44.53L12.04 39.54Q14.1 38.51 14.1 40.82L14.1 44.88Q14.1 47.19 16.17 48.21L19.63 49.96Q21.69 50.98 24 50.98L32.4 50.98Q34.71 50.98 36.78 49.96L40.24 48.21Q42.31 47.19 42.31 44.88L42.31 44.51Q42.31 42.2 40.24 41.16L2.07 22.08Q0 21.05 0 18.74ZM62.91 21.85Q62.91 20 64.76 20L73.06 20Q74.91 20 74.91 21.85L74.91 62.15Q74.91 64 73.06 64L64.76 64Q62.91 64 62.91 62.15ZM62.91 2.85Q62.91 1 64.76 1L73.06 1Q74.91 1 74.91 2.85L74.91 11.15Q74.91 13 73.06 13L64.76 13Q62.91 13 62.91 11.15ZM82.41 21.85Q82.41 20 84.26 20L110.56 20Q112.41 20 114.06 20.83L122.76 25.17Q124.41 26 124.41 27.85L124.41 62.15Q124.41 64 122.56 64L114.26 64Q112.41 64 112.41 62.15L112.41 36.15Q112.41 34.31 110.76 33.48L107.6 31.9Q105.95 31.08 104.1 31.08L102.72 31.08Q100.87 31.08 99.22 31.9L96.06 33.48Q94.41 34.31 94.41 36.15L94.41 62.15Q94.41 64 92.56 64L84.26 64Q82.41 64 82.41 62.15ZM133.91 6.85Q133.91 5 135.76 5L144.06 5Q145.91 5 145.91 6.85L145.91 18.15Q145.91 20 147.76 20L153.06 20Q154.91 20 154.91 21.85L154.91 29.23Q154.91 31.08 153.06 31.08L147.76 31.08Q145.91 31.08 145.91 32.92L145.91 47.85Q145.91 49.69 147.56 50.52L150.72 52.1Q152.37 52.92 154.22 52.92L154.56 52.92Q156.41 52.92 156.41 54.77L156.41 62.15Q156.41 64 154.56 64L147.76 64Q145.91 64 144.26 63.17L135.56 58.83Q133.91 58 133.91 56.15L133.91 32.92Q133.91 31.08 132.06 31.08L131.26 31.08Q129.41 31.08 129.41 29.23L129.41 21.85Q129.41 20 131.26 20L132.06 20Q133.91 20 133.91 18.15ZM164.41 1.85Q164.41 0 166.26 0L189.56 0Q191.41 0 193.06 0.83L201.76 5.17Q203.41 6 203.41 7.85L203.41 27.12Q203.41 28.96 205.06 29.79L205.76 30.14Q207.41 30.96 207.41 32.81L207.41 56.15Q207.41 58 205.76 58.83L197.06 63.17Q195.41 64 193.56 64L166.26 64Q164.41 64 164.41 62.15L164.41 54.77Q164.41 52.92 166.26 52.92L187.1 52.92Q188.95 52.92 190.6 52.1L193.76 50.52Q195.41 49.69 195.41 47.85L195.41 41.12Q195.41 39.27 193.76 38.44L190.6 36.86Q188.95 36.04 187.1 36.04L175.26 36.04Q173.41 36.04 173.41 34.19L173.41 26.81Q173.41 24.96 175.26 24.96L183.1 24.96Q184.95 24.96 186.6 24.14L189.76 22.56Q191.41 21.73 191.41 19.88L191.41 16.15Q191.41 14.31 189.76 13.48L186.6 11.9Q184.95 11.08 183.1 11.08L166.26 11.08Q164.41 11.08 164.41 9.23ZM215.41 1.85Q215.41 0 217.26 0L246.56 0Q248.41 0 250.06 0.83L258.76 5.17Q260.41 6 260.41 7.85L260.41 56.15Q260.41 58 258.76 58.83L250.06 63.17Q248.41 64 246.56 64L217.26 64Q215.41 64 215.41 62.15ZM227.41 51.08Q227.41 52.92 229.26 52.92L240.1 52.92Q241.95 52.92 243.6 52.1L246.76 50.52Q248.41 49.69 248.41 47.85L248.41 16.15Q248.41 14.31 246.76 13.48L243.6 11.9Q241.95 11.08 240.1 11.08L229.26 11.08Q227.41 11.08 227.41 12.92Z"/></svg></a>
+<nav class="site-nav" aria-label="Site"><a href="/examples/">Examples</a><a href="/docs/" aria-current="page">Docs</a></nav>
+<a class="key key--sm" href="https://github.com/sintlab/sint3d-site"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg>GitHub</a>
+</div></header>
+<main id="main">
+<div class="wrap"><div class="docs"><nav class="toc" aria-label="Docs"><span class="label">Docs</span><a href="/docs/">The guide</a><a href="/docs/core/" aria-current="page">Core: kernels, buffers, frames and passes</a><a href="/docs/textures/">Textures: 3D textures, samplers, offscreen targets, read-back</a><a href="/docs/scene/">Scene: cameras, view sets, geometry, meshes, matrices</a><a href="/docs/color/">Colour: lighting, tone mapping, post-processing</a><a href="/docs/sprites/">Transparent sprites</a><a href="/docs/glb/">GLB models, skinning and animation</a><a href="/docs/splats/">Gaussian splats and GPU sort</a><a href="/docs/addons/">Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms</a><a href="/docs/core.md">Markdown ↗</a></nav><article class="prose"><h1>Core: kernels, buffers, frames and passes</h1>
+<p>A topic page of <a href="/docs/">the guide</a>. Read it when you write your own draw and compute kernels. Textures and offscreen targets are in <a href="/docs/textures/">Textures</a>.</p>
+<h2>The smallest draw kernel</h2>
+<p>An example is one file, <code>main.ts</code>, and may use top-level <code>await</code>. The page gives it a canvas.</p>
+<pre><code class="language-ts">import * as sint3d from &#39;sint3d&#39;;
+
+const wgsl = /* wgsl */ `
+struct Params { tint: vec3f, angle: f32 }
+@group(0) @binding(0) var&lt;uniform&gt; params: Params;
+
+@vertex
+fn vertex(@builtin(vertex_index) index: u32) -&gt; @builtin(position) vec4f {
+  var corners = array(vec2f(0.0, 0.7), vec2f(-0.6, -0.35), vec2f(0.6, -0.35));
+  let c = cos(params.angle);
+  let s = sin(params.angle);
+  let p = corners[index];
+  return vec4f(p.x * c - p.y * s, p.x * s + p.y * c, 0.0, 1.0);
+}
+
+@fragment
+fn fragment() -&gt; @location(0) vec4f {
+  return vec4f(params.tint, 1.0);
+}
+`;
+
+const gpu = await sint3d.init(document.querySelector(&#39;canvas&#39;)!, { dev: true });
+const params = gpu.buffer({ label: &#39;params&#39;, wgsl, struct: &#39;Params&#39;, usage: &#39;uniform&#39; });
+const triangle = await gpu.drawKernel({ label: &#39;triangle&#39;, code: wgsl, bindings: { params } });
+
+gpu.frame((frame) =&gt; {
+  params.write(0, { tint: [1, 0.5, 0.2], angle: frame.time });
+  const pass = frame.pass({ label: &#39;main&#39;, clear: [0, 0, 0, 1] });
+  pass.draw(triangle, 3);
+  pass.end();
+});
+</code></pre>
+<h2>Interface</h2>
+<p><strong><code>sint3d.init(canvas, { dev: true })</code> → <code>Promise&lt;Gpu&gt;</code>.</strong> <code>dev</code> is dev mode: shader, pipeline and per-frame GPU errors all become <code>Sint3dError</code>, and draws and dispatches are counted. Turn it on in examples and during development.</p>
+<table>
+<thead>
+<tr>
+<th><code>Gpu</code> member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>buffer({ label, wgsl, struct, usage, count?, indirect? })</code> → <code>StructBuffer</code></td>
+<td>Builds a buffer from a WGSL struct. <code>usage</code> is <code>&#39;uniform&#39;</code> or <code>&#39;storage&#39;</code>; <code>count</code> is the number of rows, default 1. <code>indirect: true</code> means the buffer is also used as the arguments of indirect draws and indirect dispatches</td>
+</tr>
+<tr>
+<td><code>drawKernel({ label, code, bindings?, ... })</code> → <code>Promise&lt;DrawKernel&gt;</code></td>
+<td>A draw kernel; options below</td>
+</tr>
+<tr>
+<td><code>computeKernel({ label, code, bindings?, entry? })</code> → <code>Promise&lt;ComputeKernel&gt;</code></td>
+<td>A compute kernel. <code>code</code> has a <code>@compute</code> entry point. When one piece of WGSL has several <code>@compute</code> entry points, give the function name in <code>entry</code>; with only one, leave it out. Kernels with the same source and options share one pipeline: however many you build, it is compiled once</td>
+</tr>
+<tr>
+<td><code>indices({ label, data })</code> → <code>Indices</code></td>
+<td>An index buffer. <code>data</code> is a <code>Uint16Array</code> or <code>Uint32Array</code></td>
+</tr>
+<tr>
+<td><code>target({ label, width, height, format?, samples? })</code> → <code>Target</code></td>
+<td>An offscreen target: draw into it with <code>frame.pass({ target })</code>, then bind <code>target.view</code> to another kernel as a texture. <code>format</code> defaults to the canvas format; use <code>&#39;rgba16float&#39;</code> to store colours above 1. <code>samples: 4</code> is 4× anti-aliasing</td>
+</tr>
+<tr>
+<td><code>texture({ label, width, height, depth?, format?, mips?, storage?, data? })</code>, <code>texture({ label, source, format?, mips?, flipY? })</code> → <code>Texture</code></td>
+<td>A texture. With <code>depth</code> it is a 3D texture; with <code>storage: true</code> compute kernels can write it. See <a href="/docs/textures/">Textures</a></td>
+</tr>
+<tr>
+<td><code>sampler({ label, filter?, address?, anisotropy?, compare? })</code> → <code>GPUSampler</code></td>
+<td>A sampler. Defaults to linear filtering, clamped at the edges</td>
+</tr>
+<tr>
+<td><code>frame(callback)</code></td>
+<td>Sets the per-frame callback and starts the frame loop. Everything a frame does goes in the callback</td>
+</tr>
+<tr>
+<td><code>submit((frame) =&gt; { ... })</code></td>
+<td>Records commands once, without the frame callback, and submits them at once (returns synchronously). For one-off computation outside the frame loop; afterwards <code>await buffer.read()</code> gets the result directly</td>
+</tr>
+<tr>
+<td><code>device</code>, <code>format</code>, <code>depthFormat</code>, <code>canvas</code></td>
+<td>The native device, the canvas colour format, the depth format, the canvas. The canvas size in pixels is <code>gpu.canvas.width</code>, <code>gpu.canvas.height</code>; use it to build offscreen targets outside the frame callback</td>
+</tr>
+<tr>
+<td><code>snapshot()</code></td>
+<td>State you can <code>JSON.stringify</code>: the frame count, the draw count, the buffers built (with field offsets) and the kernels built (with what each variable is bound to), errors</td>
+</tr>
+<tr>
+<td><code>check()</code>, <code>errors</code>, <code>stop()</code>, <code>step()</code>, <code>capture()</code></td>
+<td>Wait for the GPU to finish and throw any error caught; the list of errors; stop the frame loop; draw one frame by hand; draw one frame and read back the pixels</td>
+</tr>
+</tbody></table>
+<p><strong>Kernels.</strong> A kernel is a complete piece of WGSL plus <code>bindings</code>: an object for each variable with <code>@group</code> and <code>@binding</code>, <strong>by variable name</strong>. The engine builds the pipeline and bind groups. Variables the entry points do not use can be left out. <code>kernel.bind({ name: newObject })</code> changes a binding.</p>
+<table>
+<thead>
+<tr>
+<th>What you can bind</th>
+<th>How the shader declares it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>StructBuffer</code>, <code>usage: &#39;uniform&#39;</code></td>
+<td><code>var&lt;uniform&gt; x: MyStruct;</code></td>
+</tr>
+<tr>
+<td><code>StructBuffer</code>, <code>usage: &#39;storage&#39;</code></td>
+<td><code>var&lt;storage, read&gt; x: array&lt;MyStruct&gt;;</code>; use <code>read_write</code> to write it in a compute kernel</td>
+</tr>
+<tr>
+<td>A camera or view set (draw kernels only)</td>
+<td><code>var&lt;uniform&gt; view: Sint3dView;</code></td>
+</tr>
+<tr>
+<td>A texture&#39;s <code>texture.view</code>, an offscreen target&#39;s <code>target.view</code>, a native <code>GPUTextureView</code></td>
+<td><code>var image: texture_2d&lt;f32&gt;;</code>; read it with <code>textureLoad(image, vec2u(pixel), 0)</code>, or with a sampler, <code>textureSample(image, pick, uv)</code></td>
+</tr>
+<tr>
+<td>A 3D texture&#39;s <code>texture.view</code></td>
+<td><code>var cells: texture_3d&lt;f32&gt;;</code>; <code>textureSampleLevel(cells, pick, uvw, 0.0)</code> or <code>textureLoad(cells, vec3i(cell), 0)</code></td>
+</tr>
+<tr>
+<td>The <code>texture.view</code> of a texture with <code>storage: true</code> (written in a compute kernel)</td>
+<td><code>var cells: texture_storage_3d&lt;rgba16float, write&gt;;</code> (<code>texture_storage_2d</code> for 2D), with the same format as the texture; write it with <code>textureStore(cells, cell, value)</code></td>
+</tr>
+<tr>
+<td>An offscreen target&#39;s <code>target.depthView</code></td>
+<td><code>var depth: texture_depth_2d;</code>; read it with <code>textureLoad</code></td>
+</tr>
+<tr>
+<td>The result of <code>gpu.sampler()</code></td>
+<td><code>var pick: sampler;</code> (<code>sampler_comparison</code> when <code>compare</code> was given). The variable cannot be named <code>smooth</code>: it is a WGSL reserved word (tested: WebKit and Chrome both refuse to compile it)</td>
+</tr>
+<tr>
+<td>A native <code>GPUBuffer</code></td>
+<td>The matching type</td>
+</tr>
+</tbody></table>
+<p>The WGSL of the buffer and of the kernel must contain the same struct definition: write the struct in one string and paste it into both. The <code>wgsl</code> of <code>gpu.buffer</code> only has to contain the definition of that struct; it need not be a whole kernel.</p>
+<p>When two kernels use the same buffer, each writes its own declaration: <code>var&lt;storage, read_write&gt;</code> in the compute kernel, <code>var&lt;storage, read&gt;</code> in the draw kernel (vertex and fragment stages cannot write storage buffers). So that is two pieces of WGSL that share the string holding the struct; the variable names may differ, and each kernel&#39;s <code>bindings</code> uses its own name.</p>
+<table>
+<thead>
+<tr>
+<th><code>drawKernel</code> option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>depth</code></td>
+<td><code>&#39;none&#39;</code> (default, for passes without depth). In a pass with depth: <code>&#39;test-write&#39;</code> for opaque things, <code>&#39;test&#39;</code> tests without writing, <code>&#39;always&#39;</code> neither tests nor writes</td>
+</tr>
+<tr>
+<td><code>blend</code></td>
+<td>Left out, the kernel overwrites. <code>&#39;alpha&#39;</code>: source colour × source alpha + destination × (1 − source alpha); <code>&#39;premultiplied&#39;</code>: source colour + destination × (1 − source alpha); <code>&#39;additive&#39;</code>: source colour + destination, ignoring alpha. Or a native <code>GPUBlendState</code>. With several colour targets that each blend their own way, give a list, with <code>undefined</code> for a target that does not blend</td>
+</tr>
+<tr>
+<td><code>cullMode</code></td>
+<td><code>&#39;none&#39;</code> (default), <code>&#39;back&#39;</code>, <code>&#39;front&#39;</code>. Counter-clockwise is front</td>
+</tr>
+<tr>
+<td><code>indices</code></td>
+<td>Give the result of <code>gpu.indices()</code> to draw indexed: <code>@builtin(vertex_index)</code> gets the value from the index buffer, and the <code>count</code> of <code>pass.draw</code> is the number of indices. 16-bit or 32-bit follows the type of <code>data</code>; nothing else to declare</td>
+</tr>
+<tr>
+<td><code>format</code>, <code>samples</code></td>
+<td>Default: the canvas format, 1. A kernel that draws into an offscreen target must match the target; if it does not, <code>pass.draw</code> throws and says how to fix it. When the pass has several colour targets, <code>format</code> is a list, one entry per target</td>
+</tr>
+<tr>
+<td><code>topology</code>, <code>vertexEntry</code>, <code>fragmentEntry</code></td>
+<td>Default: <code>&#39;triangle-list&#39;</code>, the only entry point in the shader</td>
+</tr>
+</tbody></table>
+<p><strong><code>frame</code>, the argument of the frame callback</strong></p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>time</code>, <code>dt</code>, <code>index</code></td>
+<td>Seconds since the first frame, seconds since the previous frame, the frame number. Animate only with these. Under a test harness that injects time, <code>dt</code> is always 1/60; with the engine&#39;s own frame loop, <code>dt</code> is 0 on frame 0</td>
+</tr>
+<tr>
+<td><code>pass({ label, target?, clear?, depth?, depthFrom? })</code> → <code>Pass</code></td>
+<td>Opens a pass that draws onto the canvas, or into an offscreen target when <code>target</code> is given. <code>clear</code> defaults to <code>[0, 0, 0, 1]</code>; <code>&#39;keep&#39;</code> keeps what is there. <code>depth</code> left out means no depth; <code>&#39;clear&#39;</code> has depth; <code>&#39;keep&#39;</code> carries on the depth of earlier passes on the same target; <code>&#39;read&#39;</code> carries it on, read-only (see &quot;Reading depth as a texture&quot; in <a href="/docs/textures/">Textures</a>). <code>depthFrom: otherTarget</code> borrows the depth of another target (both targets must be the same size), together with <code>depth: &#39;keep&#39;</code> or <code>&#39;read&#39;</code>: draw into A first, then test against A&#39;s depth while drawing into B</td>
+</tr>
+<tr>
+<td><code>compute(kernel, x, y?, z?)</code></td>
+<td>Dispatches a compute kernel. The numbers are workgroup counts: <code>Math.ceil(elementCount / workgroup_size)</code>; the shader must check its own bounds. When only the GPU knows the count, give <code>x</code> as <code>{ buffer, offset? }</code>: an <code>indirect: true</code> buffer holding three <code>u32</code>. Cannot be called while a pass is open</td>
+</tr>
+<tr>
+<td><code>write(buffer, row, values)</code></td>
+<td>Writes one row by field name, only the fields given, like <code>buffer.write</code>, but takes effect in this frame&#39;s command order: dispatches and passes after it read the values written here. Use it when one kernel needs several sets of parameters in one frame; see &quot;Changing parameters within a frame&quot; below. Cannot be called while a pass is open</td>
+</tr>
+<tr>
+<td><code>width</code>, <code>height</code>, <code>encoder</code>, <code>view</code></td>
+<td>The canvas size in pixels; the native command encoder and the canvas view</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th><code>Pass</code> member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>draw(kernel, count, instanceCount?)</code></td>
+<td><code>count</code> is the number of vertices, or of indices when the kernel has indices. The shader uses <code>@builtin(vertex_index)</code> and <code>@builtin(instance_index)</code>. A kernel bound to a view set draws once per view, and each view counts as one draw. When only the GPU knows the count, give <code>count</code> as <code>{ buffer, offset? }</code>: an <code>indirect: true</code> buffer holding the indirect draw arguments</td>
+</tr>
+<tr>
+<td><code>end()</code></td>
+<td>Must be called when drawing is done. Within one pass, first drawn, first down: opaque things first (<code>&#39;test-write&#39;</code>), transparent ones after (<code>&#39;test&#39;</code> with <code>blend</code>)</td>
+</tr>
+<tr>
+<td><code>gpu</code>, <code>width</code>, <code>height</code></td>
+<td>The native pass encoder; the target size in pixels</td>
+</tr>
+</tbody></table>
+<p><strong><code>StructBuffer</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>write(index, values)</code></td>
+<td>Writes row <code>index</code> by field name. Only the fields given are written. Called outside the frame callback, it takes effect at once; called inside the frame callback, it takes effect before all of this frame&#39;s commands, and if you write several times in one frame only the last write counts (for command order use <code>frame.write</code>). A new buffer is all zeros</td>
+</tr>
+<tr>
+<td><code>await read(index)</code></td>
+<td>Reads row <code>index</code> back, in the same shape <code>write</code> takes: <code>(await total.read(0)).count</code>. Results written by compute kernels can be read too. The type is <code>FieldValues</code>: scalars are numbers, vectors are number arrays; to use one, write <code>(row.position as number[])[0]!</code>. In an example, do checks before <code>gpu.frame()</code> and <code>throw</code> when one fails, so that the run fails</td>
+</tr>
+<tr>
+<td><code>await download(first?, count?)</code></td>
+<td>Reads a number of rows as raw bytes into an <code>ArrayBuffer</code>, all rows by default. The reverse of <code>upload</code></td>
+</tr>
+<tr>
+<td><code>fill((index) =&gt; values, first?, count?)</code></td>
+<td>Writes many rows at once, all rows by default; every field of each row must be given. Use it for many rows instead of calling <code>write</code> in a loop</td>
+</tr>
+<tr>
+<td><code>upload(data, first?)</code></td>
+<td>Uploads one block of bytes already packed in the layout. For writing millions of rows at once; read the offsets from <code>layout</code></td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>Goes up by one on each <code>write</code>, <code>fill</code> and <code>upload</code>. When a compute kernel writes the buffer the engine does not know, so do <code>buffer.version++</code> yourself; only then do the things that depend on it (the sort of splats and sprites) run again. A buffer read only by your own kernels needs nothing</td>
+</tr>
+<tr>
+<td><code>destroy()</code></td>
+<td>Releases it. Writing after that throws. Calling it inside the frame callback is fine: the engine releases it only after this frame is submitted</td>
+</tr>
+<tr>
+<td><code>gpu</code>, <code>layout</code>, <code>stride</code>, <code>count</code></td>
+<td>The native <code>GPUBuffer</code>, the offset of each field, bytes per row, the number of rows. For the layout without building a buffer: <code>sint3d.parseStruct(wgsl, structName)</code></td>
+</tr>
+</tbody></table>
+<p>How to give field values: a scalar is a number; a vector is a list of numbers; a matrix is a column-major list of numbers without padding (<code>mat3x3f</code> takes 9 numbers); <code>array&lt;T, N&gt;</code> is a list of N items, such as <code>[[1, 0, 0, 1], [0, 1, 0, 1]]</code>; a nested struct is an object. Plain arrays and <code>Float32Array</code> both work.</p>
+<p><strong>Destroying.</strong> Buffers, kernels, index buffers, offscreen targets, textures, geometry, meshes, splats, sorts and cameras all have <code>destroy()</code>. Composite objects destroy what they built themselves: <code>splats.destroy()</code> releases <code>rows</code> too, <code>mesh.destroy()</code> leaves the geometry alone. Call it when you change scenes, or the GPU memory is not given back.</p>
+<p><strong>Changing parameters within a frame.</strong> <code>buffer.write</code> goes through a write on the queue, which is done before this frame&#39;s commands: write the same uniform several times in one frame and every dispatch reads the last value. To give each dispatch a different value, call <code>frame.write</code> before the dispatch:</p>
+<pre><code class="language-ts">gpu.submit((frame) =&gt; {
+  for (let i = 0; i &lt; 150; i++) {                        // warm up 150 steps in one submit
+    frame.write(params, 0, { time: i * DT, dt: DT });
+    frame.compute(advect, groups);
+  }
+});
+</code></pre>
+<p>Each <code>frame.write</code> is a copy placed between commands. On an Apple M4 one costs about 26 µs (the same in WebKit and Chrome; 128 writes in one frame added 3.4 ms), so a few writes per frame do not matter. For hundreds of <strong>fixed</strong> parameter sets per frame (for example a range per slice or per constraint group), build one uniform buffer and one kernel per set (kernels with the same source share a pipeline), so the bindings are built only once; the cloth add-on (<code>sint3d/addons/cloth</code>) works this way. While a pass is open you cannot call <code>frame.write</code> or <code>frame.compute</code>: it throws and tells you to call <code>pass.end()</code> first. It also throws when a pass has not been ended by the time the frame callback returns.</p>
+<p><code>gpu.submit()</code> also advances <code>frame.index</code> by one: if you warmed up with it before the frame loop starts, <code>frame.index</code> in the frame callback does not start from 0; to count frames, keep your own count.</p>
+<h2>Errors</h2>
+<p>Everything the engine throws is a <code>Sint3dError</code>, in English; <code>kind</code> is the source (<code>usage</code>, <code>shader</code>, <code>pipeline</code>, <code>validation</code> and so on) and <code>label</code> is the label of the object at fault. Shader errors carry the line number and the source of that line with two lines either side, counting lines from the start of the WGSL string. For anything the engine does not wrap, use native WebGPU on <code>gpu.device</code>, and remember to give it a <code>label</code>.</p>
+<h2>Rules: buffers and structs</h2>
+<ul>
+<li>The layout of a buffer is parsed from the WGSL struct, and you write by field name. Do not compute offsets and padding yourself, and do not hand-write a <code>Float32Array</code> to push into a uniform.</li>
+<li>Supported field types: <code>f32</code>, <code>i32</code>, <code>u32</code>, all vectors and matrices, fixed-size arrays, nested structs, <code>alias</code>, <code>@align</code> and <code>@size</code>. An array length can be an integer literal, or a <code>const</code> written as an integer literal in the source.</li>
+<li><code>bool</code> cannot go in a buffer; use <code>u32</code>.</li>
+<li>An array with a runtime length has no fixed layout: build the buffer from the element struct plus <code>count</code>, and write <code>array&lt;MyStruct&gt;</code> in the shader.</li>
+<li>Vertex data also lives in storage buffers, and the shader reads it with <code>@builtin(vertex_index)</code>. There are no vertex buffers and no vertex attributes: data has only one home, a buffer laid out by a struct.</li>
+<li>A buffer and the kernels that use it must paste the same struct definition. If the definitions differ, building the kernel throws. Each of the engine&#39;s own structs has an exported piece of WGSL: <code>sint3d.viewWgsl</code>, <code>vertexWgsl</code>, <code>instanceWgsl</code>, <code>splatWgsl</code>, <code>sortWgsl</code>; the add-ons&#39; are <code>sphereWgsl</code>, <code>flipParticleWgsl</code>.</li>
+<li>To change many rows every frame, write a compute kernel; do not loop <code>write</code> on the CPU. To fill many rows once, use <code>fill</code>.</li>
+<li><strong>In a uniform, the element stride of an array must be a multiple of 16 bytes</strong> (tested). With <code>array&lt;f32, 5&gt;</code> in a uniform struct, WebKit refuses to compile and Chrome 159 accepts it. Write for WebKit: change it to <code>array&lt;vec4f, N&gt;</code>, or put it in a storage buffer.</li>
+</ul>
+<h2>Rules: frames and time</h2>
+<ul>
+<li>Everything a frame does goes in the callback of <code>gpu.frame()</code>: <code>frame.compute()</code> dispatches computation, <code>frame.pass()</code> opens a pass, <code>pass.draw()</code> draws, <code>pass.end()</code> finishes the pass. The engine submits after the callback returns.</li>
+<li>The number given to a dispatch is the workgroup count, not the element count. The shader must start by returning when <code>id.x &gt;= count</code>.</li>
+<li>A kernel with depth can only draw into a pass with depth, and the other way round; a mismatch throws and says how to fix it.</li>
+<li>A camera&#39;s aspect ratio follows the pixels its view covers on the canvas; in split screen each view gets its own, with no stretching. There is no <code>aspect</code> option.</li>
+<li>Animate only with <code>frame.time</code> and <code>frame.dt</code>. Do not use <code>performance.now()</code>, <code>Date.now()</code> or <code>Math.random()</code>: in a test run time is injected, and with the wall clock or random numbers the screenshots will not match the baseline images. If you need random numbers, use your own seeded generator.</li>
+<li>The canvas size in pixels is set by the page; the engine does not change it.</li>
+</ul>
+</article></div></div>
+</main>
+<footer class="foot"><div class="wrap" style="display:block"><div class="ticks"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+<span class="label">SintLab · © 2026</span>
+<div class="seg seg--glyph" role="group" aria-label="Appearance"><button type="button" data-theme-set="system" aria-label="Follow the system"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></button><button type="button" data-theme-set="light" aria-label="Light"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button></div>
+</div></div></footer>
+<script type="module" src="/assets/site.js?v=fb8dd567"></script>
+</body>
+</html>

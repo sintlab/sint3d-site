@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaussian splats and GPU sort · Sint3D</title>
+<meta name="description" content="sint3d docs: Gaussian splats and GPU sort.">
+<link rel="canonical" href="https://sint3d.com/docs/splats/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Gaussian splats and GPU sort · Sint3D"><meta property="og:description" content="sint3d docs: Gaussian splats and GPU sort."><meta property="og:url" content="https://sint3d.com/docs/splats/">
+<meta property="og:image" content="https://sint3d.com/share/docs-splats.jpg?v=48c8ae9fed"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Sint3D docs: Gaussian splats and GPU sort"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/controls.css?v=fb8dd567"><link rel="stylesheet" href="/assets/site.css?v=fb8dd567">
+
+<script>(()=>{const c=localStorage.getItem('theme'),d=document.documentElement;d.classList.add('js');d.dataset.theme=c==='light'||c==='dark'?c:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/" aria-label="Sint3D home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 404.41 115.2" role="img" aria-label="Sint3D"><circle cx="57.6" cy="57.6" r="57.02" fill="currentColor"/><g transform="scale(1.15)"><g fill="var(--mark-glyph, #fff)"><path d="M24.48 35.24Q24.48 33.24 26.27 32.35L33.35 28.8Q35.14 27.91 35.14 29.91L35.14 36.16Q35.14 38.16 36.93 39.05L65.33 53.26Q67.12 54.15 67.12 56.15L67.12 68.96Q67.12 70.96 65.33 71.85L58.25 75.4Q56.46 76.29 54.46 76.29L37.14 76.29Q35.14 76.29 33.35 75.4L26.27 71.85Q24.48 70.96 24.48 68.96L24.48 64.35Q24.48 62.35 26.27 61.46L33.35 57.91Q35.14 57.02 35.14 59.02L35.14 61.58Q35.14 63.58 36.93 64.47L39.09 65.56Q40.88 66.45 42.88 66.45L48.72 66.45Q50.72 66.45 52.51 65.56L54.77 64.42Q56.46 63.58 56.46 61.69L56.46 61.69Q56.46 59.81 54.77 58.96L26.27 44.71Q24.48 43.82 24.48 41.82Z"/><path d="M32.88 29.04L43.54 23.71L35.14 27.91L24.48 33.24Z"/><path d="M43.54 23.71L43.54 33.96L35.14 38.16L35.14 27.91Z"/><path d="M43.54 33.96L75.52 49.95L67.12 54.15L35.14 38.16Z"/><path d="M75.52 49.95L75.52 66.76L67.12 70.96L67.12 54.15Z"/><path d="M75.52 66.76L64.86 72.09L56.46 76.29L67.12 70.96Z"/><path d="M64.86 72.09L43.54 72.09L35.14 76.29L56.46 76.29Z"/><path d="M43.54 72.09L32.88 66.76L24.48 70.96L35.14 76.29Z"/><path d="M32.88 66.76L32.88 58.15L24.48 62.35L24.48 70.96Z"/><path d="M32.88 58.15L43.54 52.82L35.14 57.02L24.48 62.35Z"/><path d="M43.54 52.82L43.54 59.38L35.14 63.58L35.14 57.02Z"/><path d="M43.54 59.38L49.28 62.25L40.88 66.45L35.14 63.58Z"/><path d="M49.28 62.25L59.12 62.25L50.72 66.45L40.88 66.45Z"/><path d="M59.12 62.25L64.86 59.38L56.46 63.58L50.72 66.45Z"/><path d="M64.86 59.38L64.86 55.61L56.46 59.81L56.46 63.58Z"/><path d="M64.86 55.61L32.88 39.62L24.48 43.82L56.46 59.81Z"/><path d="M32.88 39.62L32.88 29.04L24.48 33.24L24.48 43.82Z"/></g><path fill="var(--mark-glyph, #fff)" stroke="currentColor" stroke-width="4.8" stroke-linejoin="round" paint-order="stroke" d="M32.88 31.04Q32.88 29.04 34.67 28.15L41.75 24.6Q43.54 23.71 43.54 25.71L43.54 31.96Q43.54 33.96 45.33 34.85L73.73 49.06Q75.52 49.95 75.52 51.95L75.52 64.76Q75.52 66.76 73.73 67.65L66.65 71.2Q64.86 72.09 62.86 72.09L45.54 72.09Q43.54 72.09 41.75 71.2L34.67 67.65Q32.88 66.76 32.88 64.76L32.88 60.15Q32.88 58.15 34.67 57.26L41.75 53.71Q43.54 52.82 43.54 54.82L43.54 57.38Q43.54 59.38 45.33 60.27L47.49 61.36Q49.28 62.25 51.28 62.25L57.12 62.25Q59.12 62.25 60.91 61.36L63.17 60.22Q64.86 59.38 64.86 57.49L64.86 57.49Q64.86 55.61 63.17 54.76L34.67 40.51Q32.88 39.62 32.88 37.62Z"/></g><path fill="currentColor" transform="translate(144 25.6)" d="M0 9.36Q0 7.05 2.07 6.02L12.04 1.03Q14.1 0 14.1 2.31L14.1 11.25Q14.1 13.56 16.17 14.59L54.34 33.68Q56.41 34.71 56.41 37.02L56.41 54.64Q56.41 56.95 54.34 57.98L44.37 62.97Q42.31 64 40 64L16.41 64Q14.1 64 12.04 62.97L2.07 57.98Q0 56.95 0 54.64L0 47.87Q0 45.56 2.07 44.53L12.04 39.54Q14.1 38.51 14.1 40.82L14.1 44.88Q14.1 47.19 16.17 48.21L19.63 49.96Q21.69 50.98 24 50.98L32.4 50.98Q34.71 50.98 36.78 49.96L40.24 48.21Q42.31 47.19 42.31 44.88L42.31 44.51Q42.31 42.2 40.24 41.16L2.07 22.08Q0 21.05 0 18.74ZM62.91 21.85Q62.91 20 64.76 20L73.06 20Q74.91 20 74.91 21.85L74.91 62.15Q74.91 64 73.06 64L64.76 64Q62.91 64 62.91 62.15ZM62.91 2.85Q62.91 1 64.76 1L73.06 1Q74.91 1 74.91 2.85L74.91 11.15Q74.91 13 73.06 13L64.76 13Q62.91 13 62.91 11.15ZM82.41 21.85Q82.41 20 84.26 20L110.56 20Q112.41 20 114.06 20.83L122.76 25.17Q124.41 26 124.41 27.85L124.41 62.15Q124.41 64 122.56 64L114.26 64Q112.41 64 112.41 62.15L112.41 36.15Q112.41 34.31 110.76 33.48L107.6 31.9Q105.95 31.08 104.1 31.08L102.72 31.08Q100.87 31.08 99.22 31.9L96.06 33.48Q94.41 34.31 94.41 36.15L94.41 62.15Q94.41 64 92.56 64L84.26 64Q82.41 64 82.41 62.15ZM133.91 6.85Q133.91 5 135.76 5L144.06 5Q145.91 5 145.91 6.85L145.91 18.15Q145.91 20 147.76 20L153.06 20Q154.91 20 154.91 21.85L154.91 29.23Q154.91 31.08 153.06 31.08L147.76 31.08Q145.91 31.08 145.91 32.92L145.91 47.85Q145.91 49.69 147.56 50.52L150.72 52.1Q152.37 52.92 154.22 52.92L154.56 52.92Q156.41 52.92 156.41 54.77L156.41 62.15Q156.41 64 154.56 64L147.76 64Q145.91 64 144.26 63.17L135.56 58.83Q133.91 58 133.91 56.15L133.91 32.92Q133.91 31.08 132.06 31.08L131.26 31.08Q129.41 31.08 129.41 29.23L129.41 21.85Q129.41 20 131.26 20L132.06 20Q133.91 20 133.91 18.15ZM164.41 1.85Q164.41 0 166.26 0L189.56 0Q191.41 0 193.06 0.83L201.76 5.17Q203.41 6 203.41 7.85L203.41 27.12Q203.41 28.96 205.06 29.79L205.76 30.14Q207.41 30.96 207.41 32.81L207.41 56.15Q207.41 58 205.76 58.83L197.06 63.17Q195.41 64 193.56 64L166.26 64Q164.41 64 164.41 62.15L164.41 54.77Q164.41 52.92 166.26 52.92L187.1 52.92Q188.95 52.92 190.6 52.1L193.76 50.52Q195.41 49.69 195.41 47.85L195.41 41.12Q195.41 39.27 193.76 38.44L190.6 36.86Q188.95 36.04 187.1 36.04L175.26 36.04Q173.41 36.04 173.41 34.19L173.41 26.81Q173.41 24.96 175.26 24.96L183.1 24.96Q184.95 24.96 186.6 24.14L189.76 22.56Q191.41 21.73 191.41 19.88L191.41 16.15Q191.41 14.31 189.76 13.48L186.6 11.9Q184.95 11.08 183.1 11.08L166.26 11.08Q164.41 11.08 164.41 9.23ZM215.41 1.85Q215.41 0 217.26 0L246.56 0Q248.41 0 250.06 0.83L258.76 5.17Q260.41 6 260.41 7.85L260.41 56.15Q260.41 58 258.76 58.83L250.06 63.17Q248.41 64 246.56 64L217.26 64Q215.41 64 215.41 62.15ZM227.41 51.08Q227.41 52.92 229.26 52.92L240.1 52.92Q241.95 52.92 243.6 52.1L246.76 50.52Q248.41 49.69 248.41 47.85L248.41 16.15Q248.41 14.31 246.76 13.48L243.6 11.9Q241.95 11.08 240.1 11.08L229.26 11.08Q227.41 11.08 227.41 12.92Z"/></svg></a>
+<nav class="site-nav" aria-label="Site"><a href="/examples/">Examples</a><a href="/docs/" aria-current="page">Docs</a></nav>
+<a class="key key--sm" href="https://github.com/sintlab/sint3d-site"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg>GitHub</a>
+</div></header>
+<main id="main">
+<div class="wrap"><div class="docs"><nav class="toc" aria-label="Docs"><span class="label">Docs</span><a href="/docs/">The guide</a><a href="/docs/core/">Core: kernels, buffers, frames and passes</a><a href="/docs/textures/">Textures: 3D textures, samplers, offscreen targets, read-back</a><a href="/docs/scene/">Scene: cameras, view sets, geometry, meshes, matrices</a><a href="/docs/color/">Colour: lighting, tone mapping, post-processing</a><a href="/docs/sprites/">Transparent sprites</a><a href="/docs/glb/">GLB models, skinning and animation</a><a href="/docs/splats/" aria-current="page">Gaussian splats and GPU sort</a><a href="/docs/addons/">Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms</a><a href="/docs/splats.md">Markdown ↗</a></nav><article class="prose"><h1>Gaussian splats and GPU sort</h1>
+<p>A topic page of <a href="/docs/">the guide</a>.</p>
+<p>3D gaussian splats (3DGS) with degree-0 SH. <code>view</code> takes a camera, or a view set whose views all have the same orientation (camera arrays, stereo): one sort, one draw per view, and each view&#39;s image is pixel for pixel the same as drawing that view alone. New splats use realtime quality: 44 to 48 dB against the reference render. Reference quality follows the reference rasteriser and culls nothing.</p>
+<pre><code class="language-ts">const camera = sint3d.camera(gpu, { label: &#39;camera&#39;, fovY: 0.6, near: 0.2, far: 1000, eye: [0, 0, 3], target: [0, 0, 0] });
+const data = await sint3d.loadPly(&#39;/scene.ply&#39;);
+const scene = await sint3d.splats(gpu, { label: &#39;scene&#39;, data, view: camera });
+
+gpu.frame((frame) =&gt; {
+  scene.sort(frame);                                     // call it every frame; it does nothing when the camera, data and parameters are all unchanged
+  const pass = frame.pass({ label: &#39;main&#39;, depth: &#39;clear&#39; });
+  box.draw(pass);                                        // opaque meshes first; they hide the splats
+  scene.draw(pass);
+  pass.end();
+});
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sint3d.loadPly(url)</code>, <code>parsePly(buffer)</code> → <code>SplatData</code></td>
+<td>Standard 3DGS PLY (binary little-endian). Row order is kept; higher-order SH is ignored. World coordinates are the coordinates in the file, with no transform: if a figure stands upside down, change the camera&#39;s <code>up</code></td>
+</tr>
+<tr>
+<td><code>sint3d.loadSog(url)</code> → <code>SplatData</code></td>
+<td>PlayCanvas SOG, versions 2 and 3, as a <code>.sog</code> bundle or <code>meta.json</code>. Row i is the i-th splat in the file. Works only in a web page</td>
+</tr>
+<tr>
+<td><code>sint3d.splats(gpu, { label, view, data?, count?, rows?, depth?, sortBits?, format?, samples? })</code> → <code>Promise&lt;Splats&gt;</code></td>
+<td><code>data</code> takes a loader&#39;s output. Or give only <code>count</code> to create empty splats and write <code>rows</code> yourself. Or give <code>rows: other.rows</code> to share the data of another set of splats (then <code>count</code> is not needed). A view set whose views have different orientations throws an error: in that case create one set of splats per camera, share the data with <code>rows</code>, and each set sorts on its own. When the view set your meshes use mixes views of different orientations, create another view set for the splats that holds only the views with the same orientation (copy their parameters and <code>viewport</code>). <code>depth</code> defaults to <code>&#39;test&#39;</code> (draws into a pass with depth, tests but does not write); <code>&#39;none&#39;</code> draws into a pass without depth. When drawing into an offscreen target, give the target&#39;s <code>format</code> and <code>samples</code>. <code>sortBits</code> is the width of the sort key: 16, 20 or 24, default 24. Every 4 bits fewer is one sort pass fewer; at 20 bits quality is 0.02 to 0.05 dB lower</td>
+</tr>
+<tr>
+<td><code>splats.sort(frame)</code>, <code>splats.draw(pass)</code></td>
+<td><code>sort</code> first, then open the pass. <code>sort</code> culls what cannot be seen and sorts the rest by depth; <code>draw</code> draws only what can be seen</td>
+</tr>
+<tr>
+<td><code>splats.rows</code></td>
+<td>The data: a <code>StructBuffer</code>, one <code>Sint3dSplat</code> per row, in the order of the file. To make splats move, write a compute kernel that changes the rows directly, dispatch it before <code>sort</code>, and do <code>rows.version++</code>. The summary used for culling is derived from <code>rows</code>; without <code>version++</code>, once the camera moves, culling uses the old positions and splats vanish in patches</td>
+</tr>
+<tr>
+<td><code>sint3d.splatWgsl</code></td>
+<td><code>Sint3dSplat { position: vec3f, opacity: f32, scale: vec3f, rotation: vec4f, color: vec3f }</code>, 64 bytes. All values are activated: <code>opacity</code> is 0 to 1; <code>scale</code> is the standard deviation along the splat&#39;s own three axes; <code>rotation</code> is the unit quaternion x y z w that turns the splat&#39;s axes into the world (normalise it after changing it in a compute kernel); <code>color</code> is RGB in display-encoded space. Only the struct, with no bindings, so it can be pasted into your own kernels</td>
+</tr>
+<tr>
+<td><code>SplatData</code>, <code>sint3d.SPLAT_FLOATS</code>, <code>SPLAT_OFFSET</code></td>
+<td>A plain object <code>{ count, rows: new Float32Array(count * 16) }</code>. <code>SPLAT_FLOATS</code> is 16. <code>SPLAT_OFFSET = { position: 0, opacity: 3, scale: 4, rotation: 8, color: 12 }</code> gives the <code>f32</code> index where each field starts. Use them to build data yourself: such an object literal can be passed directly as <code>data</code>. The <code>f32</code>s at indices 7 and 15 of each row are padding; leave them 0</td>
+</tr>
+<tr>
+<td><code>splats.params</code>, <code>sint3d.splatQuality</code></td>
+<td>Quality parameters, one uniform row (struct <code>Sint3dSplatParams</code>, defined in <code>sint3d.splatParamsWgsl</code>): <code>lowPass</code> (low-pass filter, pixels²), <code>alphaMin</code> (opacity below which nothing is drawn), <code>maxStdDev</code> (how many standard deviations out to draw at most), <code>minCoverage</code> (a splat whose opacity summed over its pixels is below this is not drawn; in pixels²; 0 culls nothing). Two presets: <code>realtime</code> (the default: draws one ring less at the edge and culls the splats that contribute least; about 10% faster on large scenes, quality 0.2 to 1.6 dB lower) and <code>reference</code> (culls nothing; for comparing with the reference render). To switch: <code>splats.params.write(0, sint3d.splatQuality.reference)</code></td>
+</tr>
+<tr>
+<td><code>splats.order</code>, <code>total</code>, <code>drawArgs</code>, <code>sint3d.splatDrawWgsl</code></td>
+<td>For writing your own splat draw kernel: the sort result, the visible count, the indirect draw arguments, and the built-in shader source</td>
+</tr>
+<tr>
+<td><code>sint3d.sort(gpu, { label, count, bits? })</code> → <code>Promise&lt;Sort&gt;</code></td>
+<td>Stable GPU radix sort, usable on its own. Your own compute kernel writes <code>sort.keys</code> (rows you do not want get <code>SORT_SKIP</code>, which is 0xFFFFFFFF); in the frame callback call <code>sort.run(frame)</code>; the result is in the first <code>total.count</code> rows of <code>sort.order</code>. <code>bits</code> sorts by only the low bits of the key: a multiple of 4, default 32. To only compact the kept rows in their original order without sorting, give 4 and write 0 as the key of every kept row: it runs one pass only. The kernel that writes the keys can also do the counting for the first pass (this saves one read of the keys, about 0.3 ms at 6 million rows): paste <code>sint3d.sortCountWgsl</code>, use <code>@workgroup_size(256)</code>, dispatch <code>sort.blocks</code> workgroups, and declare <code>var&lt;storage, read_write&gt; counts: array&lt;Sint3dSortCount&gt;;</code> bound to <code>sort.counts</code>. Every thread, including threads past the last row, calls <code>sint3dSortCount(key)</code> with its row&#39;s key (<code>SORT_SKIP</code> past the last row), then <code>workgroupBarrier()</code>, then <code>sint3dSortCounted(id.x)</code> with its global invocation id. Then call <code>sort.run(frame, true)</code></td>
+</tr>
+</tbody></table>
+<p>Splat opacity blending is premultiplied, and splats are drawn after opaque things. For the best quality, draw into an <code>&#39;rgba16float&#39;</code> offscreen target and copy it to the canvas:</p>
+<pre><code class="language-ts">const hdr = gpu.target({ label: &#39;hdr&#39;, width: gpu.canvas.width, height: gpu.canvas.height, format: &#39;rgba16float&#39; });
+const scene = await sint3d.splats(gpu, { label: &#39;scene&#39;, data, view: camera, format: &#39;rgba16float&#39; });   // meshes drawn with it get the format too
+const show = await gpu.drawKernel({ label: &#39;show&#39;, code: sint3d.blitWgsl, bindings: { image: hdr.view }, depth: &#39;always&#39; });
+// In the frame callback: scene.sort(frame); draw the meshes and splats in frame.pass({ label: &#39;hdr&#39;, target: hdr, depth: &#39;clear&#39; });
+// then open frame.pass({ label: &#39;main&#39;, depth: &#39;read&#39;, depthFrom: hdr }), pass.draw(show, 3), then draw the sprites (labels, glows)
+</code></pre>
+<p>On this path, splats with colour above 1 are not clamped before blending: 51 to 58 dB against the reference image, against 44 to 48 dB when drawing straight to an 8-bit canvas, with no measurable difference in frame time. This target still holds display-encoded values; give meshes their <code>color</code> as usual. Draw sprites after the copy to the canvas: a translucent sprite over colours above 1 lets white specks show through.</p>
+<p>When the camera is inside the splats, or <code>near</code> is too small, the splats right in front of the camera fill the screen and slow everything down: choose <code>near</code> for the scale of the scene (training uses 0.2). For large scenes, sort the asset&#39;s rows by spatial position (Morton order) offline before use. This saves about 0.5 to 0.9 ms per frame while the camera moves (six million splats). The engine does not reorder rows itself.</p>
+<h2>Rules and measurements</h2>
+<ul>
+<li>There is one copy of the data: <code>splats.rows</code>, in the order of the file; the engine does not reorder it. External data matched by row number (for example, splats bound to mesh triangles) can be used directly. Besides it, the engine keeps only one derived summary (16 bytes per splat: the centre, plus the longest axis, the second-longest axis and the opacity, rounded up), and computing the sort keys reads only that. It culls on an estimate that is never too small; whatever the estimate lets through is judged again by the vertex shader from the full row, so the image is the same as exact per-splat culling. The summary is rewritten during the re-sort that follows a change to <code>rows</code>.</li>
+<li>Quality follows the reference rasteriser (Inria&#39;s implementation): screen-space covariance plus a 0.3 pixel² low-pass, separate horizontal and vertical focal lengths, opacity capped at 0.99 and nothing drawn below 1/255, premultiplied blending in display-encoded space. gsplat 1.5.3 caps opacity at 0.999; we use 0.99. New splats use realtime quality (<code>maxStdDev</code> 3, <code>minCoverage</code> 0.1), which on top of that draws one ring less at the edge and culls the splats that contribute least: from four camera positions it is 0.2 to 1.6 dB below reference quality, never below 44 dB, and about 10% faster on large scenes. Switch to reference quality when comparing with reference images.</li>
+<li>Splats are culled while the sort keys are computed (outside the frustum, in front of the near plane, contribution below the threshold). The sort compacts the rest, so only visible splats are sorted and drawn. The visible count exists only on the GPU; the CPU cannot get it.</li>
+<li>When the <code>version</code> of the camera, of <code>rows</code> and of <code>params</code> are all unchanged, there is no re-sort. After a compute kernel changes <code>rows</code>, do <code>rows.version++</code> yourself, and dispatch the kernel before <code>sort(frame)</code>. Without it the summary is stale, and once the camera moves, splats are culled at their old positions.</li>
+<li>Several views: when the views in a view set have the same orientation (camera arrays, stereo), splats are sorted once and culled by &quot;any view might see it&quot;; each view&#39;s own distance and contribution are judged again in the vertex shader, so each view is pixel for pixel the same as drawing it alone (a test checks this on every run). Cameras with different orientations each get their own set of splats, sharing the data through <code>rows</code>.</li>
+<li>The sort is stable: splats with equal keys stay in row order, so the image does not flicker. Keys are 24 bits by default, with no measurable difference from an exact sort; 20 bits is one pass fewer and 0.02 to 0.05 dB lower.</li>
+<li>Colour components can exceed 1 (measured: 2.3% of the splats in a character asset, 9.4% in the Mip-NeRF 360 bicycle scene). On an 8-bit canvas the premultiplied colour is clamped to 1 before blending, so highlights come out a little darker than the reference. This is currently the main source of error against reference images; a float target reaches 51 to 58 dB. An 8-bit target has a second loss: every blend is rounded once, so many layers of dark, low-opacity splats can leave nothing behind (in an analytic test the expected value is 3.9 levels and 0 is read back). On a float target, the GPU of an Apple M4 truncates when it stores, so many layers come out up to about 1 level darker than the analytic value; on NVIDIA, about 0.5 level.</li>
+<li>Reference images come from a NumPy implementation of the reference rasteriser and from gsplat (on an RTX 4070 Ti); comparisons are scored by PSNR.</li>
+<li><code>loadSog</code> borrows a WebGL2 context to decode WebP (measured: in WKWebView every other path premultiplies the alpha into the colour, which corrupts the data), and releases it when done.</li>
+</ul>
+</article></div></div>
+</main>
+<footer class="foot"><div class="wrap" style="display:block"><div class="ticks"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+<span class="label">SintLab · © 2026</span>
+<div class="seg seg--glyph" role="group" aria-label="Appearance"><button type="button" data-theme-set="system" aria-label="Follow the system"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></button><button type="button" data-theme-set="light" aria-label="Light"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button></div>
+</div></div></footer>
+<script type="module" src="/assets/site.js?v=fb8dd567"></script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+/* Controls: plate, keys, selector, lamp, readout, grille. Shared with the SintLab family of sites; the rules come from its brand system.
+   Two themes share every rule and differ only in the tokens. Light is the default; dark is data-theme="dark" on <html>. */
+:root{--sb-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .045 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");--sb-ink:#121214;--sb-signal:#ff611a;--sb-ease:cubic-bezier(.22,1,.36,1);--sb-sans:"Aspekta","PingFang SC",sans-serif;--sb-mono:"Fragment Mono",ui-monospace,Menlo,monospace;--sb-lcd:"Doto","Fragment Mono",monospace;
+  --sb-key-signal:linear-gradient(180deg,#ff6a26,#f85c16) padding-box,linear-gradient(180deg,#ff9c6e,#dc4c0d) border-box;
+  --sb-key-signal-down:linear-gradient(#ec5411,#ec5411) padding-box,linear-gradient(180deg,#c5420a,#ff9466) border-box;
+  --sb-window-fg:#f2f2f2}
+:root,.sb-light{
+  --sb-ground:#e8e8e8;--sb-face:#f0f0f0;--sb-raised:#f7f7f7;--sb-well:#e2e2e2;--sb-seam:#d0d0d0;--sb-window:#141416;
+  --sb-fg:#121214;--sb-fg2:#5c5e63;--sb-fg3:#a8a8a8;--sb-on-pri:#fff;--sb-off-fg:#b4b4b4;
+  --sb-line:rgba(18,18,20,.13);--sb-line-hi:rgba(255,255,255,.88);
+  --sb-hair:inset 0 .5px 0 rgba(255,255,255,.95),inset 0 -.5px 0 rgba(0,0,0,.05);
+  --sb-sunk:inset 0 .5px 1px rgba(0,0,0,.13),inset 0 0 0 .5px rgba(0,0,0,.04),0 .5px 0 rgba(255,255,255,.9);
+  --sb-gap:0 0 0 .5px rgba(0,0,0,.17);
+  --sb-lift:0 0 0 .5px rgba(0,0,0,.17),0 1px 1px -.5px rgba(0,0,0,.18),0 2.5px 3.5px -1.5px rgba(0,0,0,.16);
+  --sb-float:0 0 0 .5px rgba(18,18,20,.12),0 1px 1.5px rgba(0,0,0,.04),0 6px 14px -8px rgba(0,0,0,.16);
+  --sb-window-edge:inset 0 0 0 .5px #000,0 .5px 0 rgba(255,255,255,.9);
+  --sb-key:linear-gradient(180deg,#f5f5f5,#eaeaea) padding-box,linear-gradient(180deg,#fff,#d4d4d4) border-box;
+  --sb-key-down:linear-gradient(#e6e6e6,#e6e6e6) padding-box,linear-gradient(180deg,#cdcdcd,#f4f4f4) border-box;
+  --sb-key-off:linear-gradient(#ececec,#ececec) padding-box,linear-gradient(#e1e1e1,#e1e1e1) border-box;
+  --sb-key-pri:linear-gradient(180deg,#2b2b2e,#1b1b1d) padding-box,linear-gradient(180deg,#56565b,#060607) border-box;
+  --sb-key-pri-down:linear-gradient(#161618,#161618) padding-box,linear-gradient(180deg,#000,#3c3c40) border-box;
+  --sb-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .045 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --sb-plate:var(--sb-grain),linear-gradient(180deg,#f4f4f4,#ececec);--sb-groove:#c6c6c6;--sb-part:#1212141f;--sb-part-hi:#ffffffd9;
+  --sb-edge:inset 0 1px 0 #ffffffe6,inset 0 -1px 0 #00000012,inset 0 0 0 .5px #ffffff73,0 0 0 .5px #00000042,0 1px 1px #00000012,0 3px 6px -3px #00000026;
+  --sb-cell:inset 0 1px 0 #ffffffe6,inset 1px 0 0 #ffffffb3;
+  --sb-recess:inset 0 1px 2px #000000a6,inset 0 0 0 .5px #000,0 1px 0 #ffffffe6;
+  --sb-dish:inset 0 1px 1.5px #00000029,inset 0 0 0 .5px #00000012,0 1px 0 #fffffff2;--sb-dish-bg:#e5e5e5;
+  --sb-drop:0 7px 10px -7px #00000033;
+  --sb-hover:1.03;--sb-lamp:#c4c4c4;--sb-lamp-ok:#1f9d55;--sb-lamp-fail:#d9363e;--sb-dot:#bdbdbd;--sb-tip-bg:#121214;--sb-tip-fg:#fff;--sb-grille:#1b1b1d;
+  --sb-rib-hi:rgba(255,255,255,.9);--sb-rib-lo:rgba(0,0,0,.14);
+  --sb-io-off:#e3e3e3;--sb-io-mark:#fafafa;--sb-io-rim:linear-gradient(180deg,#fff,#d1d1d1);--sb-io-face:linear-gradient(180deg,#f2f2f2,#e8e8e8);
+  --sb-tint:#1212140a;--sb-tint-on:#12121414;--sb-scrim:#12121438;--sb-rim:#00000042;--sb-plate-top:#f4f4f4;--sb-plate-end:#ececec;--sb-thumb:#1212142e;--sb-thumb-hi:#12121466;
+  --sb-chev:/*icon:chevron-down@10x6 crop=5 7.8 14 8.4 color=#5c5e63*/url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 7.8 14 8.4' width='10' height='6' fill='none' stroke='%235c5e63' stroke-width='1.75' stroke-linecap='butt' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E")}
+[data-theme="dark"],.sb-dark,.panel--ink{color:var(--sb-fg);
+  --sb-ground:#09090a;--sb-face:#1a1a1c;--sb-raised:#212123;--sb-well:#0e0e0f;--sb-seam:#050506;--sb-window:#030304;
+  --sb-fg:#f2f2f2;--sb-fg2:#98989d;--sb-fg3:#5a5a5f;--sb-on-pri:#121214;--sb-off-fg:#56565b;
+  --sb-line:rgba(255,255,255,.1);--sb-line-hi:rgba(0,0,0,.5);
+  --sb-hair:inset 0 .5px 0 rgba(255,255,255,.075),inset 0 -.5px 0 rgba(0,0,0,.45);
+  --sb-sunk:inset 0 .5px 1.5px rgba(0,0,0,.8),0 .5px 0 rgba(255,255,255,.07);
+  --sb-gap:0 0 0 .5px rgba(0,0,0,.9);
+  --sb-lift:0 0 0 .5px rgba(0,0,0,.9),0 1px 1.5px -.5px rgba(0,0,0,.6),0 3px 4px -1.5px rgba(0,0,0,.5);
+  --sb-float:0 0 0 .5px rgba(255,255,255,.09),0 8px 18px -10px rgba(0,0,0,.9);
+  --sb-window-edge:inset 0 0 0 .5px #000,0 .5px 0 rgba(255,255,255,.07);
+  --sb-key:linear-gradient(180deg,#303033,#27272a) padding-box,linear-gradient(180deg,#505055,#19191b) border-box;
+  --sb-key-down:linear-gradient(#212123,#212123) padding-box,linear-gradient(180deg,#111112,#3a3a3e) border-box;
+  --sb-key-off:linear-gradient(#1f1f21,#1f1f21) padding-box,linear-gradient(#27272a,#27272a) border-box;
+  --sb-key-pri:linear-gradient(180deg,#f5f5f5,#e3e3e3) padding-box,linear-gradient(180deg,#fff,#b8b8b8) border-box;
+  --sb-key-pri-down:linear-gradient(#d9d9d9,#d9d9d9) padding-box,linear-gradient(180deg,#a6a6a6,#f0f0f0) border-box;
+  --sb-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .028 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --sb-plate:var(--sb-grain),linear-gradient(180deg,#1d1d1f,#18181a);--sb-groove:#050506;--sb-part:#00000080;--sb-part-hi:#ffffff0f;
+  --sb-edge:inset 0 1px 0 #ffffff14,inset 0 -1px 0 #00000080,0 0 0 .5px #000,0 1px 1px #0000004d,0 3px 6px -3px #00000080;
+  --sb-cell:inset 0 1px 0 #ffffff12,inset 1px 0 0 #ffffff0a;
+  --sb-recess:inset 0 1px 2px #000000e6,inset 0 0 0 .5px #000,0 1px 0 #ffffff14;
+  --sb-dish:inset 0 1px 1.5px #000000b3,inset 0 0 0 .5px #00000066,0 1px 0 #ffffff12;--sb-dish-bg:#0e0e0f;
+  --sb-drop:0 8px 12px -8px #000000b3;
+  --sb-hover:1.1;--sb-lamp:#4c4c51;--sb-lamp-ok:#3ecf72;--sb-lamp-fail:#ff4d4f;--sb-dot:#4a4a4f;--sb-tip-bg:#f2f2f2;--sb-tip-fg:#121214;--sb-grille:#2c2c2f;
+  --sb-rib-hi:rgba(255,255,255,.16);--sb-rib-lo:rgba(0,0,0,.6);
+  --sb-io-off:#0c0c0d;--sb-io-mark:rgba(255,255,255,.34);--sb-io-rim:linear-gradient(180deg,#5a5a5f,#1c1c1e);--sb-io-face:linear-gradient(180deg,#39393c,#2e2e31);
+  --sb-tint:#ffffff0a;--sb-tint-on:#ffffff14;--sb-scrim:#0000009e;--sb-rim:#000;--sb-plate-top:#1d1d1f;--sb-plate-end:#18181a;--sb-thumb:#ffffff24;--sb-thumb-hi:#ffffff4d;
+  --sb-chev:/*icon:chevron-down@10x6 crop=5 7.8 14 8.4 color=#98989d*/url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 7.8 14 8.4' width='10' height='6' fill='none' stroke='%2398989d' stroke-width='1.75' stroke-linecap='butt' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E")}
+.sb-bevel{box-shadow:var(--sb-hair)}
+/* Plate: the surface everything sits on. Part: an engraved line across a plate. Dish: a shallow round seat for a symbol (not pressable). */
+.plate{border-radius:8px;background:var(--sb-plate);box-shadow:var(--sb-edge);color:var(--sb-fg)}
+.part{border-bottom:1px solid var(--sb-part);box-shadow:0 1px 0 var(--sb-part-hi)}
+.dish{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--sb-dish-bg);box-shadow:var(--sb-dish);color:var(--sb-fg)}.dish svg{width:14px;height:14px;fill:currentColor;stroke-width:2.14}
+
+/* Keys: low convex push buttons. Neutral by default; --ink is the main action, --signal is the one thing the user must press now.
+   --round takes one glyph; --sm 32, default 44, --lg 52. A key with a word puts the glyph first. */
+.key{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;box-sizing:border-box;height:44px;padding:0 20px;border:1px solid transparent;border-radius:999px;font:500 13.5px/1 var(--sb-sans);letter-spacing:0;white-space:nowrap;cursor:pointer;color:var(--sb-fg);background:var(--sb-key);box-shadow:var(--sb-lift);transition:transform .08s,box-shadow .08s,filter .12s}
+.key--sm{height:32px;padding:0 13px;font-size:12.5px}.key--lg{height:52px;padding:0 26px;font-size:15px}
+.key--round{width:44px;padding:0}.key--round.key--sm{width:32px}.key--round.key--lg{width:52px}
+.key svg{width:14px;height:14px;fill:currentColor;stroke-width:2.14}.key--lg svg{width:16px;height:16px;stroke-width:1.875}.key--sm svg{width:12px;height:12px;stroke-width:2.5}
+.key--round svg{width:16px;height:16px;stroke-width:1.875}.key--round.key--sm svg{width:14px;height:14px;stroke-width:2.143}
+.key:has(svg):not(.key--round){padding-left:15px}.key--sm:has(svg):not(.key--round){padding-left:10px;gap:6px}.key--lg:has(svg):not(.key--round){padding-left:20px;gap:10px}
+.key--ink{color:var(--sb-on-pri);background:var(--sb-key-pri)}
+.key--signal{color:#fff;background:var(--sb-key-signal)}
+.key:hover,.key.is-hover{filter:brightness(var(--sb-hover))}
+.key:active,.key.is-down{transform:translateY(.5px);filter:none;background:var(--sb-key-down);box-shadow:var(--sb-gap)}
+.key--ink:active,.key--ink.is-down{background:var(--sb-key-pri-down)}
+.key--signal:active,.key--signal.is-down{background:var(--sb-key-signal-down)}
+.key:disabled,.key.is-off{color:var(--sb-off-fg);cursor:not-allowed;filter:none;transform:none;background:var(--sb-key-off);box-shadow:none}
+.key:focus-visible,.seg button:focus-visible,.dial:focus-visible,.key.is-focus{outline:1.5px solid var(--sb-fg);outline-offset:3px}
+
+/* Seat: a shallow well a key can sit in. Kset: a key with its printed legend. Legend: the small label beside a control. */
+.seat{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:var(--sb-well);box-shadow:var(--sb-sunk)}
+.kset{display:inline-flex;flex-direction:column;align-items:center;gap:8px}.kset--row{flex-direction:row;gap:8px}
+.legend{font:400 9.5px/1 var(--sb-mono);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;color:var(--sb-fg2)}
+.legend b{font-weight:400;color:var(--sb-fg)}
+/* Small parts, used sparingly: nub marks a reference point, rib marks an edge that slides or turns, scale is a fine ruler (set --at to place its marker). */
+.nub{display:inline-block;flex:none;width:4px;height:4px;border-radius:50%;background:var(--sb-raised);box-shadow:var(--sb-gap),0 .6px .8px rgba(0,0,0,.22)}
+.rib{display:inline-block;flex:none;width:45px;height:12px;background:repeating-linear-gradient(90deg,var(--sb-rib-hi) 0 .5px,transparent .5px 2.5px,var(--sb-rib-lo) 2.5px 3px,transparent 3px 5px)}
+.scale{position:relative;display:block;flex:1;min-width:20px;height:5px}
+.scale::before{content:"";position:absolute;inset:0;background:var(--sb-fg3);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='8'%3E%3Crect width='.5' height='8'/%3E%3C/svg%3E") 0 0/4px 100% repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='8'%3E%3Crect width='.5' height='8'/%3E%3C/svg%3E") 0 0/4px 100% repeat-x}
+.scale::after{content:"";position:absolute;left:var(--at,50%);top:-2.5px;width:1px;height:10px;background:var(--sb-fg)}
+
+/* Panel: the console's building block. One plate, parted into cells by engraved lines, one control per cell. .s2/.s3/.s4 span columns.
+   panel__bar is the strip along the top of the plate: lamp, name, scale, time. cell--well holds a dark read-out sunk into the plate. */
+.panel{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border-radius:8px;overflow:hidden;background:var(--sb-groove);box-shadow:var(--sb-edge);color:var(--sb-fg)}
+.panel__bar{grid-column:1/-1;display:flex;align-items:center;gap:9px;height:28px;padding:0 11px;background:var(--sb-plate);box-shadow:var(--sb-cell);font:400 9.5px/1 var(--sb-mono);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;color:var(--sb-fg2)}
+.panel__bar b{font-weight:400;color:var(--sb-fg)}
+.cell{display:flex;align-items:center;justify-content:center;gap:12px;min-width:0;min-height:84px;padding:12px;background:var(--sb-plate);box-shadow:var(--sb-cell)}
+.cell.s2{grid-column:span 2}.cell.s3{grid-column:span 3}.cell.s4{grid-column:span 4}
+.cell--well{align-items:stretch;padding:8px}
+.cell--well .lcd{flex:1;justify-content:center;padding:0 13px}
+
+/* Dial: a knob with one dot that points at the current step. Set --a (degrees) to turn it, --d for its size. */
+.dial{--d:132px;position:relative;flex:none;width:var(--d);height:var(--d);border-radius:50%;cursor:pointer;color:var(--sb-fg)}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.dial__well{position:absolute;inset:calc(var(--d)*.15);border-radius:50%;background:var(--sb-well);box-shadow:var(--sb-sunk)}
+.dial__knob{position:absolute;inset:calc(var(--d)*.175);box-sizing:border-box;border:1px solid transparent;border-radius:50%;background:var(--sb-key);box-shadow:var(--sb-lift)}
+.dial__grip{position:absolute;inset:0;border-radius:50%;transform:rotate(var(--a,0deg));transition:transform .4s var(--sb-ease)}
+.dial__grip::after{content:"";position:absolute;top:10%;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--sb-fg)}
+
+/* Selector: a row of latching keys in a shallow track. The pressed key lies flat and its lamp is lit. --glyph holds glyphs only. */
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:7px;background:var(--sb-well);box-shadow:var(--sb-sunk)}
+.seg button{position:relative;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;height:34px;padding:0 13px;border:1px solid transparent;border-radius:4px;font:500 13px/1 var(--sb-sans);letter-spacing:0;white-space:nowrap;cursor:pointer;color:var(--sb-fg2);background:var(--sb-key);box-shadow:var(--sb-lift);transition:transform .08s,box-shadow .08s}
+.seg button::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--sb-lamp)}
+.seg button[aria-pressed="true"]{color:var(--sb-fg);background:var(--sb-key-down);box-shadow:none;transform:translateY(.5px)}
+.seg button[aria-pressed="true"]::before{background:var(--sb-signal)}
+.seg svg{width:14px;height:14px;fill:currentColor;stroke-width:2.14}
+.seg--glyph button{width:42px;padding:0 0 6px;justify-content:center}.seg--glyph button::before{position:absolute;left:50%;bottom:4.5px;width:3px;height:3px;margin-left:-1.5px}
+
+/* Lamp: the status light. Grey is idle, orange with a soft ring is working, an orange ring is waiting for the user (errors included), solid is done. */
+.lamp{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--sb-lamp);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.14)}
+.lamp--lg{width:11px;height:11px}
+.lamp--busy{background:var(--sb-signal);box-shadow:0 0 0 2.5px rgba(255,97,26,.17);animation:sb-lamp 1.8s ease-in-out infinite}
+.lamp--ask{background:none;box-shadow:inset 0 0 0 1.5px var(--sb-signal)}.lamp--lg.lamp--ask{box-shadow:inset 0 0 0 2px var(--sb-signal)}
+.lamp--ok{background:var(--sb-fg);box-shadow:none}
+.lamp--green{background:var(--sb-lamp-ok);box-shadow:none}.lamp--fail{background:var(--sb-lamp-fail);box-shadow:none}
+@keyframes sb-lamp{50%{box-shadow:0 0 0 4.5px rgba(255,97,26,.05)}}
+
+/* Tooltip: a small label, the inverse of the surface it sits on. --bone matches the surface instead; --below when it sits under its target. */
+.tip{position:relative;display:inline-flex;align-items:center;gap:8px;padding:6px 8px;border-radius:2px;background:var(--sb-tip-bg);color:var(--sb-tip-fg);font:400 9.5px/1.3 var(--sb-mono);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.tip::after{content:"";position:absolute;left:50%;bottom:-2.5px;width:6px;height:6px;margin-left:-3px;border-radius:1px;background:inherit;transform:rotate(45deg)}
+.tip--below::after{bottom:auto;top:-2.5px}
+.tip--bone{background:var(--sb-plate);color:var(--sb-fg);box-shadow:var(--sb-edge)}
+.tip kbd{font:inherit;padding:1px 5px;border-radius:2px;background:rgba(128,128,128,.3)}
+
+/* Notice: a raised plate with a lamp, for toasts and inline prompts. Strip: the same in one line, for a running status. */
+.note,.strip{font-family:var(--sb-sans);letter-spacing:0;color:var(--sb-fg);background:var(--sb-plate);box-shadow:var(--sb-edge),var(--sb-drop)}
+.note{display:flex;align-items:flex-start;gap:12px;width:330px;padding:14px 16px;border-radius:8px}
+.note .lamp{margin-top:6px}.note__main{flex:1;min-width:0}
+.note__t{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:500;line-height:1.35}
+.note__t time,.strip time{font:400 9.5px/2.1 var(--sb-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--sb-fg2);white-space:nowrap}
+.note__b{margin-top:2px;font-size:13px;line-height:1.5;color:var(--sb-fg2)}
+.note__keys{display:flex;align-items:center;gap:8px;margin-top:12px}.note__keys .legend{margin-right:10px}.note .meter{margin-top:11px}
+.strip{display:flex;align-items:center;gap:12px;height:46px;padding:0 7px 0 16px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap}
+.strip__t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+/* Readout: a dark window for live status (dark in both themes), and a dotted meter for a level. lcd__k is the row of small keys above the value. */
+.lcd{display:inline-flex;flex-direction:column;gap:6px;padding:11px 13px 11px;border-radius:4px;background:var(--sb-window);box-shadow:var(--sb-recess);color:var(--sb-window-fg);white-space:nowrap}
+.lcd b{font:600 21px/1 var(--sb-lcd);letter-spacing:.06em}
+.lcd span,.lcd__k{font:400 9px/1 var(--sb-mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.lcd__k{display:flex;justify-content:space-between;gap:14px}.lcd__k i{font-style:normal;color:rgba(255,255,255,.82)}.lcd__k i.sig{color:var(--sb-signal)}
+.lcd .scale{flex:none;height:4px;margin-top:1px}.lcd .scale::before{background:rgba(255,255,255,.34)}.lcd .scale::after{top:-2px;height:8px;background:#fff}
+.lcd--lg b{font-size:32px}.lcd--sm b{font-size:17px}
+/* Decimal point: Doto draws it as a five-dot cross that reads as a plus; put one dot on the bottom row instead (the character stays a full stop for copying and screen readers). */
+.lcd .dp{display:inline-block;width:.125em;height:.125em;margin:0 .125em 0 .06em;border-radius:50%;background:currentColor;vertical-align:baseline;font-size:0;overflow:hidden}
+.meter{display:inline-flex;gap:3px}.meter i{width:2.5px;height:2.5px;border-radius:50%;background:var(--sb-dot)}.meter i.on{background:var(--sb-fg)}
+.grille{background-image:radial-gradient(circle,var(--sb-grille) 2.2px,transparent 2.7px);background-size:9px 9px;background-position:center}
+@media (prefers-reduced-motion:reduce){.lamp--busy{animation:none}.dial__grip,.key,.seg button{transition:none}}
+
+/* ── v2.6 additions (2026-11-28): the form and window controls the console needs. Same material and tokens as above; nothing above changes. ──
+   Inputs, checks and progress sit at −1 like seats; menus, bubbles, dialogs and toasts float at +2 (a plate with the drop). */
+
+/* Input: a slot sunk into the plate. Text, textarea, native select and the custom pick share it. Focus is a 2px ring in the text colour;
+   aria-invalid adds a thin orange edge (the field needs the user). --sm 32 sits beside .key--sm, default 36, --lg 44 beside .key; --mono for paths, keys, commands. */
+.input{display:block;box-sizing:border-box;width:100%;min-width:0;height:36px;margin:0;padding:0 12px;border:0;border-radius:4px;-webkit-appearance:none;appearance:none;font:400 13.5px/20px var(--sb-sans);letter-spacing:0;text-align:left;color:var(--sb-fg);background:var(--sb-well);box-shadow:var(--sb-sunk);outline:0}
+.input::placeholder{color:var(--sb-fg3);opacity:1}
+.input:not(.pick):focus,.input:focus-visible,.input.is-focus,.pick[aria-expanded="true"]{outline:2px solid var(--sb-fg);outline-offset:0}
+.input[aria-invalid="true"]{box-shadow:var(--sb-sunk),inset 0 0 0 1.5px var(--sb-signal)}
+.input:disabled,.input.is-off{color:var(--sb-off-fg);-webkit-text-fill-color:var(--sb-off-fg);cursor:not-allowed;opacity:1}
+.input--sm{height:32px;padding:0 10px;font-size:12.5px}.input--lg{height:44px;padding:0 14px;font-size:14.5px}
+.input--mono{font:400 12px/20px var(--sb-mono);letter-spacing:0}
+textarea.input{height:auto;min-height:76px;padding:8px 12px;line-height:1.55;resize:vertical}
+select.input{padding-right:32px;cursor:pointer;background:var(--sb-chev) right 12px center/10px 6px no-repeat,var(--sb-well);color-scheme:light}
+.sb-dark select.input,[data-theme="dark"] select.input{color-scheme:dark}
+/* Field: a label above the input and, when needed, one line under it; the line takes a lamp when the field needs the user. */
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0;font-family:var(--sb-sans);letter-spacing:0}
+.fld__l{font-size:12px;font-weight:500;line-height:16px;color:var(--sb-fg2)}
+.fld__h{display:flex;align-items:center;gap:7px;font-size:12px;line-height:16px;color:var(--sb-fg2)}.fld__h .lamp{width:6px;height:6px}
+/* Pick: a custom dropdown. The trigger is an input slot with a chevron that turns over when open; its list is a .menu. */
+.pick{display:flex;align-items:center;gap:8px;cursor:pointer}
+.pick>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick::after{content:"";flex:none;width:10px;height:6px;background:var(--sb-fg2);-webkit-mask:/*icon:chevron-down@10x6 crop=5 7.8 14 8.4*/url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 7.8 14 8.4' width='10' height='6' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='butt' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E") center/contain no-repeat;mask:/*icon:chevron-down@10x6 crop=5 7.8 14 8.4*/url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 7.8 14 8.4' width='10' height='6' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='butt' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s var(--sb-ease)}
+.pick[aria-expanded="true"]::after{transform:rotate(180deg)}
+
+/* Menu: a floating plate for dropdown lists and small action menus. Items stay flat; hover tints one, the current one carries a check.
+   menu__g is a group name in small capitals, menu__sep an engraved line, a small inside an item is a hint on its right. */
+.menu{display:flex;flex-direction:column;gap:1px;box-sizing:border-box;min-width:160px;padding:4px;border-radius:8px;background:var(--sb-plate);box-shadow:var(--sb-edge),var(--sb-drop);color:var(--sb-fg)}
+.menu__g{padding:9px 8px 5px 28px;font:400 9.5px/1 var(--sb-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--sb-fg2)}
+.menu__i{position:relative;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;min-height:30px;margin:0;padding:0 10px 0 28px;border:0;border-radius:4px;background:none;font:400 13px/1.3 var(--sb-sans);letter-spacing:0;text-align:left;color:var(--sb-fg2);cursor:pointer}
+.menu__i:hover,.menu__i.is-hl{color:var(--sb-fg);background:var(--sb-tint)}
+.menu__i[aria-selected="true"],.menu__i[aria-checked="true"]{color:var(--sb-fg);font-weight:500}
+.menu__i[aria-selected="true"]::before,.menu__i[aria-checked="true"]::before{content:"";position:absolute;left:9px;top:50%;width:11px;height:11px;margin-top:-5.5px;background:currentColor}
+.menu__i small{margin-left:auto;font:400 9.5px/1 var(--sb-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--sb-fg2)}
+.menu__i:disabled{color:var(--sb-off-fg);background:none;cursor:not-allowed}
+.menu__sep{margin:4px 6px;border-bottom:1px solid var(--sb-part);box-shadow:0 1px 0 var(--sb-part-hi)}
+
+/* Check and radio: a small slot; when on it fills with the text colour and the mark takes the plate's colour. .opt pairs one with its label.
+   A single on/off setting is a switch; .io--sm is its size for dense rows. .seg--sm is the selector at row height. */
+.check,.radio{position:relative;display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:16px;height:16px;margin:0;border:0;border-radius:4px;-webkit-appearance:none;appearance:none;background:var(--sb-well);box-shadow:var(--sb-sunk);cursor:pointer;vertical-align:middle}
+.radio{border-radius:50%}
+.check:checked,.radio:checked{background:var(--sb-fg);box-shadow:var(--sb-gap)}
+.check:checked::after{content:"";width:11px;height:11px;background:var(--sb-on-pri)}
+.radio:checked::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--sb-on-pri)}
+.check:checked::after,.menu__i[aria-selected="true"]::before,.menu__i[aria-checked="true"]::before{-webkit-mask:/*icon:check@11*/url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='11' height='11' fill='none' stroke='%23000' stroke-width='2.727' stroke-linecap='butt' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E") center/contain no-repeat;mask:/*icon:check@11*/url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='11' height='11' fill='none' stroke='%23000' stroke-width='2.727' stroke-linecap='butt' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E") center/contain no-repeat}
+.check:disabled,.radio:disabled{opacity:.4;cursor:not-allowed}
+.check:focus-visible,.radio:focus-visible{outline:1.5px solid var(--sb-fg);outline-offset:2px}
+.opt{display:inline-flex;align-items:center;gap:8px;font:400 13px/1.3 var(--sb-sans);letter-spacing:0;white-space:nowrap;color:var(--sb-fg);cursor:pointer}
+.io--sm{zoom:.6}
+.seg--sm button{height:28px;padding:0 10px;gap:6px;font-size:12px}
+/* Bare key: shows its cap only under the pointer, for actions repeated on every row or head (close, edit, remove). Glyph and aria-label as usual. */
+.key--bare{color:var(--sb-fg2);background:none;box-shadow:none}
+.key--bare:hover,.key--bare.is-hover{color:var(--sb-fg);filter:none;background:var(--sb-key);box-shadow:var(--sb-lift)}
+.key--bare:active,.key--bare.is-down{background:var(--sb-key-down);box-shadow:var(--sb-gap)}
+.key--bare:disabled,.key--bare.is-off{background:none;box-shadow:none}
+
+/* Table: rows parted by engraved lines on a plate; the head is small mono capitals. Hover tints a row; the selected row is a step deeper with an ink mark on its left edge.
+   tbl__n holds figures: right-aligned, mono. */
+.tbl{width:100%;border-collapse:collapse;border-spacing:0;font:400 13px/1.35 var(--sb-sans);letter-spacing:0;color:var(--sb-fg)}
+.tbl th,.tbl td{padding:0 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--sb-part)}
+.tbl th{height:30px;font:400 9.5px/1 var(--sb-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--sb-fg2)}
+.tbl td{height:36px}
+.tbl thead+tbody>tr>*,.tbl tr+tr>*{box-shadow:inset 0 1px 0 var(--sb-part-hi)}
+.tbl tbody>tr:last-child>*{border-bottom:0}
+.tbl tbody>tr:hover>*,.tbl tr.is-hover>*{background:var(--sb-tint)}
+.tbl tr[aria-selected="true"]>*,.tbl tr.is-on>*{background:var(--sb-tint-on)}
+.tbl tr[aria-selected="true"]>:first-child,.tbl tr.is-on>:first-child{box-shadow:inset 2px 0 0 var(--sb-fg),inset 0 1px 0 var(--sb-part-hi)}
+.tbl .tbl__n{text-align:right}.tbl td.tbl__n{font-family:var(--sb-mono);font-size:12px;color:var(--sb-fg2)}
+/* List: the same rows outside a table (group lists, chat pickers). An item is a lamp or dish, a title with an optional mono line under it, and meta on the right. */
+.list{display:flex;flex-direction:column;min-width:0}
+.list__i{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:6px 12px;border:0;border-radius:0;background:none;font:400 13px/1.35 var(--sb-sans);letter-spacing:0;text-align:left;color:var(--sb-fg);cursor:pointer}
+.list__i+.list__i{border-top:1px solid var(--sb-part);box-shadow:inset 0 1px 0 var(--sb-part-hi)}
+.list__i:hover,.list__i.is-hover{background:var(--sb-tint)}
+.list__i[aria-selected="true"],.list__i.is-on{background:var(--sb-tint-on);box-shadow:inset 2px 0 0 var(--sb-fg)}
+.list__i+.list__i[aria-selected="true"],.list__i+.list__i.is-on{box-shadow:inset 2px 0 0 var(--sb-fg),inset 0 1px 0 var(--sb-part-hi)}
+.list__t{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.list__t b,.list__t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list__t b{font-weight:500}.list__t small{font:400 11px/1.2 var(--sb-mono);color:var(--sb-fg2)}
+.list__m{flex:none;font:400 9.5px/1 var(--sb-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--sb-fg2)}
+/* Nav: the console side bar. A shallow slot with a column of entries; the current one is a real key in the slot (thin rim, 4px corners, short shadow), as on the website's scene selector.
+   An entry is a glyph, a name and, at the end, a lamp or a count (nav__n). --row lays the same out in a line, for section tabs. */
+.nav{display:flex;flex-direction:column;gap:2px;box-sizing:border-box;padding:3px;border-radius:7px;background:var(--sb-well);box-shadow:var(--sb-sunk)}
+.nav--row{display:inline-flex;flex-direction:row}
+.nav__i{display:flex;align-items:center;gap:10px;box-sizing:border-box;height:34px;margin:0;padding:0 10px;border:1px solid transparent;border-radius:4px;background:none;font:500 13px/1 var(--sb-sans);letter-spacing:0;text-align:left;text-decoration:none;white-space:nowrap;color:var(--sb-fg2);cursor:pointer;transition:color .12s}
+.nav--row .nav__i{height:30px;padding:0 12px}
+.nav__i svg{flex:none;width:16px;height:16px;fill:currentColor;stroke-width:1.875}
+.nav__i>span:not(.lamp):not(.nav__n){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nav__i:hover,.nav__i.is-hover{color:var(--sb-fg)}
+.nav__i[aria-current="page"],.nav__i[aria-selected="true"],.nav__i.is-on{color:var(--sb-fg);background:var(--sb-key);box-shadow:var(--sb-lift)}
+.nav__i:focus-visible{outline:1.5px solid var(--sb-fg);outline-offset:2px}
+.nav__n{flex:none;font:400 9.5px/1 var(--sb-mono);letter-spacing:.07em;color:var(--sb-fg2)}
+/* Stat: a status label is a lamp and a word in small mono capitals, never a coloured fill. Badge: a neutral tag (2px corners) for kinds and counts; --ink for the one that must stand out. */
+.stat{display:inline-flex;align-items:center;gap:7px;flex:none;font:400 9.5px/1 var(--sb-mono);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;color:var(--sb-fg)}
+.stat .lamp{width:6px;height:6px}
+.badge{display:inline-flex;align-items:center;gap:5px;flex:none;box-sizing:border-box;height:18px;padding:0 6px;border-radius:2px;font:400 9.5px/1 var(--sb-mono);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;vertical-align:middle;color:var(--sb-fg2);background:var(--sb-tint);box-shadow:inset 0 0 0 .5px var(--sb-line)}
+.badge--ink{color:var(--sb-on-pri);background:var(--sb-fg);box-shadow:none}
+/* Progress: a slot with a fill; set --v (0–100%). The fill is ink; --busy turns it orange while the work runs; --run loops when the length is unknown.
+   Spinner: a thin ring that turns while something loads. */
+.prog{position:relative;display:block;box-sizing:border-box;height:6px;border-radius:999px;background:var(--sb-well);box-shadow:var(--sb-sunk);overflow:hidden}
+.prog>i{position:absolute;top:0;bottom:0;left:0;width:var(--v,0%);border-radius:inherit;background:var(--sb-fg);transition:width .5s var(--sb-ease)}
+.prog--busy>i{background:var(--sb-signal)}
+.prog--run>i{width:30%;animation:sb-run 1.4s var(--sb-ease) infinite}
+@keyframes sb-run{from{left:-30%}to{left:100%}}
+.spinner{display:inline-block;flex:none;box-sizing:border-box;width:14px;height:14px;border:1.5px solid var(--sb-thumb);border-top-color:var(--sb-fg);border-radius:50%;animation:sb-spin .8s linear infinite}
+@keyframes sb-spin{to{transform:rotate(360deg)}}
+/* Blank: the empty state. A dish with a glyph, one line on what is missing, one on what to do, at most one key. */
+.blank{display:flex;flex-direction:column;align-items:center;gap:4px;padding:24px 16px;text-align:center;font:400 12.5px/1.5 var(--sb-sans);letter-spacing:0;color:var(--sb-fg2)}
+.blank b{font-size:14px;font-weight:500;color:var(--sb-fg)}.blank .dish{margin-bottom:8px}.blank .key{margin-top:10px}
+/* Fold: a section that opens and closes (details/summary). Its marker is a small round key on the right; the plus turns to a cross when open. */
+.fold>summary{display:flex;align-items:center;gap:10px;min-height:40px;list-style:none;cursor:pointer;font:500 13.5px/1.3 var(--sb-sans);letter-spacing:0;color:var(--sb-fg)}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary>.key{margin-left:auto;pointer-events:none}
+.fold>summary:hover>.key{filter:brightness(var(--sb-hover))}
+.fold>summary>.key svg{transition:transform .25s var(--sb-ease)}
+.fold[open]>summary>.key svg{transform:rotate(45deg)}
+.fold>summary:focus-visible{outline:1.5px solid var(--sb-fg);outline-offset:2px;border-radius:4px}
+/* Code: commands and logs in the dark read-out window (dark in both themes), sunk into the plate. A copy key goes top right; give it sb-dark so it suits the window.
+   Inside, i dims a prompt or a comment. Cmd: a command or path inside running text. */
+.code{position:relative;display:block;box-sizing:border-box;min-width:0;margin:0;padding:12px 14px;border-radius:4px;background:var(--sb-window);box-shadow:var(--sb-recess);color:var(--sb-window-fg);font:400 12px/1.7 var(--sb-mono);letter-spacing:0;white-space:pre;overflow:auto;tab-size:2}
+.code i{font-style:normal;color:rgba(255,255,255,.45)}
+.code:has(>.key){padding-right:52px}.code>.key{position:absolute;top:8px;right:8px}
+.cmd{padding:1px 5px;border-radius:2px;background:var(--sb-tint);box-shadow:inset 0 0 0 .5px var(--sb-line);color:var(--sb-fg);font:400 .9em/1 var(--sb-mono);letter-spacing:0;white-space:nowrap}
+/* Bubble: a small floating plate that explains a control in a sentence or two (Chinese is fine; the one-line mono .tip stays for names and shortcuts).
+   It points down at its target; --below when it sits under the target; set --x to move the point. */
+.bubble{position:relative;box-sizing:border-box;max-width:280px;padding:9px 12px 10px;border-radius:8px;background:var(--sb-plate);box-shadow:var(--sb-edge),var(--sb-drop);font:400 12.5px/1.5 var(--sb-sans);letter-spacing:0;color:var(--sb-fg2)}
+.bubble b{display:block;font-weight:500;color:var(--sb-fg)}
+.bubble::after{content:"";position:absolute;left:var(--x,50%);bottom:-4px;width:8px;height:8px;margin-left:-4px;border-radius:0 0 2px 0;background:var(--sb-plate-end);box-shadow:.5px .5px 0 var(--sb-rim);transform:rotate(45deg)}
+.bubble--below::after{top:-4px;bottom:auto;border-radius:2px 0 0 0;background:var(--sb-plate-top);box-shadow:-.5px -.5px 0 var(--sb-rim)}
+/* Dialog: a floating plate over a scrim. Head (optional lamp, a title, a bare close key), body, and a foot with the keys on the right; the parts meet at engraved lines.
+   --sm for a short confirm. The scrim covers the page; the dialog goes inside it. Toast: where a .strip or .note shows for a moment, bottom centre; add is-in to bring it up. */
+.scrim{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;background:var(--sb-scrim)}
+.scrim[hidden]{display:none}
+.dialog{display:flex;flex-direction:column;box-sizing:border-box;width:min(440px,100%);max-height:84vh;border-radius:8px;overflow:hidden;background:var(--sb-plate);box-shadow:var(--sb-edge),var(--sb-drop);color:var(--sb-fg);font-family:var(--sb-sans);letter-spacing:0}
+.dialog--sm{width:min(360px,100%)}
+.dialog__h{display:flex;flex:none;align-items:center;gap:10px;min-height:48px;padding:0 9px 0 18px;font-size:15px;font-weight:500;line-height:1.3}
+.dialog__h>.key{margin-left:auto}
+.dialog__b{flex:1;min-height:0;overflow:auto;padding:14px 18px 16px;font-size:13.5px;line-height:1.6;color:var(--sb-fg2)}
+.dialog__f{display:flex;flex:none;align-items:center;justify-content:flex-end;gap:8px;padding:11px 12px}
+.dialog__h,.dialog__b:not(:last-child){border-bottom:1px solid var(--sb-part);box-shadow:0 1px 0 var(--sb-part-hi)}
+.toast{position:fixed;left:50%;bottom:20px;z-index:50;opacity:0;pointer-events:none;transform:translate(-50%,8px);transition:opacity .2s,transform .3s var(--sb-ease)}
+.toast.is-in{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+/* Scroll: put on a scrolling box (or on html) for a thin thumb that suits the plate. Chromium drops ::-webkit-scrollbar once scrollbar-width is set,
+   so the standard properties go only to browsers without it. Headless screenshots hide scrollbars, so the sheet does not draw this one. */
+.scroll::-webkit-scrollbar{width:10px;height:10px}
+.scroll::-webkit-scrollbar-track,.scroll::-webkit-scrollbar-corner{background:transparent}
+.scroll::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:999px;background:var(--sb-thumb) padding-box}
+.scroll::-webkit-scrollbar-thumb:hover{background-color:var(--sb-thumb-hi)}
+@supports not selector(::-webkit-scrollbar){.scroll{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent}}
+@media (prefers-reduced-motion:reduce){.pick::after,.prog>i,.fold>summary>.key svg,.toast,.nav__i{transition:none}.prog--run>i{animation:none;width:100%;opacity:.4}.spinner{animation-duration:2.4s}}

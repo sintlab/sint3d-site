@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sint3d.com/sitemap.xml

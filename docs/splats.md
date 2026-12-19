@@ -1,0 +1,58 @@
+# Gaussian splats and GPU sort
+
+A topic page of [the guide](api.md).
+
+3D gaussian splats (3DGS) with degree-0 SH. `view` takes a camera, or a view set whose views all have the same orientation (camera arrays, stereo): one sort, one draw per view, and each view's image is pixel for pixel the same as drawing that view alone. New splats use realtime quality: 44 to 48 dB against the reference render. Reference quality follows the reference rasteriser and culls nothing.
+
+```ts
+const camera = sint3d.camera(gpu, { label: 'camera', fovY: 0.6, near: 0.2, far: 1000, eye: [0, 0, 3], target: [0, 0, 0] });
+const data = await sint3d.loadPly('/scene.ply');
+const scene = await sint3d.splats(gpu, { label: 'scene', data, view: camera });
+
+gpu.frame((frame) => {
+  scene.sort(frame);                                     // call it every frame; it does nothing when the camera, data and parameters are all unchanged
+  const pass = frame.pass({ label: 'main', depth: 'clear' });
+  box.draw(pass);                                        // opaque meshes first; they hide the splats
+  scene.draw(pass);
+  pass.end();
+});
+```
+
+| Export | Description |
+| --- | --- |
+| `sint3d.loadPly(url)`, `parsePly(buffer)` → `SplatData` | Standard 3DGS PLY (binary little-endian). Row order is kept; higher-order SH is ignored. World coordinates are the coordinates in the file, with no transform: if a figure stands upside down, change the camera's `up` |
+| `sint3d.loadSog(url)` → `SplatData` | PlayCanvas SOG, versions 2 and 3, as a `.sog` bundle or `meta.json`. Row i is the i-th splat in the file. Works only in a web page |
+| `sint3d.splats(gpu, { label, view, data?, count?, rows?, depth?, sortBits?, format?, samples? })` → `Promise<Splats>` | `data` takes a loader's output. Or give only `count` to create empty splats and write `rows` yourself. Or give `rows: other.rows` to share the data of another set of splats (then `count` is not needed). A view set whose views have different orientations throws an error: in that case create one set of splats per camera, share the data with `rows`, and each set sorts on its own. When the view set your meshes use mixes views of different orientations, create another view set for the splats that holds only the views with the same orientation (copy their parameters and `viewport`). `depth` defaults to `'test'` (draws into a pass with depth, tests but does not write); `'none'` draws into a pass without depth. When drawing into an offscreen target, give the target's `format` and `samples`. `sortBits` is the width of the sort key: 16, 20 or 24, default 24. Every 4 bits fewer is one sort pass fewer; at 20 bits quality is 0.02 to 0.05 dB lower |
+| `splats.sort(frame)`, `splats.draw(pass)` | `sort` first, then open the pass. `sort` culls what cannot be seen and sorts the rest by depth; `draw` draws only what can be seen |
+| `splats.rows` | The data: a `StructBuffer`, one `Sint3dSplat` per row, in the order of the file. To make splats move, write a compute kernel that changes the rows directly, dispatch it before `sort`, and do `rows.version++`. The summary used for culling is derived from `rows`; without `version++`, once the camera moves, culling uses the old positions and splats vanish in patches |
+| `sint3d.splatWgsl` | `Sint3dSplat { position: vec3f, opacity: f32, scale: vec3f, rotation: vec4f, color: vec3f }`, 64 bytes. All values are activated: `opacity` is 0 to 1; `scale` is the standard deviation along the splat's own three axes; `rotation` is the unit quaternion x y z w that turns the splat's axes into the world (normalise it after changing it in a compute kernel); `color` is RGB in display-encoded space. Only the struct, with no bindings, so it can be pasted into your own kernels |
+| `SplatData`, `sint3d.SPLAT_FLOATS`, `SPLAT_OFFSET` | A plain object `{ count, rows: new Float32Array(count * 16) }`. `SPLAT_FLOATS` is 16. `SPLAT_OFFSET = { position: 0, opacity: 3, scale: 4, rotation: 8, color: 12 }` gives the `f32` index where each field starts. Use them to build data yourself: such an object literal can be passed directly as `data`. The `f32`s at indices 7 and 15 of each row are padding; leave them 0 |
+| `splats.params`, `sint3d.splatQuality` | Quality parameters, one uniform row (struct `Sint3dSplatParams`, defined in `sint3d.splatParamsWgsl`): `lowPass` (low-pass filter, pixels²), `alphaMin` (opacity below which nothing is drawn), `maxStdDev` (how many standard deviations out to draw at most), `minCoverage` (a splat whose opacity summed over its pixels is below this is not drawn; in pixels²; 0 culls nothing). Two presets: `realtime` (the default: draws one ring less at the edge and culls the splats that contribute least; about 10% faster on large scenes, quality 0.2 to 1.6 dB lower) and `reference` (culls nothing; for comparing with the reference render). To switch: `splats.params.write(0, sint3d.splatQuality.reference)` |
+| `splats.order`, `total`, `drawArgs`, `sint3d.splatDrawWgsl` | For writing your own splat draw kernel: the sort result, the visible count, the indirect draw arguments, and the built-in shader source |
+| `sint3d.sort(gpu, { label, count, bits? })` → `Promise<Sort>` | Stable GPU radix sort, usable on its own. Your own compute kernel writes `sort.keys` (rows you do not want get `SORT_SKIP`, which is 0xFFFFFFFF); in the frame callback call `sort.run(frame)`; the result is in the first `total.count` rows of `sort.order`. `bits` sorts by only the low bits of the key: a multiple of 4, default 32. To only compact the kept rows in their original order without sorting, give 4 and write 0 as the key of every kept row: it runs one pass only. The kernel that writes the keys can also do the counting for the first pass (this saves one read of the keys, about 0.3 ms at 6 million rows): paste `sint3d.sortCountWgsl`, use `@workgroup_size(256)`, dispatch `sort.blocks` workgroups, and declare `var<storage, read_write> counts: array<Sint3dSortCount>;` bound to `sort.counts`. Every thread, including threads past the last row, calls `sint3dSortCount(key)` with its row's key (`SORT_SKIP` past the last row), then `workgroupBarrier()`, then `sint3dSortCounted(id.x)` with its global invocation id. Then call `sort.run(frame, true)` |
+
+Splat opacity blending is premultiplied, and splats are drawn after opaque things. For the best quality, draw into an `'rgba16float'` offscreen target and copy it to the canvas:
+
+```ts
+const hdr = gpu.target({ label: 'hdr', width: gpu.canvas.width, height: gpu.canvas.height, format: 'rgba16float' });
+const scene = await sint3d.splats(gpu, { label: 'scene', data, view: camera, format: 'rgba16float' });   // meshes drawn with it get the format too
+const show = await gpu.drawKernel({ label: 'show', code: sint3d.blitWgsl, bindings: { image: hdr.view }, depth: 'always' });
+// In the frame callback: scene.sort(frame); draw the meshes and splats in frame.pass({ label: 'hdr', target: hdr, depth: 'clear' });
+// then open frame.pass({ label: 'main', depth: 'read', depthFrom: hdr }), pass.draw(show, 3), then draw the sprites (labels, glows)
+```
+
+On this path, splats with colour above 1 are not clamped before blending: 51 to 58 dB against the reference image, against 44 to 48 dB when drawing straight to an 8-bit canvas, with no measurable difference in frame time. This target still holds display-encoded values; give meshes their `color` as usual. Draw sprites after the copy to the canvas: a translucent sprite over colours above 1 lets white specks show through.
+
+When the camera is inside the splats, or `near` is too small, the splats right in front of the camera fill the screen and slow everything down: choose `near` for the scale of the scene (training uses 0.2). For large scenes, sort the asset's rows by spatial position (Morton order) offline before use. This saves about 0.5 to 0.9 ms per frame while the camera moves (six million splats). The engine does not reorder rows itself.
+
+## Rules and measurements
+
+- There is one copy of the data: `splats.rows`, in the order of the file; the engine does not reorder it. External data matched by row number (for example, splats bound to mesh triangles) can be used directly. Besides it, the engine keeps only one derived summary (16 bytes per splat: the centre, plus the longest axis, the second-longest axis and the opacity, rounded up), and computing the sort keys reads only that. It culls on an estimate that is never too small; whatever the estimate lets through is judged again by the vertex shader from the full row, so the image is the same as exact per-splat culling. The summary is rewritten during the re-sort that follows a change to `rows`.
+- Quality follows the reference rasteriser (Inria's implementation): screen-space covariance plus a 0.3 pixel² low-pass, separate horizontal and vertical focal lengths, opacity capped at 0.99 and nothing drawn below 1/255, premultiplied blending in display-encoded space. gsplat 1.5.3 caps opacity at 0.999; we use 0.99. New splats use realtime quality (`maxStdDev` 3, `minCoverage` 0.1), which on top of that draws one ring less at the edge and culls the splats that contribute least: from four camera positions it is 0.2 to 1.6 dB below reference quality, never below 44 dB, and about 10% faster on large scenes. Switch to reference quality when comparing with reference images.
+- Splats are culled while the sort keys are computed (outside the frustum, in front of the near plane, contribution below the threshold). The sort compacts the rest, so only visible splats are sorted and drawn. The visible count exists only on the GPU; the CPU cannot get it.
+- When the `version` of the camera, of `rows` and of `params` are all unchanged, there is no re-sort. After a compute kernel changes `rows`, do `rows.version++` yourself, and dispatch the kernel before `sort(frame)`. Without it the summary is stale, and once the camera moves, splats are culled at their old positions.
+- Several views: when the views in a view set have the same orientation (camera arrays, stereo), splats are sorted once and culled by "any view might see it"; each view's own distance and contribution are judged again in the vertex shader, so each view is pixel for pixel the same as drawing it alone (a test checks this on every run). Cameras with different orientations each get their own set of splats, sharing the data through `rows`.
+- The sort is stable: splats with equal keys stay in row order, so the image does not flicker. Keys are 24 bits by default, with no measurable difference from an exact sort; 20 bits is one pass fewer and 0.02 to 0.05 dB lower.
+- Colour components can exceed 1 (measured: 2.3% of the splats in a character asset, 9.4% in the Mip-NeRF 360 bicycle scene). On an 8-bit canvas the premultiplied colour is clamped to 1 before blending, so highlights come out a little darker than the reference. This is currently the main source of error against reference images; a float target reaches 51 to 58 dB. An 8-bit target has a second loss: every blend is rounded once, so many layers of dark, low-opacity splats can leave nothing behind (in an analytic test the expected value is 3.9 levels and 0 is read back). On a float target, the GPU of an Apple M4 truncates when it stores, so many layers come out up to about 1 level darker than the analytic value; on NVIDIA, about 0.5 level.
+- Reference images come from a NumPy implementation of the reference rasteriser and from gsplat (on an RTX 4070 Ti); comparisons are scored by PSNR.
+- `loadSog` borrows a WebGL2 context to decode WebP (measured: in WKWebView every other path premultiplies the alpha into the colour, which corrupts the data), and releases it when done.
