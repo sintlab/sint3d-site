@@ -3,8 +3,6 @@
 const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const press = (keys, chosen) => { for (const key of keys) key.setAttribute('aria-pressed', String(key === chosen)); };
-// Counted events go to Umami when the page has it (see /privacy/); without it this does nothing.
-const track = (name, data) => { try { window.umami?.track(name, data); } catch {} };
 
 // Theme: system, light or dark. The choice stays on this device; the first paint is set by the inline script in <head>.
 const media = matchMedia('(prefers-color-scheme: dark)');
@@ -140,5 +138,4 @@ if (demo) {
   });
   // With reduced motion the window shows the still until a scene key is pressed.
   play(keys[0], !still);
-  if (!navigator.gpu) track('no-webgpu', { page: 'home' });
 }

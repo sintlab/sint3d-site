@@ -23,8 +23,6 @@ const ready = () => { for (const el of waiting) el.remove(); waiting = []; canva
 
 function fail(text) {
   post({ kind: 'fail', text });
-  // Counted on the example's own page only; in the home page's window the parent counts it.
-  if (text === NO_WEBGPU && !embed) { try { window.umami?.track('no-webgpu', { page: location.pathname }); } catch {} }
   light(false);
   ready();
   if (embed) return;
