@@ -116,7 +116,7 @@ await gpu.drawKernel({ label, code, bindings, depth?, blend?, cullMode?, indices
 await gpu.computeKernel({ label, code, bindings })
 gpu.texture({ label, source | (width, height, data), mips?, depth?, storage? })   // depth: a 3D texture; storage: compute kernels can write it
 gpu.sampler({ label, filter?, address?, anisotropy? })
-gpu.target({ label, width, height, format?, samples? })         // offscreen target: .view, .depthView, await .read()
+gpu.target({ label, width, height, format?, samples?, color? }) // offscreen target: .view, .depthView, await .read(); color: false is depth only
 gpu.frame((frame) =&gt; { ... })                                   // frame.time, frame.dt, frame.index
 frame.compute(kernel, workgroups)
 frame.write(buffer, row, { field: value })                      // takes effect in command order

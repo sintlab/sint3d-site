@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anthesis · Sint3D</title>
+<meta name="description" content="A flower grown from a name. Each petal is a parametric surface computed in the vertex shader and unfolds from the bud on springs in a compute kernel; three archetypes blend and every gene mutates, so every name grows a different flower. Once it is fully open, vortex rings carry its pollen away, casting faint shadows on the petals; the music is generated from the petal arrangement. Drag to turn, click the flower for a puff of pollen, move the pointer to stir the air, type a name or press Space for the next flower.">
+<link rel="canonical" href="https://sint3d.com/examples/anthesis/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Anthesis · Sint3D"><meta property="og:description" content="A flower grown from a name. Each petal is a parametric surface computed in the vertex shader and unfolds from the bud on springs in a compute kernel; three archetypes blend and every gene mutates, so every name grows a different flower. Once it is fully open, vortex rings carry its pollen away, casting faint shadows on the petals; the music is generated from the petal arrangement. Drag to turn, click the flower for a puff of pollen, move the pointer to stir the air, type a name or press Space for the next flower."><meta property="og:url" content="https://sint3d.com/examples/anthesis/">
+<meta property="og:image" content="https://sint3d.com/share/example-anthesis.jpg?v=8eca6aabf1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Anthesis, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/controls.css?v=a5bb973a"><link rel="stylesheet" href="/assets/site.css?v=a5bb973a">
+<script>try{const q=new URLSearchParams(location.search).get('notrack');if(q==='1')localStorage.setItem('sint3d.notrack','1');else if(q==='0')localStorage.removeItem('sint3d.notrack');if(location.hostname==='sint3d.com'&&localStorage.getItem('sint3d.notrack')!=='1'){const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon=JSON.stringify({token:'6c59c544eff049859da2a7088dea4025'});document.head.append(s)}}catch{}</script>
+<script>(()=>{const c=localStorage.getItem('theme'),d=document.documentElement;d.classList.add('js');d.dataset.theme=c==='light'||c==='dark'?c:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/" aria-label="Sint3D home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 404.41 115.2" role="img" aria-label="Sint3D"><circle cx="57.6" cy="57.6" r="57.02" fill="currentColor"/><g transform="scale(1.15)"><g fill="var(--mark-glyph, #fff)"><path d="M24.48 35.24Q24.48 33.24 26.27 32.35L33.35 28.8Q35.14 27.91 35.14 29.91L35.14 36.16Q35.14 38.16 36.93 39.05L65.33 53.26Q67.12 54.15 67.12 56.15L67.12 68.96Q67.12 70.96 65.33 71.85L58.25 75.4Q56.46 76.29 54.46 76.29L37.14 76.29Q35.14 76.29 33.35 75.4L26.27 71.85Q24.48 70.96 24.48 68.96L24.48 64.35Q24.48 62.35 26.27 61.46L33.35 57.91Q35.14 57.02 35.14 59.02L35.14 61.58Q35.14 63.58 36.93 64.47L39.09 65.56Q40.88 66.45 42.88 66.45L48.72 66.45Q50.72 66.45 52.51 65.56L54.77 64.42Q56.46 63.58 56.46 61.69L56.46 61.69Q56.46 59.81 54.77 58.96L26.27 44.71Q24.48 43.82 24.48 41.82Z"/><path d="M32.88 29.04L43.54 23.71L35.14 27.91L24.48 33.24Z"/><path d="M43.54 23.71L43.54 33.96L35.14 38.16L35.14 27.91Z"/><path d="M43.54 33.96L75.52 49.95L67.12 54.15L35.14 38.16Z"/><path d="M75.52 49.95L75.52 66.76L67.12 70.96L67.12 54.15Z"/><path d="M75.52 66.76L64.86 72.09L56.46 76.29L67.12 70.96Z"/><path d="M64.86 72.09L43.54 72.09L35.14 76.29L56.46 76.29Z"/><path d="M43.54 72.09L32.88 66.76L24.48 70.96L35.14 76.29Z"/><path d="M32.88 66.76L32.88 58.15L24.48 62.35L24.48 70.96Z"/><path d="M32.88 58.15L43.54 52.82L35.14 57.02L24.48 62.35Z"/><path d="M43.54 52.82L43.54 59.38L35.14 63.58L35.14 57.02Z"/><path d="M43.54 59.38L49.28 62.25L40.88 66.45L35.14 63.58Z"/><path d="M49.28 62.25L59.12 62.25L50.72 66.45L40.88 66.45Z"/><path d="M59.12 62.25L64.86 59.38L56.46 63.58L50.72 66.45Z"/><path d="M64.86 59.38L64.86 55.61L56.46 59.81L56.46 63.58Z"/><path d="M64.86 55.61L32.88 39.62L24.48 43.82L56.46 59.81Z"/><path d="M32.88 39.62L32.88 29.04L24.48 33.24L24.48 43.82Z"/></g><path fill="var(--mark-glyph, #fff)" stroke="currentColor" stroke-width="4.8" stroke-linejoin="round" paint-order="stroke" d="M32.88 31.04Q32.88 29.04 34.67 28.15L41.75 24.6Q43.54 23.71 43.54 25.71L43.54 31.96Q43.54 33.96 45.33 34.85L73.73 49.06Q75.52 49.95 75.52 51.95L75.52 64.76Q75.52 66.76 73.73 67.65L66.65 71.2Q64.86 72.09 62.86 72.09L45.54 72.09Q43.54 72.09 41.75 71.2L34.67 67.65Q32.88 66.76 32.88 64.76L32.88 60.15Q32.88 58.15 34.67 57.26L41.75 53.71Q43.54 52.82 43.54 54.82L43.54 57.38Q43.54 59.38 45.33 60.27L47.49 61.36Q49.28 62.25 51.28 62.25L57.12 62.25Q59.12 62.25 60.91 61.36L63.17 60.22Q64.86 59.38 64.86 57.49L64.86 57.49Q64.86 55.61 63.17 54.76L34.67 40.51Q32.88 39.62 32.88 37.62Z"/></g><path fill="currentColor" transform="translate(144 25.6)" d="M0 9.36Q0 7.05 2.07 6.02L12.04 1.03Q14.1 0 14.1 2.31L14.1 11.25Q14.1 13.56 16.17 14.59L54.34 33.68Q56.41 34.71 56.41 37.02L56.41 54.64Q56.41 56.95 54.34 57.98L44.37 62.97Q42.31 64 40 64L16.41 64Q14.1 64 12.04 62.97L2.07 57.98Q0 56.95 0 54.64L0 47.87Q0 45.56 2.07 44.53L12.04 39.54Q14.1 38.51 14.1 40.82L14.1 44.88Q14.1 47.19 16.17 48.21L19.63 49.96Q21.69 50.98 24 50.98L32.4 50.98Q34.71 50.98 36.78 49.96L40.24 48.21Q42.31 47.19 42.31 44.88L42.31 44.51Q42.31 42.2 40.24 41.16L2.07 22.08Q0 21.05 0 18.74ZM62.91 21.85Q62.91 20 64.76 20L73.06 20Q74.91 20 74.91 21.85L74.91 62.15Q74.91 64 73.06 64L64.76 64Q62.91 64 62.91 62.15ZM62.91 2.85Q62.91 1 64.76 1L73.06 1Q74.91 1 74.91 2.85L74.91 11.15Q74.91 13 73.06 13L64.76 13Q62.91 13 62.91 11.15ZM82.41 21.85Q82.41 20 84.26 20L110.56 20Q112.41 20 114.06 20.83L122.76 25.17Q124.41 26 124.41 27.85L124.41 62.15Q124.41 64 122.56 64L114.26 64Q112.41 64 112.41 62.15L112.41 36.15Q112.41 34.31 110.76 33.48L107.6 31.9Q105.95 31.08 104.1 31.08L102.72 31.08Q100.87 31.08 99.22 31.9L96.06 33.48Q94.41 34.31 94.41 36.15L94.41 62.15Q94.41 64 92.56 64L84.26 64Q82.41 64 82.41 62.15ZM133.91 6.85Q133.91 5 135.76 5L144.06 5Q145.91 5 145.91 6.85L145.91 18.15Q145.91 20 147.76 20L153.06 20Q154.91 20 154.91 21.85L154.91 29.23Q154.91 31.08 153.06 31.08L147.76 31.08Q145.91 31.08 145.91 32.92L145.91 47.85Q145.91 49.69 147.56 50.52L150.72 52.1Q152.37 52.92 154.22 52.92L154.56 52.92Q156.41 52.92 156.41 54.77L156.41 62.15Q156.41 64 154.56 64L147.76 64Q145.91 64 144.26 63.17L135.56 58.83Q133.91 58 133.91 56.15L133.91 32.92Q133.91 31.08 132.06 31.08L131.26 31.08Q129.41 31.08 129.41 29.23L129.41 21.85Q129.41 20 131.26 20L132.06 20Q133.91 20 133.91 18.15ZM164.41 1.85Q164.41 0 166.26 0L189.56 0Q191.41 0 193.06 0.83L201.76 5.17Q203.41 6 203.41 7.85L203.41 27.12Q203.41 28.96 205.06 29.79L205.76 30.14Q207.41 30.96 207.41 32.81L207.41 56.15Q207.41 58 205.76 58.83L197.06 63.17Q195.41 64 193.56 64L166.26 64Q164.41 64 164.41 62.15L164.41 54.77Q164.41 52.92 166.26 52.92L187.1 52.92Q188.95 52.92 190.6 52.1L193.76 50.52Q195.41 49.69 195.41 47.85L195.41 41.12Q195.41 39.27 193.76 38.44L190.6 36.86Q188.95 36.04 187.1 36.04L175.26 36.04Q173.41 36.04 173.41 34.19L173.41 26.81Q173.41 24.96 175.26 24.96L183.1 24.96Q184.95 24.96 186.6 24.14L189.76 22.56Q191.41 21.73 191.41 19.88L191.41 16.15Q191.41 14.31 189.76 13.48L186.6 11.9Q184.95 11.08 183.1 11.08L166.26 11.08Q164.41 11.08 164.41 9.23ZM215.41 1.85Q215.41 0 217.26 0L246.56 0Q248.41 0 250.06 0.83L258.76 5.17Q260.41 6 260.41 7.85L260.41 56.15Q260.41 58 258.76 58.83L250.06 63.17Q248.41 64 246.56 64L217.26 64Q215.41 64 215.41 62.15ZM227.41 51.08Q227.41 52.92 229.26 52.92L240.1 52.92Q241.95 52.92 243.6 52.1L246.76 50.52Q248.41 49.69 248.41 47.85L248.41 16.15Q248.41 14.31 246.76 13.48L243.6 11.9Q241.95 11.08 240.1 11.08L229.26 11.08Q227.41 11.08 227.41 12.92Z"/></svg></a>
+<nav class="site-nav" aria-label="Site"><a href="/examples/" aria-current="page">Examples</a><a href="/docs/">Docs</a></nav>
+<a class="key key--sm" href="https://github.com/sintlab/sint3d-site"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg>GitHub</a>
+</div></header>
+<main id="main">
+<div class="wrap"><div class="ex">
+<div class="ex__view">
+<div class="demo" style="margin:0"><div class="demo__bar"><span class="lamp"></span><span class="label">Live · <b>Anthesis</b></span><span class="readout label"><span>FPS <b data-read="fps">—</b></span><span>Draws <b data-read="draws">—</b></span><span>Dispatches <b data-read="dispatches">—</b></span></span><button class="key key--sm key--round" type="button" data-fullscreen aria-label="Full screen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2 -2v-2"/></svg></button></div>
+<div class="demo__screen" data-cover="/examples/anthesis/cover.jpg"><canvas data-main="/examples/anthesis/main.js" data-ratio="1.5" aria-label="Anthesis, running live"></canvas></div></div>
+</div>
+<div>
+<span class="label">Rendering · 08</span>
+<h1>Anthesis</h1>
+<p class="ex__text">A flower grown from a name. Each petal is a parametric surface computed in the vertex shader and unfolds from the bud on springs in a compute kernel; three archetypes blend and every gene mutates, so every name grows a different flower. Once it is fully open, vortex rings carry its pollen away, casting faint shadows on the petals; the music is generated from the petal arrangement. Drag to turn, click the flower for a puff of pollen, move the pointer to stir the air, type a name or press Space for the next flower.</p>
+<div class="screen"><div class="screen__bar"><span class="label">examples/anthesis/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Anthesis. A flower grown from a name. Each petal is a parametric surface computed in the vertex shader and unfolds from the bud on springs in a compute kernel; three archetypes blend and every gene mutates, so every name grows a different flower. Once it is fully open, vortex rings carry its pollen away, casting faint shadows on the petals; the music is generated from the petal arrangement. Drag to turn, click the flower for a puff of pollen, move the pointer to stir the air, type a name or press Space for the next flower.</span>
+<span class="c">// Example code for sint3d, MIT licence. https://sint3d.com/examples/anthesis/</span>
+<span class="k">import</span> * as sint3d <span class="k">from</span> <span class="s">'sint3d'</span>;
+<span class="k">import</span> { orbit } <span class="k">from</span> <span class="s">'../shared/orbit.ts'</span>;
+<span class="k">import</span> { BLOOM_AT, STEM_SECONDS, plant, random, type FlowerRow, type Plant, type Rgb } <span class="k">from</span> <span class="s">'./genome.ts'</span>;
+<span class="k">import</span> { drawWgsl, growWgsl, structsWgsl } <span class="k">from</span> <span class="s">'./organ.ts'</span>;
+<span class="k">import</span> { RINGS, STEM_POINTS, flowWgsl, moteShadowWgsl, motesWgsl, simWgsl } <span class="k">from</span> <span class="s">'./pollen.ts'</span>;
+<span class="k">import</span> { blurWgsl, brightWgsl, cocWgsl, defocusWgsl, finishWgsl } <span class="k">from</span> <span class="s">'./post.ts'</span>;
+<span class="k">import</span> { createScore } <span class="k">from</span> <span class="s">'./score.ts'</span>;
+<span class="k">import</span> { createUi } <span class="k">from</span> <span class="s">'./ui.ts'</span>;
+
+<span class="k">const</span> query = <span class="k">new</span> URLSearchParams(location.search);
+<span class="k">const</span> AT = Number(query.get(<span class="s">'at'</span>) ?? 3.6);
+<span class="k">const</span> FIELD = Math.min(1900, Number(query.get(<span class="s">'field'</span>) ?? 28));
+<span class="k">const</span> MOTES = Number(query.get(<span class="s">'motes'</span>) ?? 98304);
+<span class="k">const</span> POLLEN = Math.floor(MOTES / 3);
+<span class="k">const</span> POST = query.get(<span class="s">'post'</span>) !== <span class="s">'0'</span>;
+<span class="k">const</span> HELIX = query.get(<span class="s">'helix'</span>) === <span class="s">'1'</span>;
+<span class="k">const</span> COLORS = query.get(<span class="s">'palette'</span>) === <span class="s">'any'</span> ? <span class="s">'any'</span> : <span class="s">'brand'</span>;
+<span class="k">const</span> HDR = <span class="s">'rgba16float'</span> as <span class="k">const</span>;
+<span class="k">const</span> HERO_GRID: [number, number] = [16, 22];
+<span class="k">const</span> FIELD_GRID: [number, number] = [6, 9];
+<span class="k">const</span> HERO_SLOTS = 3;
+<span class="k">const</span> HERO_ORGANS = 512;
+<span class="k">const</span> FIELD_ORGANS = 40;
+<span class="k">const</span> MAX_FLOWERS = HERO_SLOTS + FIELD;
+<span class="k">const</span> MAX_ORGANS = HERO_SLOTS * HERO_ORGANS + FIELD * FIELD_ORGANS;
+
+<span class="k">const</span> canvas = document.querySelector(<span class="s">'canvas'</span>)!;
+<span class="k">const</span> gpu = <span class="k">await</span> sint3d.init(canvas, { dev: <span class="k">true</span> });
+<span class="k">const</span> { width, height } = gpu.canvas;
+
+<span class="k">const</span> FOV_Y = 2 * Math.atan(Math.tan((15 * Math.PI) / 180) * Math.max(1, 0.85 / (width / height)));
+<span class="k">const</span> START_TARGET: [number, number, number] = [0.04, 0.88, 0.2];
+<span class="k">const</span> [camDistance, camYaw, camPitch] = (query.get(<span class="s">'cam'</span>) ?? <span class="s">'2.95,11,7'</span>).split(<span class="s">','</span>).map(Number) as [number, number, number];
+<span class="k">const</span> START_EYE: [number, number, number] = [
+  START_TARGET[0] + camDistance * Math.cos((camPitch * Math.PI) / 180) * Math.sin((camYaw * Math.PI) / 180),
+  START_TARGET[1] + camDistance * Math.sin((camPitch * Math.PI) / 180),
+  START_TARGET[2] + camDistance * Math.cos((camPitch * Math.PI) / 180) * Math.cos((camYaw * Math.PI) / 180),
+];
+<span class="k">const</span> camera = sint3d.camera(gpu, { label: <span class="s">'camera'</span>, fovY: FOV_Y, near: 0.1, far: 40, eye: START_EYE, target: START_TARGET });
+
+<span class="k">const</span> stage = gpu.buffer({ label: <span class="s">'stage'</span>, wgsl: structsWgsl, <span class="k">struct</span>: <span class="s">'Stage'</span>, usage: <span class="s">'uniform'</span> });
+<span class="k">const</span> flowers = gpu.buffer({ label: <span class="s">'flowers'</span>, wgsl: structsWgsl, <span class="k">struct</span>: <span class="s">'Flower'</span>, usage: <span class="s">'storage'</span>, count: MAX_FLOWERS });
+<span class="k">const</span> organs = gpu.buffer({ label: <span class="s">'organs'</span>, wgsl: structsWgsl, <span class="k">struct</span>: <span class="s">'Organ'</span>, usage: <span class="s">'storage'</span>, count: MAX_ORGANS });
+<span class="k">const</span> frames = gpu.buffer({ label: <span class="s">'frames'</span>, wgsl: structsWgsl, <span class="k">struct</span>: <span class="s">'Frame'</span>, usage: <span class="s">'storage'</span>, count: MAX_FLOWERS * 5 });
+<span class="k">const</span> poses = gpu.buffer({ label: <span class="s">'poses'</span>, wgsl: structsWgsl, <span class="k">struct</span>: <span class="s">'Pose'</span>, usage: <span class="s">'storage'</span>, count: MAX_ORGANS });
+<span class="k">const</span> heroBatch = gpu.buffer({ label: <span class="s">'hero batch'</span>, wgsl: structsWgsl, <span class="k">struct</span>: <span class="s">'Batch'</span>, usage: <span class="s">'uniform'</span> });
+<span class="k">const</span> fieldBatch = gpu.buffer({ label: <span class="s">'field batch'</span>, wgsl: structsWgsl, <span class="k">struct</span>: <span class="s">'Batch'</span>, usage: <span class="s">'uniform'</span> });
+heroBatch.write(0, { first: 0, dim: 1 });
+fieldBatch.write(0, { first: HERO_SLOTS * HERO_ORGANS, dim: 0.085 });
+<span class="k">const</span> flow = gpu.buffer({ label: <span class="s">'flow'</span>, wgsl: flowWgsl, <span class="k">struct</span>: <span class="s">'Flow'</span>, usage: <span class="s">'uniform'</span> });
+<span class="k">const</span> motes = gpu.buffer({ label: <span class="s">'motes'</span>, wgsl: flowWgsl, <span class="k">struct</span>: <span class="s">'Mote'</span>, usage: <span class="s">'storage'</span>, count: MOTES });
+
+<span class="k">function</span> gridIndices([cols, rows]: [number, number]): Uint16Array {
+  <span class="k">const</span> data = <span class="k">new</span> Uint16Array(cols * rows * 6);
+  <span class="k">let</span> k = 0;
+  <span class="k">for</span> (<span class="k">let</span> j = 0; j &lt; rows; j++) {
+    <span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; cols; i++) {
+      <span class="k">const</span> a = j * (cols + 1) + i;
+      <span class="k">const</span> b = a + 1;
+      <span class="k">const</span> c = a + cols + 1;
+      <span class="k">const</span> d = c + 1;
+      data.set([a, b, c, b, d, c], k);
+      k += 6;
+    }
+  }
+  <span class="k">return</span> data;
+}
+<span class="k">const</span> heroGrid = gpu.indices({ label: <span class="s">'hero grid'</span>, data: gridIndices(HERO_GRID) });
+<span class="k">const</span> fieldGrid = gpu.indices({ label: <span class="s">'field grid'</span>, data: gridIndices(FIELD_GRID) });
+
+
+<span class="k">const</span> SHADOW = 2048;
+<span class="k">const</span> shadow = gpu.target({ label: <span class="s">'shadow'</span>, width: SHADOW, height: SHADOW, format: <span class="s">'rgba8unorm'</span> });
+<span class="k">const</span> scene = gpu.target({ label: <span class="s">'scene'</span>, width, height, format: HDR, samples: 4 });
+<span class="k">const</span> sharp = gpu.target({ label: <span class="s">'defocused'</span>, width, height, format: HDR });
+<span class="k">const</span> quarter = { width: Math.max(1, Math.floor(width / 4)), height: Math.max(1, Math.floor(height / 4)) };
+<span class="k">const</span> bloomA = gpu.target({ label: <span class="s">'bloom a'</span>, width: quarter.width, height: quarter.height, format: HDR });
+<span class="k">const</span> bloomB = gpu.target({ label: <span class="s">'bloom b'</span>, width: quarter.width, height: quarter.height, format: HDR });
+<span class="k">const</span> linearPick = gpu.sampler({ label: <span class="s">'linear pick'</span> });
+
+<span class="k">const</span> growBindings = { stage, flowers, organs, frames, poses };
+<span class="k">const</span> growFrames = <span class="k">await</span> gpu.computeKernel({ label: <span class="s">'grow frames'</span>, code: growWgsl, entry: <span class="s">'placeFrames'</span>, bindings: { stage, flowers, frames } });
+<span class="k">const</span> growPoses = <span class="k">await</span> gpu.computeKernel({ label: <span class="s">'grow poses'</span>, code: growWgsl, entry: <span class="s">'settlePoses'</span>, bindings: { stage, organs, frames, poses } });
+<span class="k">const</span> advect = <span class="k">await</span> gpu.computeKernel({ label: <span class="s">'advect motes'</span>, code: simWgsl, bindings: { stage, flow, flowers, organs, frames, poses, motes } });
+
+<span class="k">const</span> shadowDraw = <span class="k">await</span> gpu.drawKernel({
+  label: <span class="s">'organs shadow'</span>, code: drawWgsl(...HERO_GRID, sint3d.viewWgsl, sint3d.colorWgsl, <span class="k">true</span>), bindings: { ...growBindings, batch: heroBatch },
+  depth: <span class="s">'test-write'</span>, indices: heroGrid, format: <span class="s">'rgba8unorm'</span>,
+});
+<span class="k">const</span> shadowPick = gpu.sampler({ label: <span class="s">'shadow pick'</span>, compare: <span class="s">'less'</span> });
+<span class="k">const</span> heroDraw = <span class="k">await</span> gpu.drawKernel({
+  label: <span class="s">'organs hero'</span>, code: drawWgsl(...HERO_GRID, sint3d.viewWgsl, sint3d.colorWgsl, <span class="k">false</span>),
+  bindings: { view: camera, ...growBindings, batch: heroBatch, shadowMap: shadow.depthView, shadowPick, pollenShade: shadow.view, softPick: linearPick },
+  depth: <span class="s">'test-write'</span>, indices: heroGrid, format: HDR, samples: 4,
+});
+<span class="k">const</span> fieldDraw = <span class="k">await</span> gpu.drawKernel({
+  label: <span class="s">'organs field'</span>, code: drawWgsl(...FIELD_GRID, sint3d.viewWgsl, sint3d.colorWgsl, <span class="k">false</span>),
+  bindings: { view: camera, ...growBindings, batch: fieldBatch, shadowMap: shadow.depthView, shadowPick, pollenShade: shadow.view, softPick: linearPick },
+  depth: <span class="s">'test-write'</span>, indices: fieldGrid, format: HDR, samples: 4,
+});
+
+<span class="k">const</span> backdropWgsl = /* wgsl */ <span class="s">`
+${structsWgsl}
+${sint3d.viewWgsl}
+@group(0) @binding(0) var&lt;uniform&gt; stage: Stage;
+@group(0) @binding(1) var&lt;uniform&gt; view: Sint3dView;
+struct Varyings { @builtin(position) position: vec4f, @location(0) uv: vec2f }
+@vertex
+fn vertex(@builtin(vertex_index) index: u32) -&gt; Varyings {
+  let p = vec2f(f32(index &amp; 1u) * 4.0 - 1.0, f32(index &gt;&gt; 1u) * 4.0 - 1.0);
+  return Varyings(vec4f(p, 1.0, 1.0), p);
+}
+@fragment
+fn fragment(in: Varyings) -&gt; @location(0) vec4f {
+  let aspect = view.viewport.z / view.viewport.w;
+  let at = view.viewProj * vec4f(0.0, 1.05, -1.2, 1.0);
+  let center = at.xy / max(at.w, 0.1);
+  let d = length((in.uv - center) * vec2f(aspect, 1.0)) * 0.62;
+  let ink = vec3f(0.0042, 0.0042, 0.0047);
+  let glow = stage.glowColor * (exp(-d * d * 2.0) * 0.15 + exp(-d * d * 10.0) * 0.16);
+  let ray = normalize((vec4f(in.uv.x * aspect / view.proj[1][1], in.uv.y / view.proj[1][1], -1.0, 0.0) * view.view).xyz);
+  let ground = smoothstep(0.02, -0.5, ray.y);
+  return vec4f((ink + glow) * (1.0 - 0.75 * ground) * stage.exposure, 1.0);
+}`</span>;
+<span class="k">const</span> backdrop = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'backdrop'</span>, code: backdropWgsl, bindings: { stage, view: camera }, depth: <span class="s">'always'</span>, format: HDR, samples: 4 });
+
+<span class="k">const</span> TAPS = 28;
+<span class="k">const</span> cocMap = gpu.target({ label: <span class="s">'coc'</span>, width, height, format: HDR });
+<span class="k">const</span> coc = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'coc'</span>, code: cocWgsl(sint3d.viewWgsl), bindings: { view: camera, stage, depth: scene.depthView }, format: HDR });
+<span class="k">const</span> defocus = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'defocus'</span>, code: defocusWgsl(TAPS), bindings: { image: scene.view, blur: cocMap.view }, format: HDR });
+<span class="k">const</span> moteDraw = <span class="k">await</span> gpu.drawKernel({
+  label: <span class="s">'motes'</span>, code: motesWgsl(sint3d.viewWgsl), bindings: { view: camera, stage, flow, motes, flowers, depth: scene.depthView, shadowMap: shadow.depthView }, blend: <span class="s">'additive'</span>, format: HDR,
+});
+<span class="k">const</span> moteShadow = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'motes shadow'</span>, code: moteShadowWgsl, bindings: { stage, flow, motes }, depth: <span class="s">'test'</span>, blend: <span class="s">'additive'</span>, format: <span class="s">'rgba8unorm'</span> });
+<span class="k">const</span> across = gpu.buffer({ label: <span class="s">'blur across'</span>, wgsl: blurWgsl, <span class="k">struct</span>: <span class="s">'Axis'</span>, usage: <span class="s">'uniform'</span> });
+<span class="k">const</span> down = gpu.buffer({ label: <span class="s">'blur down'</span>, wgsl: blurWgsl, <span class="k">struct</span>: <span class="s">'Axis'</span>, usage: <span class="s">'uniform'</span> });
+across.write(0, { step: [1, 0] });
+down.write(0, { step: [0, 1] });
+<span class="k">const</span> bright = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'bright'</span>, code: brightWgsl, bindings: { image: sharp.view, pick: linearPick }, format: HDR });
+<span class="k">const</span> blurX = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'blur x'</span>, code: blurWgsl, bindings: { axis: across, image: bloomA.view, pick: linearPick }, format: HDR });
+<span class="k">const</span> blurY = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'blur y'</span>, code: blurWgsl, bindings: { axis: down, image: bloomB.view, pick: linearPick }, format: HDR });
+<span class="k">const</span> finish = <span class="k">await</span> gpu.drawKernel({ label: <span class="s">'finish'</span>, code: finishWgsl(sint3d.colorWgsl), bindings: { stage, image: sharp.view, bloom: bloomA.view, pick: linearPick } });
+
+
+<span class="k">const</span> linear = (c: Rgb): Rgb =&gt; c.map((x) =&gt; (x &lt;= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)) as Rgb;
+<span class="k">const</span> rgba = (c: Rgb): number[] =&gt; [c[0], c[1], c[2], 1];
+<span class="k">const</span> BLANK_ORGAN = {
+  flower: 0, kind: 0, node: 0, seed: 0, theta: 0, radius: 0, lift: 0, rank: 0, extent: 0, width: 0, widest: 0.5, tip: 0.5, notch: 0, claw: 0, ruffle: 0, ruffleFreq: 0,
+  openBase: 0, openTip: 0, budBase: 0, budTip: 0, cupOpen: 0, cupBud: 0, curve: 1, twist: 0, delay: 0, duration: 1, fold: 0, tone: 0, budLength: 0, spin: 0, anther: 0, fall: 0, fringe: 0, teeth: 0, tint: 0, spare: 0,
+};
+
+<span class="k">function</span> writeFlower(p: Plant, tint?: (c: Rgb) =&gt; Rgb): void {
+  <span class="k">const</span> t = tint ?? ((c: Rgb) =&gt; c);
+  <span class="k">const</span> f = p.flower;
+  flowers.write(p.organs[0]!.flower, {
+    root: f.root, birth: f.birth, lean: f.lean, height: f.height, bendBase: f.bendBase, bendTip: f.bendTip, curve: f.curve, rate: f.rate,
+    girth: f.girth, size: f.size, seed: f.seed, shed: f.shed, nodes: f.nodes, marks: f.marks,
+    throat: rgba(t(p.palette.throat)), mid: rgba(t(p.palette.mid)), tip: rgba(t(p.palette.tip)), vein: rgba(t(p.palette.vein)), anther: rgba(t(p.palette.anther)), leaf: rgba(t(p.palette.leaf)),
+  });
+}
+
+<span class="k">function</span> sow(p: Plant, firstOrgan: number, capacity: number, tint?: (c: Rgb) =&gt; Rgb): void {
+  writeFlower(p, tint);
+  organs.fill((i) =&gt; {
+    <span class="k">const</span> row = p.organs[i - firstOrgan];
+    <span class="k">if</span> (!row) <span class="k">return</span> BLANK_ORGAN;
+    <span class="k">const</span> { length, ...rest } = row;
+    <span class="k">return</span> { ...rest, extent: length };
+  }, firstOrgan, capacity);
+  poses.fill(() =&gt; ({ open: 0, openSpeed: 0, flutter: 0, flutterSpeed: 0 }), firstOrgan, capacity);
+}
+
+<span class="k">function</span> spine(s: number, phi0: number, phi1: number, curve: number): [number, number, number] {
+  <span class="k">const</span> h = s / 8;
+  <span class="k">let</span> x = 0;
+  <span class="k">let</span> y = 0;
+  <span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; 8; i++) {
+    <span class="k">const</span> phi = phi0 + (phi1 - phi0) * ((i + 0.5) * h) ** curve;
+    x += Math.sin(phi) * h;
+    y += Math.cos(phi) * h;
+  }
+  <span class="k">return</span> [x, y, phi0 + (phi1 - phi0) * Math.max(s, 1e-5) ** curve];
+}
+<span class="k">const</span> smoothstep = (a: number, b: number, x: number): number =&gt; {
+  <span class="k">const</span> t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  <span class="k">return</span> t * t * (3 - 2 * t);
+};
+interface Standing { grow: number; tau: number; phi1: number; length: number; head: [number, number, number]; axis: [number, number, number] }
+<span class="k">function</span> standing(f: FlowerRow, now: number): Standing {
+  <span class="k">const</span> tau = (now - f.birth) * f.rate;
+  <span class="k">const</span> alive = f.shed &gt;= 0 ? 1 - smoothstep(f.shed + 0.9, f.shed + 3.3, now) : 1;
+  <span class="k">const</span> grow = (1 - (1 - Math.min(1, Math.max(0, tau / STEM_SECONDS))) ** 2.6) * alive;
+  <span class="k">const</span> phi1 = f.bendBase + (f.bendTip - f.bendBase) * grow ** f.curve;
+  <span class="k">const</span> length = f.height * grow;
+  <span class="k">const</span> [r, a, phi] = spine(1, f.bendBase, phi1, f.curve);
+  <span class="k">return</span> {
+    grow, tau, phi1, length,
+    head: [f.root[0] + f.lean[0] * r * length, f.root[1] + a * length, f.root[2] + f.lean[2] * r * length],
+    axis: [Math.sin(phi) * f.lean[0], Math.cos(phi), Math.sin(phi) * f.lean[2]],
+  };
+}
+<span class="k">function</span> stemPoint(f: FlowerRow, s: Standing, at: number): [number, number, number] {
+  <span class="k">const</span> [r, a] = spine(at, f.bendBase, s.phi1, f.curve);
+  <span class="k">return</span> [f.root[0] + f.lean[0] * r * s.length, f.root[1] + a * s.length, f.root[2] + f.lean[2] * r * s.length];
+}
+
+<span class="k">const</span> FACING: [number, number] = [0.2, 0.98];
+<span class="k">let</span> slot = 0;
+<span class="k">function</span> plantHero(seed: string, birth: number, forced: boolean): Plant {
+  <span class="k">const</span> p = plant(seed, {
+    index: slot, root: [0, 0, 0], birth, size: 1, facing: FACING, budget: HERO_ORGANS - 48,
+    archetype: forced ? (query.get(<span class="s">'kind'</span>) ?? undefined) : undefined,
+    palette: forced ? (query.get(<span class="s">'palette'</span>) ?? (query.has(<span class="s">'seed'</span>) ? undefined : <span class="s">'signal'</span>)) : undefined,
+    colors: COLORS,
+  });
+  sow(p, slot * HERO_ORGANS, HERO_ORGANS);
+  slot = (slot + 1) % HERO_SLOTS;
+  <span class="k">return</span> p;
+}
+<span class="k">let</span> hero = plantHero(query.get(<span class="s">'seed'</span>) ?? <span class="s">'sint3d'</span>, -AT, <span class="k">true</span>);
+console.log(<span class="s">`anthesis seed=${hero.seed} ${hero.archetypes.join('×')} blend=${hero.blend.toFixed(2)} palette=${hero.palette.name} organs=${hero.organs.length} field=${FIELD} motes=${MOTES}`</span>);
+
+<span class="k">const</span> grey = (c: Rgb): Rgb =&gt; {
+  <span class="k">const</span> l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+  <span class="k">return</span> [l * 0.9 + c[0] * 0.1, l * 0.9 + c[1] * 0.1, l * 0.92 + c[2] * 0.08];
+};
+{
+  <span class="k">const</span> r = random(<span class="s">'garden'</span>);
+  <span class="k">const</span> wide = FIELD &gt; 200;
+  <span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; FIELD; i++) {
+    <span class="k">const</span> t = (i + 0.5) / Math.max(FIELD, 1);
+    <span class="k">const</span> far = 1.25 + 7.5 * Math.sqrt(t) * (wide ? Math.sqrt(FIELD / 200) : 1);
+    <span class="k">const</span> angle = Math.PI + (r(<span class="s">`angle.${i}`</span>) - 0.5) * 2 * Math.PI * (wide ? 0.98 : 0.62);
+    <span class="k">const</span> root: [number, number, number] = [Math.sin(angle) * far * 1.25, 0, Math.cos(angle) * far + 0.2];
+    <span class="k">const</span> toward = Math.hypot(root[0] - 0.3, root[2] - 3) || 1;
+    <span class="k">const</span> p = plant(<span class="s">`garden/${i}`</span>, {
+      index: HERO_SLOTS + i, root, birth: -AT - 4 + far * 0.55 + r(<span class="s">`birth.${i}`</span>) * 0.6, size: 0.62 + 0.4 * r(<span class="s">`size.${i}`</span>),
+      facing: [(0.3 - root[0]) / toward, (3 - root[2]) / toward], budget: FIELD_ORGANS - 12, palette: <span class="s">'signal'</span>,
+    });
+    sow(p, HERO_SLOTS * HERO_ORGANS + i * FIELD_ORGANS, FIELD_ORGANS, grey);
+  }
+}
+
+
+<span class="k">const</span> normalize = (v: number[]): [number, number, number] =&gt; {
+  <span class="k">const</span> l = Math.hypot(...v) || 1;
+  <span class="k">return</span> [v[0]! / l, v[1]! / l, v[2]! / l];
+};
+<span class="k">const</span> KEY = normalize([-0.42, 0.78, 0.55]);
+<span class="k">const</span> RIM = normalize([0.5, 0.25, -0.85]);
+<span class="k">function</span> shadowMatrix(at: [number, number, number]): Float32Array {
+  <span class="k">const</span> span = 1.15;
+  <span class="k">const</span> eye: [number, number, number] = [at[0] + KEY[0] * 4, at[1] + KEY[1] * 4, at[2] + KEY[2] * 4];
+  <span class="k">const</span> near = 1;
+  <span class="k">const</span> far = 7;
+  <span class="k">const</span> ortho = <span class="k">new</span> Float32Array([1 / span, 0, 0, 0, 0, 1 / span, 0, 0, 0, 0, -1 / (far - near), 0, 0, 0, -near / (far - near), 1]);
+  <span class="k">return</span> sint3d.mat4.multiply(ortho, sint3d.mat4.lookAt(eye, at, [0, 1, 0]));
+}
+
+
+interface Ring { center: [number, number, number]; axis: [number, number, number]; radius: number; strength: number }
+<span class="k">const</span> puffs: Ring[] = [];
+<span class="k">const</span> CORE = 0.045;
+<span class="k">let</span> antherBurst = 0;
+<span class="k">let</span> nextPuff = Infinity;
+<span class="k">const</span> score = createScore();
+<span class="k">function</span> puff(now: number, strength: number): void {
+  <span class="k">const</span> s = standing(hero.flower, now);
+  <span class="k">if</span> (s.tau &lt; hero.bloomStart + hero.bloomSpan - 0.4 || hero.flower.shed &gt;= 0) <span class="k">return</span>;
+  <span class="k">if</span> (puffs.length &gt;= RINGS - 1) puffs.shift();
+  puffs.push({ center: [s.head[0] + s.axis[0] * 0.06, s.head[1] + s.axis[1] * 0.06, s.head[2] + s.axis[2] * 0.06], axis: s.axis, radius: 0.085, strength });
+  antherBurst = Math.max(antherBurst, (0.32 * strength) / 0.2);
+  score.puff();
+}
+
+
+<span class="k">let</span> time = 0;
+<span class="k">let</span> gust: [number, number, number] = [0, 0, 0];
+<span class="k">let</span> eyeNow: [number, number, number] = START_EYE;
+<span class="k">const</span> look = orbit(canvas, {
+  eye: START_EYE, target: START_TARGET, fovY: FOV_Y, pitch: [-0.3, 1.35], zoom: [0.3, 1.7], spin: query.has(<span class="s">'cam'</span>) ? 0 : 0.045,
+  onClick: () =&gt; {
+    score.start();
+    puff(time, 0.2);
+  },
+});
+<span class="k">let</span> pointer: { x: number; y: number } | undefined;
+canvas.addEventListener(<span class="s">'pointermove'</span>, (event) =&gt; { pointer = { x: event.clientX, y: event.clientY }; });
+canvas.addEventListener(<span class="s">'pointerleave'</span>, () =&gt; { pointer = undefined; });
+<span class="k">const</span> WIND_RADIUS = 0.2;
+<span class="k">const</span> WIND_MAX = 1.6;
+<span class="k">let</span> windPoint: [number, number, number] | undefined;
+<span class="k">let</span> windVelocity: [number, number, number] = [0, 0, 0];
+<span class="k">let</span> windRay = { origin: START_EYE, direction: [0, 0, -1] as [number, number, number], at: 3 };
+
+<span class="k">const</span> chain = random(<span class="s">'anthesis/sequence'</span>);
+<span class="k">let</span> sequence = 0;
+<span class="k">const</span> ONSETS = [<span class="s">''</span>, <span class="s">'b'</span>, <span class="s">'c'</span>, <span class="s">'d'</span>, <span class="s">'f'</span>, <span class="s">'l'</span>, <span class="s">'m'</span>, <span class="s">'n'</span>, <span class="s">'r'</span>, <span class="s">'s'</span>, <span class="s">'t'</span>, <span class="s">'v'</span>, <span class="s">'z'</span>, <span class="s">'br'</span>, <span class="s">'cl'</span>, <span class="s">'fl'</span>, <span class="s">'gl'</span>, <span class="s">'th'</span>, <span class="s">'sh'</span>, <span class="s">'ph'</span>, <span class="s">'st'</span>, <span class="s">'h'</span>, <span class="s">'k'</span>, <span class="s">'w'</span>];
+<span class="k">const</span> VOWELS = [<span class="s">'a'</span>, <span class="s">'e'</span>, <span class="s">'i'</span>, <span class="s">'o'</span>, <span class="s">'u'</span>, <span class="s">'ia'</span>, <span class="s">'ea'</span>, <span class="s">'io'</span>, <span class="s">'ae'</span>, <span class="s">'a'</span>, <span class="s">'e'</span>, <span class="s">'i'</span>, <span class="s">'o'</span>];
+<span class="k">const</span> CODAS = [<span class="s">''</span>, <span class="s">''</span>, <span class="s">''</span>, <span class="s">''</span>, <span class="s">'n'</span>, <span class="s">'l'</span>, <span class="s">'r'</span>, <span class="s">'s'</span>, <span class="s">'m'</span>];
+<span class="k">function</span> nextName(): string {
+  <span class="k">const</span> at = &lt;T&gt;(list: readonly T[], label: string): T =&gt; list[Math.floor(chain(<span class="s">`name.${sequence}.${label}`</span>) * list.length)]!;
+  <span class="k">const</span> syllables = 2 + (chain(<span class="s">`name.${sequence}.count`</span>) &lt; 0.45 ? 1 : 0);
+  <span class="k">let</span> name = <span class="s">''</span>;
+  <span class="k">for</span> (<span class="k">let</span> k = 0; k &lt; syllables; k++) name += at(ONSETS, <span class="s">`onset.${k}`</span>) + at(VOWELS, <span class="s">`vowel.${k}`</span>) + (k === syllables - 1 ? at(CODAS, <span class="s">'coda'</span>) : <span class="s">''</span>);
+  sequence++;
+  <span class="k">return</span> name;
+}
+<span class="k">let</span> lastSow = -Infinity;
+<span class="k">function</span> regrow(seed: string): void {
+  <span class="k">if</span> (time - lastSow &lt; 1.1) <span class="k">return</span>;
+  lastSow = time;
+  hero.flower.shed = time;
+  writeFlower(hero);
+  hero = plantHero(seed, time + 0.9, <span class="k">false</span>);
+  puffs.length = 0;
+  antherBurst = 0;
+  nextPuff = Infinity;
+  ui.describe(hero);
+  score.plant(hero, 0.9);
+}
+<span class="k">const</span> ui = createUi({
+  enabled: query.get(<span class="s">'ui'</span>) !== <span class="s">'0'</span>,
+  seed: hero.seed,
+  onSeed: (seed) =&gt; { score.start(); regrow(seed); },
+  onNext: () =&gt; { score.start(); <span class="k">const</span> name = nextName(); ui.setSeed(name); regrow(name); },
+  onSound: () =&gt; score.toggle(),
+});
+ui.describe(hero);
+score.plant(hero, -AT);
+window.addEventListener(<span class="s">'keydown'</span>, (event) =&gt; {
+  <span class="k">if</span> (event.target instanceof HTMLInputElement) <span class="k">return</span>;
+  <span class="k">if</span> (event.code === <span class="s">'Space'</span>) {
+    event.preventDefault();
+    score.start();
+    <span class="k">const</span> name = nextName();
+    ui.setSeed(name);
+    regrow(name);
+  }
+});
+
+
+<span class="k">let</span> first = <span class="k">true</span>;
+<span class="k">let</span> tick = 0;
+<span class="k">let</span> headSmooth: [number, number, number] | undefined;
+<span class="k">const</span> shadowProj = shadowMatrix(standing({ ...hero.flower, birth: -100 }, 0).head);
+
+gpu.frame((frame) =&gt; {
+  time = frame.time;
+  <span class="k">const</span> dt = Math.min(frame.dt, 1 / 30);
+  <span class="k">const</span> s = standing(hero.flower, time);
+  <span class="k">const</span> bloom = s.tau - BLOOM_AT;
+
+  <span class="k">const</span> aim: [number, number, number] = [s.head[0] * 0.6 + 0.01, Math.max(0.42, s.head[1] - 0.15 + 0.04 * smoothstep(0, 4, bloom)), s.head[2] * 0.6];
+  headSmooth = headSmooth ? (headSmooth.map((v, i) =&gt; v + (aim[i]! - v) * (1 - Math.exp(-dt * 1.6))) as [number, number, number]) : aim;
+  look.target[0] = headSmooth[0];
+  look.target[1] = headSmooth[1];
+  look.target[2] = headSmooth[2];
+  eyeNow = look.update(frame.dt);
+  camera.set(0, { eye: eyeNow, target: look.target });
+  <span class="k">const</span> focus = Math.hypot(eyeNow[0] - s.head[0], eyeNow[1] - s.head[1], eyeNow[2] - s.head[2]);
+
+  <span class="k">let</span> raw: [number, number, number] = [0, 0, 0];
+  <span class="k">if</span> (pointer &amp;&amp; !look.dragging) {
+    <span class="k">const</span> ray = look.ray(pointer.x, pointer.y);
+    <span class="k">const</span> forward = normalize([look.target[0] - eyeNow[0], look.target[1] - eyeNow[1], look.target[2] - eyeNow[2]]);
+    <span class="k">const</span> depth = (s.head[0] - eyeNow[0]) * forward[0] + (s.head[1] - eyeNow[1]) * forward[1] + (s.head[2] - eyeNow[2]) * forward[2];
+    <span class="k">const</span> at = depth / Math.max(0.2, ray.direction[0] * forward[0] + ray.direction[1] * forward[1] + ray.direction[2] * forward[2]);
+    <span class="k">const</span> point: [number, number, number] = [ray.origin[0] + ray.direction[0] * at, ray.origin[1] + ray.direction[1] * at, ray.origin[2] + ray.direction[2] * at];
+    <span class="k">if</span> (windPoint &amp;&amp; frame.dt &gt; 0) {
+      raw = [(point[0] - windPoint[0]) / frame.dt, (point[1] - windPoint[1]) / frame.dt, (point[2] - windPoint[2]) / frame.dt];
+      <span class="k">const</span> speed = Math.hypot(...raw);
+      <span class="k">if</span> (speed &gt; WIND_MAX) raw = [(raw[0] * WIND_MAX) / speed, (raw[1] * WIND_MAX) / speed, (raw[2] * WIND_MAX) / speed];
+    }
+    windPoint = point;
+    windRay = { origin: ray.origin, direction: ray.direction, at };
+  } <span class="k">else</span> {
+    windPoint = undefined;
+  }
+  <span class="k">const</span> follow = 1 - Math.exp(-dt / 0.09);
+  windVelocity = [windVelocity[0] + (raw[0] - windVelocity[0]) * follow, windVelocity[1] + (raw[1] - windVelocity[1]) * follow, windVelocity[2] + (raw[2] - windVelocity[2]) * follow];
+  <span class="k">const</span> toHead: [number, number, number] = [s.head[0] - windRay.origin[0], s.head[1] - windRay.origin[1], s.head[2] - windRay.origin[2]];
+  <span class="k">const</span> along = toHead[0] * windRay.direction[0] + toHead[1] * windRay.direction[1] + toHead[2] * windRay.direction[2];
+  <span class="k">const</span> off = Math.hypot(toHead[0] - windRay.direction[0] * along, toHead[1] - windRay.direction[1] * along, toHead[2] - windRay.direction[2] * along);
+  <span class="k">const</span> nearHead = Math.exp(-(off * off) / (0.42 * 0.42)) * 0.16;
+  gust = [windVelocity[0] * nearHead, windVelocity[1] * nearHead, windVelocity[2] * nearHead];
+
+  stage.write(0, {
+    time, dt: frame.dt, snap: first ? 1 : 0, organs: MAX_ORGANS,
+    gust, flowers: MAX_FLOWERS,
+    keyDir: KEY, breeze: 1,
+    keyColor: [1.0, 0.95, 0.86], focus,
+    rimDir: RIM, aperture: POST ? 0.075 : 0,
+    rimColor: [0.62, 0.72, 0.9], exposure: 1,
+    skyColor: [0.15, 0.17, 0.21], grain: 0.018,
+    groundColor: [0.06, 0.05, 0.045], hero: hero.organs[0]!.flower,
+    glowColor: linear(hero.palette.glow), fade: 0,
+    shadowProj,
+    windOrigin: windRay.origin, windRadius: WIND_RADIUS, windDir: windRay.direction, windAt: windRay.at, windVelocity, windDepth: 0.9,
+  });
+
+  <span class="k">const</span> growing = 1 - smoothstep(STEM_SECONDS - 0.4, STEM_SECONDS + 2.5, s.tau);
+  <span class="k">const</span> stemStrength = s.tau &gt; 0 ? 0.012 + 0.04 * growing : 0;
+  <span class="k">const</span> stem: number[][] = [];
+  <span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; STEM_POINTS; i++) {
+    <span class="k">const</span> p = stemPoint(hero.flower, s, i / (STEM_POINTS - 1));
+    stem.push([p[0], p[1], p[2], i &lt; STEM_POINTS - 1 &amp;&amp; s.length &gt; 0.02 ? stemStrength : 0]);
+  }
+  <span class="k">const</span> opened = smoothstep(0, 4.5, bloom);
+  <span class="k">const</span> tipRadius = 0.085 + 0.29 * opened;
+  <span class="k">const</span> tipStrength = HELIX &amp;&amp; s.tau &gt; 0.05 &amp;&amp; hero.flower.shed &lt; 0 ? 0.022 * smoothstep(0.05, 0.5, s.tau) * (1 - 0.8 * opened) : 0;
+  <span class="k">const</span> ringCenter: number[][] = [[s.head[0] - s.axis[0] * 0.03, s.head[1] - s.axis[1] * 0.03, s.head[2] - s.axis[2] * 0.03, tipRadius]];
+  <span class="k">const</span> ringAxis: number[][] = [[...s.axis, tipStrength]];
+  <span class="k">for</span> (<span class="k">const</span> ring <span class="k">of</span> puffs) {
+    <span class="k">const</span> speed = (ring.strength / (4 * Math.PI * ring.radius)) * (Math.log((8 * ring.radius) / CORE) - 0.25);
+    ring.center = [ring.center[0] + ring.axis[0] * speed * dt, ring.center[1] + ring.axis[1] * speed * dt, ring.center[2] + ring.axis[2] * speed * dt];
+    ring.radius += 0.035 * dt;
+    ring.strength *= Math.exp(-0.42 * dt);
+  }
+  while (puffs.length &amp;&amp; puffs[0]!.strength &lt; 0.012) puffs.shift();
+  <span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; RINGS - 1; i++) {
+    <span class="k">const</span> ring = puffs[i];
+    ringCenter.push(ring ? [...ring.center, ring.radius] : [0, 0, 0, 1]);
+    ringAxis.push(ring ? [...ring.axis, ring.strength] : [0, 1, 0, 0]);
+  }
+  antherBurst *= Math.exp(-dt * 3.2);
+  <span class="k">const</span> full = hero.bloomStart + hero.bloomSpan;
+  <span class="k">const</span> fromCore = HELIX &amp;&amp; s.tau &gt; 0.05 &amp;&amp; hero.flower.shed &lt; 0 ? 0.075 * (1 - smoothstep(0.2, 2.6, bloom)) : 0;
+  <span class="k">const</span> fromAnther = hero.flower.shed &lt; 0 ? 0.006 * smoothstep(full, full + 1.5, s.tau) + antherBurst : 0;
+  <span class="k">if</span> (s.tau &gt; full + 0.3 &amp;&amp; nextPuff === Infinity) nextPuff = time;
+  <span class="k">if</span> (time &gt;= nextPuff &amp;&amp; hero.flower.shed &lt; 0) {
+    puff(time, 0.16);
+    nextPuff = time + 7 + 3 * chain(<span class="s">`puff.${tick}`</span>);
+  }
+  flow.write(0, {
+    stem, ringCenter, ringAxis, head: [...s.head, fromAnther], axis: [...s.axis, fromCore],
+    count: MOTES, pollen: POLLEN, organFirst: hero.organs[0]!.flower * HERO_ORGANS + hero.pollen.first, organCount: hero.pollen.count,
+    tick, drift: 0.022, core: CORE, reset: first ? 1 : 0, birthAt: hero.pollenAt,
+  });
+  score.update(time, s.tau, hero.flower.shed &gt;= 0);
+
+  frame.compute(growFrames, Math.ceil(MAX_FLOWERS / 64));
+  frame.compute(growPoses, Math.ceil(MAX_ORGANS / 64));
+  frame.compute(advect, Math.ceil(MOTES / 64));
+  first = <span class="k">false</span>;
+  tick++;
+
+  <span class="k">const</span> shade = frame.pass({ label: <span class="s">'shadow'</span>, target: shadow, clear: [0, 0, 0, 1], depth: <span class="s">'clear'</span> });
+  shade.draw(shadowDraw, heroGrid.count, HERO_SLOTS * HERO_ORGANS);
+  shade.draw(moteShadow, 6, POLLEN);
+  shade.end();
+
+  <span class="k">const</span> main = frame.pass({ label: <span class="s">'scene'</span>, target: scene, clear: [0, 0, 0, 1], depth: <span class="s">'clear'</span> });
+  main.draw(backdrop, 3);
+  main.draw(heroDraw, heroGrid.count, HERO_SLOTS * HERO_ORGANS);
+  <span class="k">if</span> (FIELD &gt; 0) main.draw(fieldDraw, fieldGrid.count, FIELD * FIELD_ORGANS);
+  main.end();
+
+  <span class="k">const</span> circles = frame.pass({ label: <span class="s">'coc'</span>, target: cocMap });
+  circles.draw(coc, 3);
+  circles.end();
+  <span class="k">const</span> blurred = frame.pass({ label: <span class="s">'defocus'</span>, target: sharp });
+  blurred.draw(defocus, 3);
+  blurred.draw(moteDraw, 6, MOTES);
+  blurred.end();
+
+  <span class="k">const</span> b0 = frame.pass({ label: <span class="s">'bright'</span>, target: bloomA });
+  b0.draw(bright, 3);
+  b0.end();
+  <span class="k">const</span> b1 = frame.pass({ label: <span class="s">'blur x'</span>, target: bloomB });
+  b1.draw(blurX, 3);
+  b1.end();
+  <span class="k">const</span> b2 = frame.pass({ label: <span class="s">'blur y'</span>, target: bloomA });
+  b2.draw(blurY, 3);
+  b2.end();
+
+  <span class="k">const</span> out = frame.pass({ label: <span class="s">'finish'</span> });
+  out.draw(finish, 3);
+  out.end();
+});
+</code></pre></div>
+
+<p class="ex__credit">Example code under the MIT licence · <a href="https://github.com/sintlab/sint3d-site/tree/main/examples/anthesis">Source on GitHub</a></p>
+<div class="ex__nav"><a class="key key--sm" href="/examples/strawberry/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>Strawberry</a><a class="key key--sm" href="/examples/fluid/">Particle fluid<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div>
+</div>
+</div></div>
+<script type="importmap">{"imports":{"sint3d":"/lib/sint3d.js","sint3d/addons/cloth":"/lib/addons/cloth.js","sint3d/addons/denoise":"/lib/addons/denoise.js","sint3d/addons/flip":"/lib/addons/flip.js","sint3d/addons/screen":"/lib/addons/screen.js","sint3d/addons/spheres":"/lib/addons/spheres.js","sint3d/addons/swarm":"/lib/addons/swarm.js"}}</script>
+<script type="module" src="/assets/shell.js?v=a5bb973a"></script>
+</main>
+<footer class="foot"><div class="wrap" style="display:block"><div class="ticks"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+<span class="label"><a href="https://sintbot.com/">SintBot</a> · © 2026 · <a href="/privacy/">Privacy</a></span>
+<div class="seg seg--glyph" role="group" aria-label="Appearance"><button type="button" data-theme-set="system" aria-label="Follow the system"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></button><button type="button" data-theme-set="light" aria-label="Light"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button></div>
+</div></div></footer>
+<script type="module" src="/assets/site.js?v=a5bb973a"></script>
+</body>
+</html>

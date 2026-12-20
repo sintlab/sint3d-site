@@ -50,7 +50,7 @@ gpu.frame((frame) => {
 | `drawKernel({ label, code, bindings?, ... })` → `Promise<DrawKernel>` | A draw kernel; options below |
 | `computeKernel({ label, code, bindings?, entry? })` → `Promise<ComputeKernel>` | A compute kernel. `code` has a `@compute` entry point. When one piece of WGSL has several `@compute` entry points, give the function name in `entry`; with only one, leave it out. Kernels with the same source and options share one pipeline: however many you build, it is compiled once |
 | `indices({ label, data })` → `Indices` | An index buffer. `data` is a `Uint16Array` or `Uint32Array` |
-| `target({ label, width, height, format?, samples? })` → `Target` | An offscreen target: draw into it with `frame.pass({ target })`, then bind `target.view` to another kernel as a texture. `format` defaults to the canvas format; use `'rgba16float'` to store colours above 1. `samples: 4` is 4× anti-aliasing |
+| `target({ label, width, height, format?, samples? })` → `Target` | An offscreen target: draw into it with `frame.pass({ target })`, then bind `target.view` to another kernel as a texture. `format` defaults to the canvas format; use `'rgba16float'` to store colours above 1. `samples: 4` is 4× anti-aliasing; `color: false` gives depth only (shadow maps, see [textures.md](textures.md)) |
 | `texture({ label, width, height, depth?, format?, mips?, storage?, data? })`, `texture({ label, source, format?, mips?, flipY? })` → `Texture` | A texture. With `depth` it is a 3D texture; with `storage: true` compute kernels can write it. See [Textures](textures.md) |
 | `sampler({ label, filter?, address?, anisotropy?, compare? })` → `GPUSampler` | A sampler. Defaults to linear filtering, clamped at the edges |
 | `frame(callback)` | Sets the per-frame callback and starts the frame loop. Everything a frame does goes in the callback |
@@ -83,7 +83,7 @@ When two kernels use the same buffer, each writes its own declaration: `var<stor
 | `blend` | Left out, the kernel overwrites. `'alpha'`: source colour × source alpha + destination × (1 − source alpha); `'premultiplied'`: source colour + destination × (1 − source alpha); `'additive'`: source colour + destination, ignoring alpha. Or a native `GPUBlendState`. With several colour targets that each blend their own way, give a list, with `undefined` for a target that does not blend |
 | `cullMode` | `'none'` (default), `'back'`, `'front'`. Counter-clockwise is front |
 | `indices` | Give the result of `gpu.indices()` to draw indexed: `@builtin(vertex_index)` gets the value from the index buffer, and the `count` of `pass.draw` is the number of indices. 16-bit or 32-bit follows the type of `data`; nothing else to declare |
-| `format`, `samples` | Default: the canvas format, 1. A kernel that draws into an offscreen target must match the target; if it does not, `pass.draw` throws and says how to fix it. When the pass has several colour targets, `format` is a list, one entry per target |
+| `format`, `samples` | Default: the canvas format, 1. A kernel that draws into an offscreen target must match the target; if it does not, `pass.draw` throws and says how to fix it. When the pass has several colour targets, `format` is a list, one entry per target; `format: []` writes depth only, into a `color: false` target, and the shader may have no `@fragment` |
 | `topology`, `vertexEntry`, `fragmentEntry` | Default: `'triangle-list'`, the only entry point in the shader |
 
 **`frame`, the argument of the frame callback**

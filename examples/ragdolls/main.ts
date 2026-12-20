@@ -1,5 +1,4 @@
 // Ragdolls. Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, drag to turn the view, click to blast.
-// Solver approach after Luis Bizarro’s SF (webgpu.toys/sf); the WGSL and TypeScript are written from scratch.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/ragdolls/
 import * as sint3d from 'sint3d';
 import { swarm, swarmWgsl } from 'sint3d/addons/swarm';

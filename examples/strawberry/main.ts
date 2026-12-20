@@ -1,5 +1,4 @@
 // Strawberry. A real capture: about 1.5 million gaussians from a macro scan, loaded from SOG (a few WebP images and a meta.json, 20 MB), sorted on the GPU and drawn in one pass. Drag to turn it, scroll to zoom, click to shrink every gaussian and see what the berry is made of.
-// Strawberry by danylyon on SuperSplat (superspl.at/scene/84df8849), CC BY 4.0. Only the base colour is used, without the higher-order spherical harmonics.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/strawberry/
 import * as sint3d from 'sint3d';
 import { orbit } from '../shared/orbit.ts';

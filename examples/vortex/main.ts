@@ -1,5 +1,4 @@
 // Vortex spheres. No grid and no pressure solve: a few vortex rings set the flow, and 65,536 spheres ride it, hot near the cores. Drag to turn the view; click or press Space to drop everything.
-// Algorithm after David Li’s Vortex Spheres (MIT, github.com/dli/vortexspheres); the WGSL and TypeScript are rewritten.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/vortex/
 import * as sint3d from 'sint3d';
 import { gbufferWgsl, sphereGbufferFormats, spheres, sphereWgsl } from 'sint3d/addons/spheres';

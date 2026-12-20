@@ -7,7 +7,7 @@
 <meta name="description" content="32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away. Drag to turn the view, click the ground to plant the pole there.">
 <link rel="canonical" href="https://sint3d.com/examples/crowd/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Crowd · Sint3D"><meta property="og:description" content="32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away. Drag to turn the view, click the ground to plant the pole there."><meta property="og:url" content="https://sint3d.com/examples/crowd/">
-<meta property="og:image" content="https://sint3d.com/share/example-crowd.jpg?v=ab76b9defb"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Crowd, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://sint3d.com/share/example-crowd.jpg?v=c5bc144a28"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Crowd, a sint3d example"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/controls.css?v=a5bb973a"><link rel="stylesheet" href="/assets/site.css?v=a5bb973a">
@@ -32,7 +32,6 @@
 <h1>Crowd</h1>
 <p class="ex__text">32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away. Drag to turn the view, click the ground to plant the pole there.</p>
 <div class="screen"><div class="screen__bar"><span class="label">examples/crowd/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Crowd. 32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away. Drag to turn the view, click the ground to plant the pole there.</span>
-<span class="c">// Models from the Khronos glTF Sample Assets; per-model licenses (CC0 1.0 or CC-BY 4.0) are listed in the assets folder.</span>
 <span class="c">// Example code for sint3d, MIT licence. https://sint3d.com/examples/crowd/</span>
 <span class="k">import</span> * as sint3d <span class="k">from</span> <span class="s">'sint3d'</span>;
 <span class="k">import</span> { swarm, swarmWgsl } <span class="k">from</span> <span class="s">'sint3d/addons/swarm'</span>;
@@ -329,7 +328,7 @@ gpu.frame((frame) =&gt; {
   }
 });
 </code></pre></div>
-<p class="ex__credit">Models from the Khronos glTF Sample Assets; per-model licenses (CC0 1.0 or CC-BY 4.0) are listed in the assets folder.</p>
+
 <p class="ex__credit">Example code under the MIT licence · <a href="https://github.com/sintlab/sint3d-site/tree/main/examples/crowd">Source on GitHub</a></p>
 <div class="ex__nav"><a class="key key--sm" href="/examples/fluid/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>Particle fluid</a><a class="key key--sm" href="/examples/vortex/">Vortex spheres<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div>
 </div>

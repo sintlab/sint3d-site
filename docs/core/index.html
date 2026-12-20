@@ -85,7 +85,7 @@ gpu.frame((frame) =&gt; {
 </tr>
 <tr>
 <td><code>target({ label, width, height, format?, samples? })</code> → <code>Target</code></td>
-<td>An offscreen target: draw into it with <code>frame.pass({ target })</code>, then bind <code>target.view</code> to another kernel as a texture. <code>format</code> defaults to the canvas format; use <code>&#39;rgba16float&#39;</code> to store colours above 1. <code>samples: 4</code> is 4× anti-aliasing</td>
+<td>An offscreen target: draw into it with <code>frame.pass({ target })</code>, then bind <code>target.view</code> to another kernel as a texture. <code>format</code> defaults to the canvas format; use <code>&#39;rgba16float&#39;</code> to store colours above 1. <code>samples: 4</code> is 4× anti-aliasing; <code>color: false</code> gives depth only (shadow maps, see <a href="/docs/textures/">textures.md</a>)</td>
 </tr>
 <tr>
 <td><code>texture({ label, width, height, depth?, format?, mips?, storage?, data? })</code>, <code>texture({ label, source, format?, mips?, flipY? })</code> → <code>Texture</code></td>
@@ -188,7 +188,7 @@ gpu.frame((frame) =&gt; {
 </tr>
 <tr>
 <td><code>format</code>, <code>samples</code></td>
-<td>Default: the canvas format, 1. A kernel that draws into an offscreen target must match the target; if it does not, <code>pass.draw</code> throws and says how to fix it. When the pass has several colour targets, <code>format</code> is a list, one entry per target</td>
+<td>Default: the canvas format, 1. A kernel that draws into an offscreen target must match the target; if it does not, <code>pass.draw</code> throws and says how to fix it. When the pass has several colour targets, <code>format</code> is a list, one entry per target; <code>format: []</code> writes depth only, into a <code>color: false</code> target, and the shader may have no <code>@fragment</code></td>
 </tr>
 <tr>
 <td><code>topology</code>, <code>vertexEntry</code>, <code>fragmentEntry</code></td>

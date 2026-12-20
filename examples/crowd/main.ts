@@ -1,5 +1,4 @@
 // Crowd. 32,768 skinned figures, each moved by a compute kernel. Culling and four levels of detail happen on the GPU with one indirect draw per level. An orange pole scares them away. Drag to turn the view, click the ground to plant the pole there.
-// Models from the Khronos glTF Sample Assets; per-model licenses (CC0 1.0 or CC-BY 4.0) are listed in the assets folder.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/crowd/
 import * as sint3d from 'sint3d';
 import { swarm, swarmWgsl } from 'sint3d/addons/swarm';

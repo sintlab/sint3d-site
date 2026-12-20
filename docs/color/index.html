@@ -39,7 +39,7 @@
 </thead>
 <tbody><tr>
 <td><code>sint3d.colorWgsl</code></td>
-<td>Functions to paste into kernels: <code>sint3dToLinear(vec3f)</code> display-encoded to linear light; <code>sint3dToDisplay(vec3f)</code> the reverse; <code>sint3dTonemapNeutral(vec3f)</code> tone mapping (Khronos PBR Neutral: values below 0.76 pass through unchanged, highlights roll off towards white, colour textures keep their colours); <code>sint3dTonemapAces(vec3f)</code> (more contrast, mid-tones shift); <code>sint3dToLinearPremultiplied(vec4f)</code> a premultiplied texture value to a premultiplied linear value</td>
+<td>Functions to paste into kernels: <code>sint3dToLinear(vec3f)</code> display-encoded to linear light; <code>sint3dToDisplay(vec3f)</code> the reverse; <code>sint3dTonemapNeutral(vec3f)</code> tone mapping (the shoulder of Khronos PBR Neutral: values below 0.76 pass through unchanged, highlights roll off towards white, colour textures keep their colours; without the original curve&#39;s 0.04 offset and toe for PBR Fresnel, so very dark backgrounds are not crushed to black); <code>sint3dTonemapAces(vec3f)</code> (more contrast, mid-tones shift); <code>sint3dToLinearPremultiplied(vec4f)</code> a premultiplied texture value to a premultiplied linear value</td>
 </tr>
 <tr>
 <td><code>sint3d.displayWgsl(tonemap?)</code></td>

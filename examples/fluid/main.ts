@@ -1,5 +1,4 @@
 // Particle fluid. PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free. Drag to turn the box, click to kick up a jet of water.
-// Algorithm after David Li’s Fluid Particles (MIT, github.com/dli/fluid); the WGSL and TypeScript are rewritten.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/fluid/
 import * as sint3d from 'sint3d';
 import { flip, flipParticleWgsl } from 'sint3d/addons/flip';

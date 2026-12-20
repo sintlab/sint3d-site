@@ -7,7 +7,7 @@
 <meta name="description" content="Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, drag to turn the view, click to blast.">
 <link rel="canonical" href="https://sint3d.com/examples/ragdolls/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Sint3D"><meta property="og:title" content="Ragdolls · Sint3D"><meta property="og:description" content="Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, drag to turn the view, click to blast."><meta property="og:url" content="https://sint3d.com/examples/ragdolls/">
-<meta property="og:image" content="https://sint3d.com/share/example-ragdolls.jpg?v=efab3a1d30"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ragdolls, a sint3d example"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://sint3d.com/share/example-ragdolls.jpg?v=d4d256be4f"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ragdolls, a sint3d example"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/controls.css?v=a5bb973a"><link rel="stylesheet" href="/assets/site.css?v=a5bb973a">
@@ -32,7 +32,6 @@
 <h1>Ragdolls</h1>
 <p class="ex__text">Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, drag to turn the view, click to blast.</p>
 <div class="screen"><div class="screen__bar"><span class="label">examples/ragdolls/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Ragdolls. Three hundred figures fall into a ring and pile up, and a pole shoves through the pile. Poses are solved every frame, sixteen points per body, four bodies per workgroup. Move the pointer to push, drag to turn the view, click to blast.</span>
-<span class="c">// Solver approach after Luis Bizarro’s SF (webgpu.toys/sf); the WGSL and TypeScript are written from scratch.</span>
 <span class="c">// Example code for sint3d, MIT licence. https://sint3d.com/examples/ragdolls/</span>
 <span class="k">import</span> * as sint3d <span class="k">from</span> <span class="s">'sint3d'</span>;
 <span class="k">import</span> { swarm, swarmWgsl } <span class="k">from</span> <span class="s">'sint3d/addons/swarm'</span>;
@@ -541,7 +540,7 @@ gpu.frame((frame) =&gt; {
   pass.end();
 });
 </code></pre></div>
-<p class="ex__credit">Solver approach after Luis Bizarro’s SF (webgpu.toys/sf); the WGSL and TypeScript are written from scratch.</p>
+
 <p class="ex__credit">Example code under the MIT licence · <a href="https://github.com/sintlab/sint3d-site/tree/main/examples/ragdolls">Source on GitHub</a></p>
 <div class="ex__nav"><a class="key key--sm" href="/examples/vortex/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>Vortex spheres</a><a class="key key--sm" href="/examples/pathtrace/">Path tracing<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div>
 </div>

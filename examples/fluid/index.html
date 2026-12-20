@@ -32,7 +32,6 @@
 <h1>Particle fluid</h1>
 <p class="ex__text">PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free. Drag to turn the box, click to kick up a jet of water.</p>
 <div class="screen"><div class="screen__bar"><span class="label">examples/fluid/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Particle fluid. PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free. Drag to turn the box, click to kick up a jet of water.</span>
-<span class="c">// Algorithm after David Li’s Fluid Particles (MIT, github.com/dli/fluid); the WGSL and TypeScript are rewritten.</span>
 <span class="c">// Example code for sint3d, MIT licence. https://sint3d.com/examples/fluid/</span>
 <span class="k">import</span> * as sint3d <span class="k">from</span> <span class="s">'sint3d'</span>;
 <span class="k">import</span> { flip, flipParticleWgsl } <span class="k">from</span> <span class="s">'sint3d/addons/flip'</span>;
@@ -195,9 +194,9 @@ gpu.frame((frame) =&gt; {
   overlay.end();
 });
 </code></pre></div>
-<p class="ex__credit">Algorithm after David Li’s Fluid Particles (MIT, github.com/dli/fluid); the WGSL and TypeScript are rewritten.</p>
+
 <p class="ex__credit">Example code under the MIT licence · <a href="https://github.com/sintlab/sint3d-site/tree/main/examples/fluid">Source on GitHub</a></p>
-<div class="ex__nav"><a class="key key--sm" href="/examples/strawberry/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>Strawberry</a><a class="key key--sm" href="/examples/crowd/">Crowd<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div>
+<div class="ex__nav"><a class="key key--sm" href="/examples/anthesis/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>Anthesis</a><a class="key key--sm" href="/examples/crowd/">Crowd<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div>
 </div>
 </div></div>
 <script type="importmap">{"imports":{"sint3d":"/lib/sint3d.js","sint3d/addons/cloth":"/lib/addons/cloth.js","sint3d/addons/denoise":"/lib/addons/denoise.js","sint3d/addons/flip":"/lib/addons/flip.js","sint3d/addons/screen":"/lib/addons/screen.js","sint3d/addons/spheres":"/lib/addons/spheres.js","sint3d/addons/swarm":"/lib/addons/swarm.js"}}</script>

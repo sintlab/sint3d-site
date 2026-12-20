@@ -1,5 +1,4 @@
 // Embers. 65,536 particles stream from a ring of emitters through curl noise, with trails, links to their nearest neighbours and tumbling wireframe shapes; depth of field, scattered-line motion blur and bloom finish it. Click for the next scene (or keys 1 to 5); the pointer stirs, and dragging pulls the particles into a whirl.
-// After Luis Bizarro’s Shards (webgpu.toys/shards); the WGSL and TypeScript are written from scratch and the colours are ours.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/shards/
 import * as sint3d from 'sint3d';
 

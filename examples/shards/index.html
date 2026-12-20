@@ -32,7 +32,6 @@
 <h1>Embers</h1>
 <p class="ex__text">65,536 particles stream from a ring of emitters through curl noise, with trails, links to their nearest neighbours and tumbling wireframe shapes; depth of field, scattered-line motion blur and bloom finish it. Click for the next scene (or keys 1 to 5); the pointer stirs, and dragging pulls the particles into a whirl.</p>
 <div class="screen"><div class="screen__bar"><span class="label">examples/shards/main.ts</span><button class="key key--sm key--round" type="button" data-copy="source" aria-label="Copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></button></div><pre id="source"><code><span class="c">// Embers. 65,536 particles stream from a ring of emitters through curl noise, with trails, links to their nearest neighbours and tumbling wireframe shapes; depth of field, scattered-line motion blur and bloom finish it. Click for the next scene (or keys 1 to 5); the pointer stirs, and dragging pulls the particles into a whirl.</span>
-<span class="c">// After Luis Bizarro’s Shards (webgpu.toys/shards); the WGSL and TypeScript are written from scratch and the colours are ours.</span>
 <span class="c">// Example code for sint3d, MIT licence. https://sint3d.com/examples/shards/</span>
 <span class="k">import</span> * as sint3d <span class="k">from</span> <span class="s">'sint3d'</span>;
 
@@ -1173,7 +1172,7 @@ gpu.frame((frame) =&gt; {
   screen(<span class="s">'finish'</span>, undefined, finish);
 });
 </code></pre></div>
-<p class="ex__credit">After Luis Bizarro’s Shards (webgpu.toys/shards); the WGSL and TypeScript are written from scratch and the colours are ours.</p>
+
 <p class="ex__credit">Example code under the MIT licence · <a href="https://github.com/sintlab/sint3d-site/tree/main/examples/shards">Source on GitHub</a></p>
 <div class="ex__nav"><a class="key key--sm" href="/examples/pathtrace/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>Path tracing</a><a class="key key--sm" href="/examples/strawberry/">Strawberry<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div>
 </div>

@@ -13,7 +13,7 @@ const wgsl = `${sint3d.colorWgsl} ...
 
 | Export | Description |
 | --- | --- |
-| `sint3d.colorWgsl` | Functions to paste into kernels: `sint3dToLinear(vec3f)` display-encoded to linear light; `sint3dToDisplay(vec3f)` the reverse; `sint3dTonemapNeutral(vec3f)` tone mapping (Khronos PBR Neutral: values below 0.76 pass through unchanged, highlights roll off towards white, colour textures keep their colours); `sint3dTonemapAces(vec3f)` (more contrast, mid-tones shift); `sint3dToLinearPremultiplied(vec4f)` a premultiplied texture value to a premultiplied linear value |
+| `sint3d.colorWgsl` | Functions to paste into kernels: `sint3dToLinear(vec3f)` display-encoded to linear light; `sint3dToDisplay(vec3f)` the reverse; `sint3dTonemapNeutral(vec3f)` tone mapping (the shoulder of Khronos PBR Neutral: values below 0.76 pass through unchanged, highlights roll off towards white, colour textures keep their colours; without the original curve's 0.04 offset and toe for PBR Fresnel, so very dark backgrounds are not crushed to black); `sint3dTonemapAces(vec3f)` (more contrast, mid-tones shift); `sint3dToLinearPremultiplied(vec4f)` a premultiplied texture value to a premultiplied linear value |
 | `sint3d.displayWgsl(tonemap?)` | The source of a full-screen kernel that tone-maps and encodes a linear-light float target onto the canvas. `tonemap` is `'neutral'` (default), `'aces'` or `'none'`. Used like `blitWgsl`: `bindings: { image: hdr.view }`, `pass.draw(thatKernel, 3)`; when the pass has depth, give the kernel `depth: 'always'` |
 
 Magnitudes: ambient light around 0.2 and a directional light around 1.5 are a safe start. Neutral passes values below 0.76 through unchanged, so most pixels have to come out within 1 for the picture not to wash out.
