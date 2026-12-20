@@ -64,7 +64,17 @@ a.key{text-decoration:none}
 .demo__screen iframe,.demo__screen img,.demo__screen .fallback{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
 .demo__screen iframe{opacity:0;transition:opacity .5s var(--sb-ease)}
 .demo__screen iframe.is-on{opacity:1}
-.demo__screen:fullscreen{aspect-ratio:auto;border-radius:0;background:#000}
+/* Full screen (site.js): the window covers the screen, or the page where the browser cannot, in the dark plate.
+   The bar stays along the top with the key to leave; the screen fills the rest to the edges and the shell sizes the
+   canvas to it. Inside the safe area on phones with a notch. */
+.demo.is-full{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;margin:0!important;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);border-radius:0;box-shadow:none;background:var(--sb-plate);color:var(--sb-fg)}
+.demo.is-full .demo__bar{flex:none;height:40px;padding:0 10px 0 16px}
+.demo.is-full .demo__screen{flex:1;min-height:0;aspect-ratio:auto;border-radius:0;box-shadow:none;background:#000}
+.demo.is-full canvas{touch-action:none!important}
+html.has-full,html.has-full body{overflow:hidden}
+html.has-full .ex__view{z-index:60}
+.key [data-when="full"],.is-full .key [data-when="page"]{display:none}
+.is-full .key [data-when="full"]{display:block}
 .demo__bar .key{margin-left:4px}
 .demo__screen canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .demo__foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 6px 5px}

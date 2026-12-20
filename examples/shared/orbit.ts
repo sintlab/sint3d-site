@@ -17,6 +17,7 @@ export interface Orbit {
   readonly target: Vec3;
   readonly up: Vec3;
   readonly dragging: boolean;
+  fovY: number;
   ray(clientX: number, clientY: number): Ray;
 }
 
@@ -26,6 +27,10 @@ const normalize = (a: Vec3): Vec3 => {
   const l = Math.hypot(...a) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 };
+
+export function fitFovY(fovY: number, aspect: number, wide = 1): number {
+  return aspect >= wide ? fovY : 2 * Math.atan((Math.tan(fovY / 2) * wide) / aspect);
+}
 
 export function hitPlane(ray: Ray, height: number): Vec3 | undefined {
   if (Math.abs(ray.direction[1]) < 1e-6) return undefined;
@@ -88,6 +93,7 @@ export function orbit(canvas: HTMLCanvasElement, options: OrbitOptions): Orbit {
   const api: Orbit = {
     target,
     up,
+    fovY: options.fovY,
     get dragging() { return press?.moved ?? false; },
     update(dt) {
       idle += dt;
@@ -106,7 +112,7 @@ export function orbit(canvas: HTMLCanvasElement, options: OrbitOptions): Orbit {
       const forward = normalize(sub(target, eye));
       const right = normalize(cross(forward, up));
       const upward = cross(right, forward);
-      const h = Math.tan(options.fovY / 2);
+      const h = Math.tan(api.fovY / 2);
       const aspect = box.width / box.height;
       const direction = normalize([0, 1, 2].map((k) => forward[k]! + right[k]! * x * h * aspect + upward[k]! * y * h) as Vec3);
       return { origin: [...eye], direction };

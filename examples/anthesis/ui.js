@@ -59,6 +59,7 @@ function createUi(options) {
   };
   place();
   window.addEventListener("resize", place);
+  new ResizeObserver(place).observe(canvas);
   const input = root.querySelector("input");
   const genus = root.querySelector("[data-genus]");
   const spec = root.querySelector("[data-spec]");

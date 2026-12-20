@@ -1,6 +1,6 @@
 import * as sint3d from "sint3d";
 import { gbufferWgsl, sphereGbufferFormats, spheres, sphereWgsl } from "sint3d/addons/spheres";
-import { orbit } from "../shared/orbit.js";
+import { fitFovY, orbit } from "../shared/orbit.js";
 const query = new URLSearchParams(location.search);
 const COUNT = Number(query.get("count") ?? 65536);
 const VERTS = Number(query.get("verts") ?? 16);
@@ -338,8 +338,14 @@ const view = orbit(document.querySelector("canvas"), {
   pitch: [-0.05, 1.3],
   onClick: () => drop = true
 });
+let shape = [0, 0];
 gpu.frame((frame) => {
-  camera.set(0, { eye: view.update(frame.dt), target: view.target });
+  if (frame.width !== shape[0] || frame.height !== shape[1]) {
+    shape = [frame.width, frame.height];
+    view.fovY = fitFovY(0.9, frame.width / frame.height);
+    balls.resize();
+  }
+  camera.set(0, { eye: view.update(frame.dt), target: view.target, fovY: view.fovY });
   if (shown++ === DROP_AT) drop = true;
   advance(frame, Math.min(frame.dt * 60, 2));
   balls.draw(frame, TUBES ? (pass) => pass.draw(tubes[current], RINGS * VERTS * SUB * SIDES * 6) : void 0);

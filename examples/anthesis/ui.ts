@@ -71,6 +71,7 @@ export function createUi(options: UiOptions): Ui {
   };
   place();
   window.addEventListener('resize', place);
+  new ResizeObserver(place).observe(canvas);
 
   const input = root.querySelector('input')!;
   const genus = root.querySelector<HTMLElement>('[data-genus]')!;

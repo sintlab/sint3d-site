@@ -3,7 +3,7 @@
 import * as sint3d from 'sint3d';
 import { flip, flipParticleWgsl } from 'sint3d/addons/flip';
 import { spheres, sphereWgsl } from 'sint3d/addons/spheres';
-import { hitPlane, orbit } from '../shared/orbit.ts';
+import { fitFovY, hitPlane, orbit } from '../shared/orbit.ts';
 
 const query = new URLSearchParams(location.search);
 const RES = Number(query.get('res') ?? 32);
@@ -149,8 +149,15 @@ const view = orbit(document.querySelector('canvas')!, {
   },
 });
 
+let shape = [0, 0];
 gpu.frame((frame) => {
-  camera.set(0, { eye: view.update(frame.dt), target: view.target });
+  if (frame.width !== shape[0] || frame.height !== shape[1]) {
+    shape = [frame.width, frame.height];
+    view.fovY = fitFovY(Math.PI / 3, frame.width / frame.height);
+    balls.resize();
+    wire.bind({ depthMap: balls.gbuffer.depth });
+  }
+  camera.set(0, { eye: view.update(frame.dt), target: view.target, fovY: view.fovY });
   if (kicked) frame.compute(push, groups);
   kicked = false;
   fluid.step(frame, frame.dt);

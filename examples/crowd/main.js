@@ -1,7 +1,7 @@
 import * as sint3d from "sint3d";
 import { swarm, swarmWgsl } from "sint3d/addons/swarm";
 import { figureMesh, figureSkeleton, mannequinWgsl } from "../skin/figure.js";
-import { hitPlane, orbit } from "../shared/orbit.js";
+import { fitFovY, hitPlane, orbit } from "../shared/orbit.js";
 const query = new URLSearchParams(location.search);
 const COUNT = Number(query.get("count") ?? 32768);
 const FIELD = Math.sqrt(COUNT / 32768) * 105;
@@ -264,6 +264,7 @@ const view = orbit(document.querySelector("canvas"), {
   }
 });
 let frames = 0;
+let aspect = 0;
 gpu.frame((frame) => {
   const time = WARM / 60 + frame.time;
   clock = time;
@@ -281,7 +282,11 @@ gpu.frame((frame) => {
   beacon[0] = route[0] + offset[0];
   beacon[1] = route[1] + offset[1];
   step(time, Math.min(frame.dt, 1 / 30), beacon);
-  camera.set(0, { eye: view.update(frame.dt), target: view.target });
+  if (frame.width / frame.height !== aspect) {
+    aspect = frame.width / frame.height;
+    view.fovY = fitFovY(0.75, aspect);
+  }
+  camera.set(0, { eye: view.update(frame.dt), target: view.target, fovY: view.fovY });
   const [x, z] = beacon;
   pole.instances.write(0, { model: sint3d.mat4.translation([x, 4.5, z]), color: [1, 0.38, 0.1, 1] });
   if (!skip.has("think")) frame.compute(think, Math.ceil(COUNT / 256));

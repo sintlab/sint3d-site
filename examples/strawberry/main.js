@@ -1,5 +1,5 @@
 import * as sint3d from "sint3d";
-import { orbit } from "../shared/orbit.js";
+import { fitFovY, orbit } from "../shared/orbit.js";
 const query = new URLSearchParams(location.search);
 const gpu = await sint3d.init(document.querySelector("canvas"), { dev: true });
 const data = await sint3d.loadSog(new URL("./assets/meta.json", import.meta.url).href);
@@ -40,9 +40,16 @@ const INK = [0.055, 0.055, 0.063, 1];
 const base = query.get("tier") === "reference" ? sint3d.splatQuality.reference : sint3d.splatQuality.realtime;
 let lastEye = [];
 let lastReveal = -1;
+let aspect = 0;
 gpu.frame((frame) => {
   const eye = view.update(frame.dt);
-  if (eye.some((x, k) => x !== lastEye[k])) camera.set(0, { eye, target: center, up: UP });
+  const shape = frame.width / frame.height;
+  if (shape !== aspect) {
+    aspect = shape;
+    view.fovY = fitFovY(fovY, aspect);
+    lastEye = [];
+  }
+  if (eye.some((x, k) => x !== lastEye[k])) camera.set(0, { eye, target: center, up: UP, fovY: view.fovY });
   lastEye = eye;
   reveal += (revealGoal - reveal) * Math.min(1, frame.dt * 4);
   if (Math.abs(reveal - revealGoal) < 2e-3) reveal = revealGoal;

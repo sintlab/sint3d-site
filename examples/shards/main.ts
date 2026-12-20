@@ -903,16 +903,18 @@ fn fragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
 
 const canvas = document.querySelector('canvas')!;
 const gpu = await sint3d.init(canvas, { dev: true });
-const width = gpu.canvas.width;
-const height = gpu.canvas.height;
-const pixel = height / 720;
-const aspect = width / height;
+let width = gpu.canvas.width;
+let height = gpu.canvas.height;
+let pixel = Math.min(width, height) / 720;
+let aspect = width / height;
+const fovFor = (a: number): number => (a >= 1 ? FOV_Y : 2 * Math.atan(Math.tan(FOV_Y / 2) / a));
+let fovY = fovFor(aspect);
 
 const query = new URLSearchParams(location.search);
 let current = Math.min(Math.max(Number(query.get('scene') ?? 3) | 0, 0), PRESETS.length - 1);
 const scripted = query.has('stir');
 
-const camera = sint3d.camera(gpu, { label: 'camera', fovY: FOV_Y, near: 0.03, far: 20, eye: [0, 0, DISTANCE], target: [0, 0, 0] });
+const camera = sint3d.camera(gpu, { label: 'camera', fovY, near: 0.03, far: 20, eye: [0, 0, DISTANCE], target: [0, 0, 0] });
 
 const scene = gpu.buffer({ label: 'scene', wgsl: shared, struct: 'Scene', usage: 'uniform' });
 const particles = gpu.buffer({ label: 'particles', wgsl: shared, struct: 'Particle', usage: 'storage', count: PARTICLES });
@@ -932,8 +934,8 @@ const pingA = gpu.target({ label: 'ping a', width, height, format: HDR });
 const pingB = gpu.target({ label: 'ping b', width, height, format: HDR });
 const bloomA = gpu.target({ label: 'bloom a', width, height, format: HDR });
 const bloomB = gpu.target({ label: 'bloom b', width, height, format: HDR });
-const gridWidth = Math.max(2, Math.floor(width / pixel / 4) * 2);
-const gridHeight = Math.max(1, Math.floor(height / pixel / 2));
+let gridWidth = Math.max(2, Math.floor(width / pixel / 4) * 2);
+let gridHeight = Math.max(1, Math.floor(height / pixel / 2));
 const streaks = gpu.target({ label: 'streaks', width: gridWidth, height: gridHeight, format: HDR });
 
 const sceneKernel = (label: string, vertexEntry: string, fragmentEntry: string, bindings: Record<string, sint3d.StructBuffer | sint3d.ViewSet>) =>
@@ -1049,7 +1051,7 @@ function update(dt: number): void {
   pointer.ndc[0] = pointer.ndc[0]! + (pointer.target[0]! - pointer.ndc[0]!) * ease(24, dt);
   pointer.ndc[1] = pointer.ndc[1]! + (pointer.target[1]! - pointer.ndc[1]!) * ease(24, dt);
   pointer.press += (pointer.down - pointer.press) * ease(10, dt);
-  const halfHeight = Math.tan(FOV_Y / 2) * DISTANCE;
+  const halfHeight = Math.tan(fovY / 2) * DISTANCE;
   const moving = [((pointer.ndc[0]! - before[0]!) * halfHeight * aspect) / dt, ((pointer.ndc[1]! - before[1]!) * halfHeight) / dt, 0];
   for (let k = 0; k < 3; k++) {
     const clamped = Math.min(Math.max(moving[k]!, -8.6), 8.6);
@@ -1096,7 +1098,28 @@ for (let done = 0; done < PREWARM_SECONDS; done += STEP_LIMIT) {
   gpu.submit(simulate);
 }
 
+function resize(w: number, h: number): void {
+  width = w;
+  height = h;
+  pixel = Math.min(w, h) / 720;
+  aspect = w / h;
+  fovY = fovFor(aspect);
+  camera.set(0, { fovY });
+  for (const target of [color, motion, pingA, pingB, bloomA, bloomB]) target.resize(w, h);
+  gridWidth = Math.max(2, Math.floor(w / pixel / 4) * 2);
+  gridHeight = Math.max(1, Math.floor(h / pixel / 2));
+  streaks.resize(gridWidth, gridHeight);
+  defocusX.bind({ image: color.view, motion: motion.view });
+  defocusY.bind({ image: pingA.view, motion: motion.view });
+  streakLines.bind({ image: pingB.view, motion: motion.view });
+  merge.bind({ image: pingB.view, streaks: streaks.view });
+  bloomX.bind({ image: pingA.view });
+  bloomY.bind({ image: bloomA.view });
+  finish.bind({ image: pingA.view, bloom: bloomB.view });
+}
+
 gpu.frame((frame) => {
+  if (frame.width !== width || frame.height !== height) resize(frame.width, frame.height);
   const dt = Math.min(frame.dt, STEP_LIMIT);
   if (dt > 0) {
     update(dt);

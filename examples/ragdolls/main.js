@@ -1,7 +1,7 @@
 import * as sint3d from "sint3d";
 import { swarm, swarmWgsl } from "sint3d/addons/swarm";
 import { BONES, figureMesh, mannequinWgsl } from "../skin/figure.js";
-import { hitPlane, orbit } from "../shared/orbit.js";
+import { fitFovY, hitPlane, orbit } from "../shared/orbit.js";
 const query = new URLSearchParams(location.search);
 const COUNT = Math.min(Math.max(Number(query.get("count") ?? 300), 1), 4096);
 const POINTS = 16;
@@ -543,8 +543,13 @@ const step = (frame, time, dt, moving) => {
   frame.compute(bones, Math.ceil(COUNT / 64));
 };
 for (let k = 0; k < WARM; k++) gpu.submit((frame) => step(frame, 0, 1 / 60, false));
+let aspect = 0;
 gpu.frame((frame) => {
-  camera.set(0, { eye: orbiting.update(frame.dt), target: orbiting.target });
+  if (frame.width / frame.height !== aspect) {
+    aspect = frame.width / frame.height;
+    orbiting.fovY = fitFovY(FOV, aspect);
+  }
+  camera.set(0, { eye: orbiting.update(frame.dt), target: orbiting.target, fovY: orbiting.fovY });
   step(frame, frame.time, Math.min(frame.dt, 1 / 30), !still);
   people.update(frame);
   const pass = frame.pass({ label: "main", clear: [0.055, 0.055, 0.063, 1], depth: "clear" });

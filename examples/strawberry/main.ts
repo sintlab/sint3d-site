@@ -1,7 +1,7 @@
 // Strawberry. A real capture: about 1.5 million gaussians from a macro scan, loaded from SOG (a few WebP images and a meta.json, 20 MB), sorted on the GPU and drawn in one pass. Drag to turn it, scroll to zoom, click to shrink every gaussian and see what the berry is made of.
 // Example code for sint3d, MIT licence. https://sint3d.com/examples/strawberry/
 import * as sint3d from 'sint3d';
-import { orbit } from '../shared/orbit.ts';
+import { fitFovY, orbit } from '../shared/orbit.ts';
 
 const query = new URLSearchParams(location.search);
 const gpu = await sint3d.init(document.querySelector('canvas')!, { dev: true });
@@ -47,9 +47,16 @@ const INK: [number, number, number, number] = [0.055, 0.055, 0.063, 1];
 const base = query.get('tier') === 'reference' ? sint3d.splatQuality.reference : sint3d.splatQuality.realtime;
 let lastEye: number[] = [];
 let lastReveal = -1;
+let aspect = 0;
 gpu.frame((frame) => {
   const eye = view.update(frame.dt);
-  if (eye.some((x, k) => x !== lastEye[k])) camera.set(0, { eye, target: center, up: UP });
+  const shape = frame.width / frame.height;
+  if (shape !== aspect) {
+    aspect = shape;
+    view.fovY = fitFovY(fovY, aspect);
+    lastEye = [];
+  }
+  if (eye.some((x, k) => x !== lastEye[k])) camera.set(0, { eye, target: center, up: UP, fovY: view.fovY });
   lastEye = eye;
   reveal += (revealGoal - reveal) * Math.min(1, frame.dt * 4);
   if (Math.abs(reveal - revealGoal) < 0.002) reveal = revealGoal;

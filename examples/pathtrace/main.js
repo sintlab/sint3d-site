@@ -1,6 +1,6 @@
 import * as sint3d from "sint3d";
 import { denoise, denoiseWgsl } from "sint3d/addons/denoise";
-import { hitPlane, orbit } from "../shared/orbit.js";
+import { fitFovY, hitPlane, orbit } from "../shared/orbit.js";
 const gpu = await sint3d.init(document.querySelector("canvas"), { dev: true });
 const SHOW = Number(new URLSearchParams(location.search).get("show") ?? 0);
 const WARMUP = 48;
@@ -188,8 +188,8 @@ fn fragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
 );
 const lens = { fovY: 0.75, near: 0.1, far: 100, eye: [3.4, 2.6, 5.6], target: [0, 0.6, 0.6] };
 const camera = sint3d.camera(gpu, { label: "camera", ...lens });
-const width = gpu.canvas.width >> 1;
-const height = gpu.canvas.height >> 1;
+let width = gpu.canvas.width >> 1;
+let height = gpu.canvas.height >> 1;
 const clean = await denoise(gpu, { label: "clean", view: camera, width, height, passes: 4 });
 const ballBuffer = gpu.buffer({ label: "balls", wgsl: sceneWgsl, struct: "Ball", usage: "storage", count: balls.length });
 ballBuffer.fill((i) => balls[i]);
@@ -199,8 +199,8 @@ const trace = await gpu.computeKernel({
   code: traceWgsl,
   bindings: { view: camera.buffer, balls: ballBuffer, tracing, geometryOut: clean.geometry.view, noisyOut: clean.noisy.view }
 });
-const shown = SHOW === 1 ? clean.noisy : clean.result;
-const show = await gpu.drawKernel({ label: "show", code: showWgsl, bindings: { view: camera, balls: ballBuffer, cleaned: shown.view, geometry: clean.geometry.view } });
+const shown = () => SHOW === 1 ? clean.noisy : clean.result;
+const show = await gpu.drawKernel({ label: "show", code: showWgsl, bindings: { view: camera, balls: ballBuffer, cleaned: shown().view, geometry: clean.geometry.view } });
 let frames = 0;
 function render(frame) {
   tracing.write(0, { frame: frames++ });
@@ -285,8 +285,20 @@ const view = orbit(document.querySelector("canvas"), {
     goal[2] = z;
   }
 });
+let aspect = 0;
 gpu.frame((frame) => {
-  camera.set(0, { eye: view.update(frame.dt), target: view.target });
+  if (frame.width >> 1 !== width || frame.height >> 1 !== height) {
+    width = frame.width >> 1;
+    height = frame.height >> 1;
+    clean.resize(width, height);
+    trace.bind({ geometryOut: clean.geometry.view, noisyOut: clean.noisy.view });
+    show.bind({ cleaned: shown().view, geometry: clean.geometry.view });
+  }
+  if (frame.width / frame.height !== aspect) {
+    aspect = frame.width / frame.height;
+    view.fovY = fitFovY(lens.fovY, aspect);
+  }
+  camera.set(0, { eye: view.update(frame.dt), target: view.target, fovY: view.fovY });
   const k = Math.min(1, frame.dt * 3);
   if (Math.hypot(goal[0] - glow[0], goal[2] - glow[2]) > 1e-4) {
     glow[0] += (goal[0] - glow[0]) * k;

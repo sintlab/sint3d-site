@@ -78,11 +78,47 @@ if (filter) {
   }
 }
 
-// Full screen for an example's screen.
+// Full screen for an example: the window covers the whole screen, its bar along the top and the picture under it
+// to the edges; the shell gives the canvas the pixels of its new box. Where the browser has no full-screen API for
+// page elements (iPhone, in-app browsers) or turns the request down, the window covers the page instead, and the
+// key, Esc or Back leaves it. Drags in any direction turn the view while it is full.
 for (const key of document.querySelectorAll('[data-fullscreen]')) {
-  const screen = key.closest('.demo')?.querySelector('.demo__screen');
-  if (!screen?.requestFullscreen) { key.hidden = true; continue; }
-  key.addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : screen.requestFullscreen()));
+  const demo = key.closest('.demo');
+  if (!demo) continue;
+  const native = demo.requestFullscreen ?? demo.webkitRequestFullscreen;
+  const current = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
+  let covering = false; // the page-covering kind
+  const mark = () => {
+    const on = covering || current() === demo;
+    demo.classList.toggle('is-full', on);
+    demo.classList.toggle('sb-dark', on);
+    root.classList.toggle('has-full', on);
+    key.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+  };
+  const cover = (on) => {
+    covering = on;
+    if (on) history.pushState({ sint3dFull: true }, '');
+    mark();
+  };
+  const enter = async () => {
+    if (native && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled)) {
+      try {
+        // Older Safari returns nothing instead of a promise: give it a moment to switch.
+        await (native.call(demo, { navigationUI: 'hide' }) ?? new Promise((resolve) => setTimeout(resolve, 400)));
+      } catch {}
+      if (current() === demo) return;
+    }
+    cover(true);
+  };
+  const leave = () => {
+    if (current()) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
+    else if (covering) history.state?.sint3dFull ? history.back() : cover(false);
+  };
+  key.addEventListener('click', () => (current() || covering ? leave() : enter()));
+  document.addEventListener('fullscreenchange', mark);
+  document.addEventListener('webkitfullscreenchange', mark);
+  addEventListener('popstate', () => { if (covering) { covering = false; mark(); } });
+  addEventListener('keydown', (event) => { if (event.key === 'Escape' && covering) leave(); });
 }
 
 // Demo window: one scene at a time in a frame. The scene's still shows at once; the live frame fades in over it

@@ -59,6 +59,8 @@ gpu.frame((frame) => {
 | `snapshot()` | State you can `JSON.stringify`: the frame count, the draw count, the buffers built (with field offsets) and the kernels built (with what each variable is bound to), errors |
 | `check()`, `errors`, `stop()`, `step()`, `capture()` | Wait for the GPU to finish and throw any error caught; the list of errors; stop the frame loop; draw one frame by hand; draw one frame and read back the pixels |
 
+**When the canvas changes size.** Going full screen, turning a phone or resizing the window changes the canvas box. Change `canvas.width` and `canvas.height` between two frames (outside the frame callback): the next frame's `frame.width` and `frame.height` are the new size, and passes into the canvas and the engine's own depth follow. The rest is yours to follow: at the start of the frame callback compare `frame.width` and `frame.height`, and when they change call `target.resize()` on your offscreen targets and `kernel.bind()` on the kernels that read them, and `camera.resize()` (a camera you `camera.set()` every frame picks up the new aspect ratio by itself). The add-ons each have a `resize()` (spheres, screen-space pipeline, denoise). Whether to widen the vertical field of view in portrait is up to the application.
+
 **Kernels.** A kernel is a complete piece of WGSL plus `bindings`: an object for each variable with `@group` and `@binding`, **by variable name**. The engine builds the pipeline and bind groups. Variables the entry points do not use can be left out. `kernel.bind({ name: newObject })` changes a binding.
 
 | What you can bind | How the shader declares it |

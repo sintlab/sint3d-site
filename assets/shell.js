@@ -1,5 +1,6 @@
 // Runs one example on its page.
-// Sizes the canvas once, drives frames only while the canvas is on screen and the tab is visible,
+// Sizes the canvas to its box and again whenever the box changes (full screen, a phone turning, a window being
+// resized), drives frames only while the canvas is on screen and the tab is visible,
 // reports frames per second and the engine's draw and dispatch counts, and shows the cover picture
 // with a short note when the browser has no WebGPU or the example stops.
 // Inside the home page's demo window (?embed) the parent pauses and resumes it and receives the readings.
@@ -31,18 +32,37 @@ function fail(text) {
   canvas.remove();
 }
 
-function size() {
+// The canvas's pixel size: its box times the pixel ratio. The ratio is at most 2 (1.5 in the home page's demo
+// window); data-ratio caps it lower for heavy examples (strawberry: 1.5 million splats, all on screen). Full screen
+// on a large display is held to about 4 million pixels.
+const MAX_PIXELS = 2560 * 1600;
+function measure() {
   const box = canvas.getBoundingClientRect();
-  // data-ratio caps the pixel ratio for heavy examples (strawberry: 1.5 million splats, all on screen).
-  const ratio = Math.min(devicePixelRatio || 1, embed ? 1.5 : 2, Number(canvas.dataset.ratio) || 2);
+  let ratio = Math.min(devicePixelRatio || 1, embed ? 1.5 : 2, Number(canvas.dataset.ratio) || 2);
+  const pixels = box.width * box.height * ratio * ratio;
+  if (pixels > MAX_PIXELS) ratio *= Math.sqrt(MAX_PIXELS / pixels);
   // Even sizes: several examples build targets at half the canvas size (711 would give 355.5).
-  canvas.width = Math.max(2, 2 * Math.round((box.width * ratio) / 2));
-  canvas.height = Math.max(2, 2 * Math.round((box.height * ratio) / 2));
+  return [Math.max(2, 2 * Math.round((box.width * ratio) / 2)), Math.max(2, 2 * Math.round((box.height * ratio) / 2))];
+}
+function size() {
+  [canvas.width, canvas.height] = measure();
+}
+// When the box changes the new size is set between two frames, at most every 100 ms while it keeps changing.
+// The examples see the new frame size at the start of the next frame and rebuild what depends on it.
+let resized = false;
+let sizedAt = 0;
+function resize(ms) {
+  if (!resized || ms - sizedAt < 100) return;
+  resized = false;
+  sizedAt = ms;
+  const [width, height] = measure();
+  if (width !== canvas.width || height !== canvas.height) [canvas.width, canvas.height] = [width, height];
 }
 
 let paused = false;
 let onScreen = true;
 let wake = () => {};
+new ResizeObserver(() => { resized = true; wake(); }).observe(canvas);
 addEventListener('message', (event) => {
   if (event.origin !== location.origin || !event.data?.sint3d) return;
   if (event.data.kind === 'pause') paused = true;
@@ -77,6 +97,7 @@ setFrameDriver((gpu) => {
     const dt = last === undefined ? 1 / 60 : Math.min((ms - last) / 1000, 1 / 15);
     last = ms;
     time += dt;
+    resize(ms);
     try {
       gpu.step(time, dt);
     } catch (error) {

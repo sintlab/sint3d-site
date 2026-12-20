@@ -30,7 +30,8 @@ const canvas = document.querySelector('canvas')!;
 const gpu = await sint3d.init(canvas, { dev: true });
 const { width, height } = gpu.canvas;
 
-const FOV_Y = 2 * Math.atan(Math.tan((15 * Math.PI) / 180) * Math.max(1, 0.85 / (width / height)));
+const fovFor = (aspect: number): number => 2 * Math.atan(Math.tan((15 * Math.PI) / 180) * Math.max(1, 0.85 / aspect));
+const FOV_Y = fovFor(width / height);
 const START_TARGET: [number, number, number] = [0.04, 0.88, 0.2];
 const [camDistance, camYaw, camPitch] = (query.get('cam') ?? '2.95,11,7').split(',').map(Number) as [number, number, number];
 const START_EYE: [number, number, number] = [
@@ -347,7 +348,24 @@ let tick = 0;
 let headSmooth: [number, number, number] | undefined;
 const shadowProj = shadowMatrix(standing({ ...hero.flower, birth: -100 }, 0).head);
 
+let shape = [width, height];
+function resize(w: number, h: number): void {
+  shape = [w, h];
+  for (const target of [scene, sharp, cocMap]) target.resize(w, h);
+  bloomA.resize(Math.max(1, Math.floor(w / 4)), Math.max(1, Math.floor(h / 4)));
+  bloomB.resize(bloomA.width, bloomA.height);
+  coc.bind({ depth: scene.depthView });
+  defocus.bind({ image: scene.view, blur: cocMap.view });
+  moteDraw.bind({ depth: scene.depthView });
+  bright.bind({ image: sharp.view });
+  blurX.bind({ image: bloomA.view });
+  blurY.bind({ image: bloomB.view });
+  finish.bind({ image: sharp.view, bloom: bloomA.view });
+  look.fovY = fovFor(w / h);
+}
+
 gpu.frame((frame) => {
+  if (frame.width !== shape[0] || frame.height !== shape[1]) resize(frame.width, frame.height);
   time = frame.time;
   const dt = Math.min(frame.dt, 1 / 30);
   const s = standing(hero.flower, time);
@@ -359,7 +377,7 @@ gpu.frame((frame) => {
   look.target[1] = headSmooth[1];
   look.target[2] = headSmooth[2];
   eyeNow = look.update(frame.dt);
-  camera.set(0, { eye: eyeNow, target: look.target });
+  camera.set(0, { eye: eyeNow, target: look.target, fovY: look.fovY });
   const focus = Math.hypot(eyeNow[0] - s.head[0], eyeNow[1] - s.head[1], eyeNow[2] - s.head[2]);
 
   let raw: [number, number, number] = [0, 0, 0];

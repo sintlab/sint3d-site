@@ -4,6 +4,9 @@ const normalize = (a) => {
   const l = Math.hypot(...a) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 };
+function fitFovY(fovY, aspect, wide = 1) {
+  return aspect >= wide ? fovY : 2 * Math.atan(Math.tan(fovY / 2) * wide / aspect);
+}
 function hitPlane(ray, height) {
   if (Math.abs(ray.direction[1]) < 1e-6) return void 0;
   const t = (height - ray.origin[1]) / ray.direction[1];
@@ -65,6 +68,7 @@ function orbit(canvas, options) {
   const api = {
     target,
     up,
+    fovY: options.fovY,
     get dragging() {
       return press?.moved ?? false;
     },
@@ -85,7 +89,7 @@ function orbit(canvas, options) {
       const forward = normalize(sub(target, eye));
       const right = normalize(cross(forward, up));
       const upward = cross(right, forward);
-      const h = Math.tan(options.fovY / 2);
+      const h = Math.tan(api.fovY / 2);
       const aspect = box.width / box.height;
       const direction = normalize([0, 1, 2].map((k) => forward[k] + right[k] * x * h * aspect + upward[k] * y * h));
       return { origin: [...eye], direction };
@@ -94,6 +98,7 @@ function orbit(canvas, options) {
   return api;
 }
 export {
+  fitFovY,
   hitPlane,
   orbit
 };
