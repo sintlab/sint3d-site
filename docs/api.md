@@ -11,8 +11,12 @@ A 3D engine written directly on WebGPU and WGSL: you write WGSL kernels; the eng
 | Transparent sprites (captions, decals, glows, smoke) | [Sprites](sprites.md) |
 | glTF models, skinning and animation, pose tables | [glTF](glb.md) |
 | Gaussian splats, GPU sort | [Splats](splats.md) |
-| Sphere particles, particle fluid, cloth, screen-space occlusion with one bounce and bloom, denoising for path tracing, swarms (one mesh drawn tens of thousands to millions of times, culled and levelled on the GPU, optionally skinned) | [Add-ons](addons.md) |
+| Sphere particles, particle fluid, cloth, screen-space occlusion with one bounce and bloom, denoising for path tracing, swarms (one mesh drawn tens of thousands to millions of times, culled and levelled on the GPU, optionally skinned), light fields (camera array, quilt and interleaving for lenticular screens) | [Add-ons](addons.md) |
 | Every example, by topic | [Examples](/examples/) |
+
+## Installing
+
+`npm install sint3d`, then `import * as sint3d from 'sint3d'`; add-ons are `sint3d/addons/<name>`. It is ES modules with no dependencies. Without a bundler, map `sint3d` to `node_modules/sint3d/sint3d.js` and `sint3d/addons/` to its `addons/` folder in an import map, and import add-ons with the `.js` ending. The package carries these docs, type declarations and `SKILL.md` for coding agents.
 
 ## Running an example
 

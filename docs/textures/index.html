@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://sint3d.com/share/docs-textures.jpg?v=1d86cf0740"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Sint3D docs: Textures: 3D textures, samplers, offscreen targets, read-back"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/aspekta-vf.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/controls.css?v=2f449faa"><link rel="stylesheet" href="/assets/site.css?v=2f449faa">
+<link rel="stylesheet" href="/assets/controls.css?v=b0a70195"><link rel="stylesheet" href="/assets/site.css?v=b0a70195">
 <script>try{const q=new URLSearchParams(location.search).get('notrack');if(q==='1')localStorage.setItem('sint3d.notrack','1');else if(q==='0')localStorage.removeItem('sint3d.notrack');if(location.hostname==='sint3d.com'&&localStorage.getItem('sint3d.notrack')!=='1'){const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon=JSON.stringify({token:'6c59c544eff049859da2a7088dea4025'});document.head.append(s)}}catch{}</script>
 <script>(()=>{const c=localStorage.getItem('theme'),d=document.documentElement;d.classList.add('js');d.dataset.theme=c==='light'||c==='dark'?c:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
 </head>
@@ -22,7 +22,7 @@
 <a class="key key--sm" href="https://github.com/sintlab/sint3d-site"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg>GitHub</a>
 </div></header>
 <main id="main">
-<div class="wrap"><div class="docs"><nav class="toc" aria-label="Docs"><span class="label">Docs</span><a href="/docs/">The guide</a><a href="/docs/core/">Core: kernels, buffers, frames and passes</a><a href="/docs/textures/" aria-current="page">Textures: 3D textures, samplers, offscreen targets, read-back</a><a href="/docs/scene/">Scene: cameras, view sets, geometry, meshes, matrices</a><a href="/docs/color/">Colour: lighting, tone mapping, post-processing</a><a href="/docs/sprites/">Transparent sprites</a><a href="/docs/glb/">GLB models, skinning and animation</a><a href="/docs/splats/">Gaussian splats and GPU sort</a><a href="/docs/addons/">Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms</a><a href="/docs/textures.md">Markdown ↗</a></nav><article class="prose"><h1>Textures: 3D textures, samplers, offscreen targets, read-back</h1>
+<div class="wrap"><div class="docs"><nav class="toc" aria-label="Docs"><span class="label">Docs</span><a href="/docs/">The guide</a><a href="/docs/core/">Core: kernels, buffers, frames and passes</a><a href="/docs/textures/" aria-current="page">Textures: 3D textures, samplers, offscreen targets, read-back</a><a href="/docs/scene/">Scene: cameras, view sets, geometry, meshes, matrices</a><a href="/docs/color/">Colour: lighting, tone mapping, post-processing</a><a href="/docs/sprites/">Transparent sprites</a><a href="/docs/glb/">GLB models, skinning and animation</a><a href="/docs/splats/">Gaussian splats and GPU sort</a><a href="/docs/addons/">Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms, light fields</a><a href="/docs/textures.md">Markdown ↗</a></nav><article class="prose"><h1>Textures: 3D textures, samplers, offscreen targets, read-back</h1>
 <p>A topic page of <a href="/docs/">the guide</a>.</p>
 <h2>Textures and samplers</h2>
 <pre><code class="language-ts">const image = gpu.texture({ label: &#39;image&#39;, source: await sint3d.loadImage(&#39;badge.png&#39;), mips: true });
@@ -161,9 +161,9 @@ fn fragment(@builtin(position) position: vec4f) -&gt; @location(0) vec4f {
 </article></div></div>
 </main>
 <footer class="foot"><div class="wrap" style="display:block"><div class="ticks"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
-<span class="label"><a href="https://sintbot.com/">SintBot</a> · © 2026 · <a href="/privacy/">Privacy</a></span>
+<span class="label"><a href="https://sintbot.com/">SintBot</a> · © 2026 · <a href="https://www.npmjs.com/package/sint3d">npm</a> · <a href="/changelog/">Changelog</a> · <a href="/privacy/">Privacy</a></span>
 <div class="seg seg--glyph" role="group" aria-label="Appearance"><button type="button" data-theme-set="system" aria-label="Follow the system"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></button><button type="button" data-theme-set="light" aria-label="Light"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg></button></div>
 </div></div></footer>
-<script type="module" src="/assets/site.js?v=2f449faa"></script>
+<script type="module" src="/assets/site.js?v=b0a70195"></script>
 </body>
 </html>

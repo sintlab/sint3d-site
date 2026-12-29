@@ -42,7 +42,7 @@ gpu.frame((frame) => {
 
 ## Interface
 
-**`sint3d.init(canvas, { dev: true })` → `Promise<Gpu>`.** `dev` is dev mode: shader, pipeline and per-frame GPU errors all become `Sint3dError`, and draws and dispatches are counted. Turn it on in examples and during development.
+**`sint3d.init(canvas, { dev: true })` → `Promise<Gpu>`.** `dev` is dev mode: shader, pipeline and per-frame GPU errors all become `Sint3dError`, and draws and dispatches are counted. Turn it on in examples and during development. `alphaMode: 'premultiplied'` lets the page or window beneath show through the canvas (a transparent floating window, a character over a web page); colors written to the canvas must then be premultiplied (already multiplied by alpha), and clear with `[0, 0, 0, 0]`. The default `'opaque'` ignores the alpha channel.
 
 | `Gpu` member | Description |
 | --- | --- |
@@ -58,6 +58,8 @@ gpu.frame((frame) => {
 | `device`, `format`, `depthFormat`, `canvas` | The native device, the canvas colour format, the depth format, the canvas. The canvas size in pixels is `gpu.canvas.width`, `gpu.canvas.height`; use it to build offscreen targets outside the frame callback |
 | `snapshot()` | State you can `JSON.stringify`: the frame count, the draw count, the buffers built (with field offsets) and the kernels built (with what each variable is bound to), errors |
 | `check()`, `errors`, `stop()`, `step()`, `capture()` | Wait for the GPU to finish and throw any error caught; the list of errors; stop the frame loop; draw one frame by hand; draw one frame and read back the pixels |
+
+**Deciding when to draw a frame.** By default a frame is drawn on every `requestAnimationFrame`. To cap the frame rate (to save power or heat), stop drawing while hidden, or draw only when something changed, call `sint3d.setFrameDriver((gpu) => { ... })` before `gpu.frame()`: it is called once when `gpu.frame()` starts the loop and decides when to call `gpu.step(time, dt)` (in seconds), stopping once `gpu.running` is false; pass `null` to restore the default. Do not call it in examples: the run command uses it to inject fixed time steps.
 
 **When the canvas changes size.** Going full screen, turning a phone or resizing the window changes the canvas box. Change `canvas.width` and `canvas.height` between two frames (outside the frame callback): the next frame's `frame.width` and `frame.height` are the new size, and passes into the canvas and the engine's own depth follow. The rest is yours to follow: at the start of the frame callback compare `frame.width` and `frame.height`, and when they change call `target.resize()` on your offscreen targets and `kernel.bind()` on the kernels that read them, and `camera.resize()` (a camera you `camera.set()` every frame picks up the new aspect ratio by itself). The add-ons each have a `resize()` (spheres, screen-space pipeline, denoise). Whether to widen the vertical field of view in portrait is up to the application.
 

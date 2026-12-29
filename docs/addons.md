@@ -1,8 +1,8 @@
-# Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms
+# Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms, light fields
 
 A topic page of [the guide](api.md).
 
-Add-ons are not part of the main `sint3d` module; import each one on its own when you need it, from `sint3d/addons/<name>`: `spheres`, `flip`, `screen`, `denoise`, `cloth`, `swarm`. All of them are written only with the public interface described in the other pages.
+Add-ons are not part of the main `sint3d` module; import each one on its own when you need it, from `sint3d/addons/<name>`: `spheres`, `flip`, `screen`, `denoise`, `cloth`, `swarm`, `lightfield`. All of them are written only with the public interface described in the other pages.
 
 ## Sphere particles and particle fluid
 
@@ -173,3 +173,31 @@ Rules:
 - With several views, an instance is drawn if any view can see it, and its level of detail follows the view in which it is largest.
 - Drawing into a shadow map: create a second swarm with `view` set to the light's camera, `instances`, `poses` and `joints` from the main swarm (`swarm.instances`, `swarm.poses`, `swarm.joints`), the same `levels` (or coarser ones), and `format: []`. Call `update(frame)` on both every frame and draw the shadow one in a pass into a `color: false` target (`depth: 'clear'`). Culling and level selection follow the light's camera; no fragment stage runs. The main swarm's `shade` binds `target.depthView` and a comparison sampler and reads them itself, as in "Depth-only targets" in [textures.md](textures.md). 96 walking figures and 7 columns casting shadows take 0.3 ms per frame on a Mac.
 - You supply the levels of detail yourself; the module does not simplify meshes. The level for far away, a few pixels tall, can be as coarse as a single prism: with a million figures it brought the frame time down from 29.6 ms to 15 ms.
+
+## Light fields: camera array, quilt and interleaving for lenticular screens
+
+```ts
+import { lightFieldViews, interweave } from 'sint3d/addons/lightfield';
+
+const quilt = gpu.target({ label: 'quilt', width: 1024, height: 1024 });
+const views = sint3d.views(gpu, { label: 'quilt views', size: [1024, 1024], views: lightFieldViews({ cols: 8, rows: 4, eye: [0, 0, 9.5], target: [0, 0, 0], fovY, aspect: 1440 / 2560, cone: 40 * Math.PI / 180, near: 0.1, far: 30 }) });
+const weave = await interweave(gpu, { label: 'weave', quilt: quilt.view, cols: 8, rows: 4, screen: { dpi: 515, lpi: 78.719, slope: -10.44 * Math.PI / 180, center: 0.25 } });
+gpu.frame((frame) => {
+  const pass = frame.pass({ label: 'quilt', target: quilt, depth: 'clear' });
+  // draw the scene into the quilt: kernels, splats and sprites bound to views draw once per tile; splats face the same way, so they are sorted once
+  pass.end();
+  const screen = frame.pass({ label: 'screen' });
+  weave.draw(screen);
+  screen.end();
+});
+```
+
+| Interface | Description |
+| --- | --- |
+| `lightFieldViews({ cols, rows, eye, target, up?, fovY, aspect, cone, near, far })` | Returns the options of `cols × rows` views for `sint3d.views()`. Parallel off-axis cameras: moved sideways from the middle one (`eye` looking at `target`) along the camera's right; the plane through `target` is the zero-parallax plane and `shift` brings it back to the center of each tile. `aspect` is the screen's aspect ratio and the projection uses it, so tiles of another shape do not distort the picture. `cone` is the angle between the leftmost and rightmost cameras, in radians |
+| `interweave(gpu, { label, quilt, cols, rows, screen, format? })` → `Promise<Interweave>` | A full-screen kernel: for each subpixel of the screen it works out the view number from its position under the lenticules and takes that tile from the quilt. `screen` is `{ dpi, lpi, slope, center, invert?, reverse?, filter?, sigma?, dither? }`; the first four are calibrated on the real screen, and `slope` is a number in radians multiplied straight into the formula. `filter` 0 takes the nearest tile only; 1 and 2 are Gaussians over one and three tiles on each side |
+| `weave.draw(pass)`, `weave.set(changes)`, `weave.bind(quilt, cols?, rows?)`, `weave.destroy()` | Fill the pass target (the screen size comes from the pass); change screen parameters; switch to another quilt or number of views |
+
+- Quilt layout: tile i is in column `i % cols`, row `floor(i / cols)` counted from the bottom; tile 0 is the rightmost camera. Anything else drawn into the quilt (captions, sprites) lines up when it binds the same view set.
+- The interleaving formula is the one commonly used for lenticular screens, written line for line, with the screen origin at the bottom-left: calibration values depend on that, so do not rewrite it into a mathematically equivalent form with different floating-point behavior.
+

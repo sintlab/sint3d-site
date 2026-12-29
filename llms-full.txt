@@ -14,8 +14,12 @@ A 3D engine written directly on WebGPU and WGSL: you write WGSL kernels; the eng
 | Transparent sprites (captions, decals, glows, smoke) | [Sprites](sprites.md) |
 | glTF models, skinning and animation, pose tables | [glTF](glb.md) |
 | Gaussian splats, GPU sort | [Splats](splats.md) |
-| Sphere particles, particle fluid, cloth, screen-space occlusion with one bounce and bloom, denoising for path tracing, swarms (one mesh drawn tens of thousands to millions of times, culled and levelled on the GPU, optionally skinned) | [Add-ons](addons.md) |
+| Sphere particles, particle fluid, cloth, screen-space occlusion with one bounce and bloom, denoising for path tracing, swarms (one mesh drawn tens of thousands to millions of times, culled and levelled on the GPU, optionally skinned), light fields (camera array, quilt and interleaving for lenticular screens) | [Add-ons](addons.md) |
 | Every example, by topic | [Examples](/examples/) |
+
+## Installing
+
+`npm install sint3d`, then `import * as sint3d from 'sint3d'`; add-ons are `sint3d/addons/<name>`. It is ES modules with no dependencies. Without a bundler, map `sint3d` to `node_modules/sint3d/sint3d.js` and `sint3d/addons/` to its `addons/` folder in an import map, and import add-ons with the `.js` ending. The package carries these docs, type declarations and `SKILL.md` for coding agents.
 
 ## Running an example
 
@@ -176,7 +180,7 @@ gpu.frame((frame) => {
 
 ## Interface
 
-**`sint3d.init(canvas, { dev: true })` → `Promise<Gpu>`.** `dev` is dev mode: shader, pipeline and per-frame GPU errors all become `Sint3dError`, and draws and dispatches are counted. Turn it on in examples and during development.
+**`sint3d.init(canvas, { dev: true })` → `Promise<Gpu>`.** `dev` is dev mode: shader, pipeline and per-frame GPU errors all become `Sint3dError`, and draws and dispatches are counted. Turn it on in examples and during development. `alphaMode: 'premultiplied'` lets the page or window beneath show through the canvas (a transparent floating window, a character over a web page); colors written to the canvas must then be premultiplied (already multiplied by alpha), and clear with `[0, 0, 0, 0]`. The default `'opaque'` ignores the alpha channel.
 
 | `Gpu` member | Description |
 | --- | --- |
@@ -192,6 +196,8 @@ gpu.frame((frame) => {
 | `device`, `format`, `depthFormat`, `canvas` | The native device, the canvas colour format, the depth format, the canvas. The canvas size in pixels is `gpu.canvas.width`, `gpu.canvas.height`; use it to build offscreen targets outside the frame callback |
 | `snapshot()` | State you can `JSON.stringify`: the frame count, the draw count, the buffers built (with field offsets) and the kernels built (with what each variable is bound to), errors |
 | `check()`, `errors`, `stop()`, `step()`, `capture()` | Wait for the GPU to finish and throw any error caught; the list of errors; stop the frame loop; draw one frame by hand; draw one frame and read back the pixels |
+
+**Deciding when to draw a frame.** By default a frame is drawn on every `requestAnimationFrame`. To cap the frame rate (to save power or heat), stop drawing while hidden, or draw only when something changed, call `sint3d.setFrameDriver((gpu) => { ... })` before `gpu.frame()`: it is called once when `gpu.frame()` starts the loop and decides when to call `gpu.step(time, dt)` (in seconds), stopping once `gpu.running` is false; pass `null` to restore the default. Do not call it in examples: the run command uses it to inject fixed time steps.
 
 **When the canvas changes size.** Going full screen, turning a phone or resizing the window changes the canvas box. Change `canvas.width` and `canvas.height` between two frames (outside the frame callback): the next frame's `frame.width` and `frame.height` are the new size, and passes into the canvas and the engine's own depth follow. The rest is yours to follow: at the start of the frame callback compare `frame.width` and `frame.height`, and when they change call `target.resize()` on your offscreen targets and `kernel.bind()` on the kernels that read them, and `camera.resize()` (a camera you `camera.set()` every frame picks up the new aspect ratio by itself). The add-ons each have a `resize()` (spheres, screen-space pipeline, denoise). Whether to widen the vertical field of view in portrait is up to the application.
 
@@ -417,9 +423,9 @@ A topic page of [the guide](api.md).
 
 | Export | Description |
 | --- | --- |
-| `sint3d.camera(gpu, { label, fovY, near, far, eye, target, up?, size? })` | One camera. `fovY` is the vertical field of view, in **radians**. Right-handed, Y up. These are all the options; there is no `aspect`: the aspect ratio follows the pixels this view covers, with no stretching. `up` defaults to `[0, 1, 0]`; there is no need to change it even when looking straight up or straight down: then the right of the picture is world +X (looking down, the top of the picture is world −Z). `eye`, `target`, `up` are lists of numbers `[x, y, z]`. When the camera covers only part of the canvas, also give `viewport` (as in a view set). `size` is the pixel size `[width, height]` of the target it draws into, by default the canvas; give it when drawing into an offscreen target of a different size |
+| `sint3d.camera(gpu, { label, fovY, near, far, eye, target, up?, size? })` | One camera. `fovY` is the vertical field of view, in **radians**. Right-handed, Y up. By default the aspect ratio follows the pixels this view covers, with no stretching; the optional `aspect` (width over height), when given, is used instead and the picture is stretched to the viewport. Use it for light-field quilts whose tiles have a different shape than the screen: give the screen's aspect ratio and the picture is undistorted after interleaving. `up` defaults to `[0, 1, 0]`; there is no need to change it even when looking straight up or straight down: then the right of the picture is world +X (looking down, the top of the picture is world −Z). `eye`, `target`, `up` are lists of numbers `[x, y, z]`. When the camera covers only part of the canvas, also give `viewport` (as in a view set). `size` is the pixel size `[width, height]` of the target it draws into, by default the canvas; give it when drawing into an offscreen target of a different size |
 | `sint3d.views(gpu, { label, views: [...], size? })` | A view set: each item is the camera options plus `viewport: [x, y, width, height]`, each a fraction from 0 to 1, origin at the top-left. The items have no `label`. Views may face different directions (only splats and sprites with sorting on need them to face the same way) |
-| `shift: [x, y]` in the camera options | Lens shift (off-axis projection): moves the whole picture, in units of half a viewport, x to the right, y up. For camera arrays and stereo: all cameras face the same way; move `eye` and `target` sideways together by d, then give `shift: [d × f / D, 0]` so that the plane at distance D from the camera lines up in every view. f is `1 / tan(fovY / 2) / aspect`, where aspect is the width over the height of this view's own pixels; D is measured along the view direction; d is positive towards the camera's right |
+| `shift: [x, y]` in the camera options | Lens shift (off-axis projection): moves the whole picture, in units of half a viewport, x to the right, y up. For camera arrays and stereo: all cameras face the same way; move `eye` and `target` sideways together by d, then give `shift: [d × f / D, 0]` so that the plane at distance D from the camera lines up in every view. f is `1 / tan(fovY / 2) / aspect`, where aspect is this view's `aspect`, or, when not given, the width over the height of its own pixels; D is measured along the view direction; d is positive towards the camera's right |
 | `views.parallel` | Whether all views face the same way. If they do, splats share one sort |
 | `camera.set(index, { eye, target, ... })` | Changes view `index`; give only what changes. A camera's `index` is 0; view sets use `set(i, ...)` the same way |
 | `camera.resize()`, `camera.resize(width, height)` | Call it after the pixel size of the canvas or of the offscreen target changes; the aspect ratio is recomputed. With no arguments it follows the canvas |
@@ -647,11 +653,11 @@ When the camera is inside the splats, or `near` is too small, the splats right i
 - `loadSog` borrows a WebGL2 context to decode WebP (measured: in WKWebView every other path premultiplies the alpha into the colour, which corrupts the data), and releases it when done.
 
 
-# Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms
+# Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms, light fields
 
 A topic page of [the guide](api.md).
 
-Add-ons are not part of the main `sint3d` module; import each one on its own when you need it, from `sint3d/addons/<name>`: `spheres`, `flip`, `screen`, `denoise`, `cloth`, `swarm`. All of them are written only with the public interface described in the other pages.
+Add-ons are not part of the main `sint3d` module; import each one on its own when you need it, from `sint3d/addons/<name>`: `spheres`, `flip`, `screen`, `denoise`, `cloth`, `swarm`, `lightfield`. All of them are written only with the public interface described in the other pages.
 
 ## Sphere particles and particle fluid
 
@@ -822,3 +828,30 @@ Rules:
 - With several views, an instance is drawn if any view can see it, and its level of detail follows the view in which it is largest.
 - Drawing into a shadow map: create a second swarm with `view` set to the light's camera, `instances`, `poses` and `joints` from the main swarm (`swarm.instances`, `swarm.poses`, `swarm.joints`), the same `levels` (or coarser ones), and `format: []`. Call `update(frame)` on both every frame and draw the shadow one in a pass into a `color: false` target (`depth: 'clear'`). Culling and level selection follow the light's camera; no fragment stage runs. The main swarm's `shade` binds `target.depthView` and a comparison sampler and reads them itself, as in "Depth-only targets" in [textures.md](textures.md). 96 walking figures and 7 columns casting shadows take 0.3 ms per frame on a Mac.
 - You supply the levels of detail yourself; the module does not simplify meshes. The level for far away, a few pixels tall, can be as coarse as a single prism: with a million figures it brought the frame time down from 29.6 ms to 15 ms.
+
+## Light fields: camera array, quilt and interleaving for lenticular screens
+
+```ts
+import { lightFieldViews, interweave } from 'sint3d/addons/lightfield';
+
+const quilt = gpu.target({ label: 'quilt', width: 1024, height: 1024 });
+const views = sint3d.views(gpu, { label: 'quilt views', size: [1024, 1024], views: lightFieldViews({ cols: 8, rows: 4, eye: [0, 0, 9.5], target: [0, 0, 0], fovY, aspect: 1440 / 2560, cone: 40 * Math.PI / 180, near: 0.1, far: 30 }) });
+const weave = await interweave(gpu, { label: 'weave', quilt: quilt.view, cols: 8, rows: 4, screen: { dpi: 515, lpi: 78.719, slope: -10.44 * Math.PI / 180, center: 0.25 } });
+gpu.frame((frame) => {
+  const pass = frame.pass({ label: 'quilt', target: quilt, depth: 'clear' });
+  // draw the scene into the quilt: kernels, splats and sprites bound to views draw once per tile; splats face the same way, so they are sorted once
+  pass.end();
+  const screen = frame.pass({ label: 'screen' });
+  weave.draw(screen);
+  screen.end();
+});
+```
+
+| Interface | Description |
+| --- | --- |
+| `lightFieldViews({ cols, rows, eye, target, up?, fovY, aspect, cone, near, far })` | Returns the options of `cols × rows` views for `sint3d.views()`. Parallel off-axis cameras: moved sideways from the middle one (`eye` looking at `target`) along the camera's right; the plane through `target` is the zero-parallax plane and `shift` brings it back to the center of each tile. `aspect` is the screen's aspect ratio and the projection uses it, so tiles of another shape do not distort the picture. `cone` is the angle between the leftmost and rightmost cameras, in radians |
+| `interweave(gpu, { label, quilt, cols, rows, screen, format? })` → `Promise<Interweave>` | A full-screen kernel: for each subpixel of the screen it works out the view number from its position under the lenticules and takes that tile from the quilt. `screen` is `{ dpi, lpi, slope, center, invert?, reverse?, filter?, sigma?, dither? }`; the first four are calibrated on the real screen, and `slope` is a number in radians multiplied straight into the formula. `filter` 0 takes the nearest tile only; 1 and 2 are Gaussians over one and three tiles on each side |
+| `weave.draw(pass)`, `weave.set(changes)`, `weave.bind(quilt, cols?, rows?)`, `weave.destroy()` | Fill the pass target (the screen size comes from the pass); change screen parameters; switch to another quilt or number of views |
+
+- Quilt layout: tile i is in column `i % cols`, row `floor(i / cols)` counted from the bottom; tile 0 is the rightmost camera. Anything else drawn into the quilt (captions, sprites) lines up when it binds the same view set.
+- The interleaving formula is the one commonly used for lenticular screens, written line for line, with the screen origin at the bottom-left: calibration values depend on that, so do not rewrite it into a mathematically equivalent form with different floating-point behavior.

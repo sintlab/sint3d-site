@@ -2,7 +2,9 @@
 
 > A WebGPU 3D engine made for AI agents to build with. You write WGSL kernels; the engine handles buffer layout, bindings, pipelines, the frame loop and errors. Meshes, glTF with skinning and animation, gaussian splats, GPU sort, particle fluids, cloth, screen-space light, path tracing with denoising, swarms of instances.
 
+- Install: npm install sint3d (https://www.npmjs.com/package/sint3d), MIT; latest 0.1.0, changes at https://sint3d.com/changelog/
 - Read the guide first, in full: https://sint3d.com/docs/api.md
+- Skill file for coding agents: https://sint3d.com/skill.md
 - Every example, each one main.ts running beside its source: https://sint3d.com/examples/
 - Example code (MIT): https://github.com/sintlab/sint3d-site
 
@@ -15,7 +17,7 @@
 - [Transparent sprites](https://sint3d.com/docs/sprites.md)
 - [GLB models, skinning and animation](https://sint3d.com/docs/glb.md)
 - [Gaussian splats and GPU sort](https://sint3d.com/docs/splats.md)
-- [Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms](https://sint3d.com/docs/addons.md)
+- [Add-ons: sphere particles, particle fluid, screen-space pipeline, denoising, cloth, swarms, light fields](https://sint3d.com/docs/addons.md)
 
 ## Examples
 - [Particle fluid](https://sint3d.com/examples/fluid/): PIC/FLIP: a block of water collapses in a box. Particles carry velocity; the grid makes it divergence-free. Drag to turn the box, click to kick up a jet of water. Source: https://sint3d.com/examples/fluid/main.ts
